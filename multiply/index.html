@@ -215,6 +215,23 @@ button,a{font-family:inherit;color:inherit}
  #scene{height:122px;padding-top:20px;box-sizing:border-box}#lvName{font-size:15px}#mon{width:90px;height:90px}#right:not(.nopad){height:290px}#pad button{min-height:40px;font-size:28px}#pad{gap:6px}#pentools{top:auto;bottom:6px;right:8px}#pentools .pt{width:64px!important;height:42px!important;font-size:18px!important}#pentools .pt span{display:none}.wk .vf{--cs:calc(var(--vh)*7)!important}.wk .vf .cc{height:calc(var(--cs)*.6)}}
 .xarr path.xx2{fill:none;stroke:#d93025;stroke-width:5;stroke-linecap:round;opacity:.85;animation:xdraw .35s}#exArea .bx.xwrong,#exArea .cell.xwrong{color:transparent!important;-webkit-text-stroke:0!important;border:3px dashed #d93025;background:#fff5f5;font-family:'Gamja Flower','Nanum Pen Script','Segoe Print','Bradley Hand',cursive;font-size:48px!important;line-height:1;padding:0;font-weight:400;}#exArea .cell.xwrong{font-size:calc(var(--cs)*.95)!important;}
 .xarr path.xdg{fill:none;stroke:#3b3b4f;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.rods{display:block}.rrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.rgp{display:inline-flex;border:3px solid #d8b56a;border-radius:12px;padding:5px 7px;background:#fffaf0}
+.rdn{font-size:24px;line-height:1;color:#9a9aa8;text-align:center}.rdn small{font-size:15px}
+.tk{display:inline-block;border-radius:10px}
+.v2{display:flex;align-items:flex-end;justify-content:center;gap:14px}.v2 .arr{font-size:30px;color:#999;align-self:center}
+.vcol{display:flex;flex-direction:column;align-items:flex-end;font-size:34px;gap:2px;padding:4px 6px;border-radius:10px}
+.vn{line-height:1.12;white-space:pre}.ln2{width:100%;height:4px;background:#2a2a33;margin:4px 0}
+.t5,.t6,.t7{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.t6,.t7{align-items:center}.t5{font-size:34px}
+.t5r{display:flex;align-items:center;gap:10px;padding:2px 6px;border-radius:10px}
+.t8box{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;border:3px solid #8fc9a0;border-radius:14px;padding:10px 18px;font-size:32px;background:#f4fff7}
+.t8i{padding:2px 8px;border-radius:10px;white-space:nowrap}.t8i b{font-weight:400;margin-right:4px}
+.chrow{display:flex;gap:12px;justify-content:center}.ruler{display:block;width:min(300px,80vw);height:auto}
+#exArea .tk.xhl,#exArea .t5r.xhl,#exArea .vcol.xhl{outline:4px solid #f59f00;outline-offset:2px;background:#fff3bf}
+@media (orientation:portrait){.vcol,.t5{font-size:26px}.t8box{font-size:24px;padding:8px 12px;gap:4px 14px}.rgp{padding:4px 5px}}
+#exArea .vf{--cs:min(100px,calc((var(--vh)*100 - 340px)/3.6))}
+@media (orientation:landscape) and (max-height:700px){.xcap{height:92px;font-size:18px;gap:4px;line-height:1.35}.xcap .xb{font-size:19px}.xdots{margin:2px 0 6px}#exArea .rods{height:40px;width:auto}#exArea .rrow,#exArea .rdn{margin:0}#exArea .sent{font-size:30px}#exArea .bx{height:52px}#exArea .ruler{width:240px}#exArea .t8box{font-size:24px;padding:6px 14px}#exArea .vcol,#exArea .t5{font-size:28px}}
 </style>
 </head>
 <body>
@@ -536,7 +553,7 @@ function nextQ(){
   if(!qs.length){ endRound(); return; }
   cur=qs.shift(); cur.app++; cur.cells=cur.wk?null:buildCells(cur); cur.vals={}; cur.res={}; cur.sel=null; cur.wrong=0; cur.hinted=false; cur.flash=false; cur.wa={};
   saveHw();
-  phase='ask'; clearPen(); document.body.classList.toggle('wk',!!cur.wk); document.body.classList.toggle('wkc',!!(cur.wk&&cur.type<=3)); applyPad(); say(cur.app>=2?'다시 도전! 아까와 비슷한 문제예요 💪':'',''); render();
+  phase='ask'; clearPen(); document.body.classList.toggle('wk',!!cur.wk); document.body.classList.toggle('wkc',!!(cur.wk&&cur.type!==4)); applyPad(); say(cur.app>=2?'다시 도전! 아까와 비슷한 문제예요 💪':'',''); render();
 }
 function hint(){
   if(phase!=='ask'||!cur) return;
@@ -619,67 +636,55 @@ function endRound(){
 }
 
 
-/* ---------- 이번 주 숙제 (5일) : 몇 배 찾기 · □ 안에 알맞은 수 ---------- */
+/* ---------- 이번 주 숙제 (5일) : 단원평가 8유형 × 2문제 ---------- */
+{ const WKID='2026-11-29';   /* 새 주 문제로 바뀌면 지난 주 진행 기록은 따로 보관하고 새로 시작 */
+  if(LS.get('mult.wkid',null)!==WKID){
+    const old=LS.get('mult.wkdone',null); if(old&&Object.keys(old).length) LS.set('mult.wkdone.prev',old);
+    LS.set('mult.wkdone',{}); const s=LS.get('mult.stars',null)||{}; for(const k of Object.keys(s)) if(/^wk\d$/.test(k)||k==='wp') delete s[k];
+    LS.set('mult.stars',s); LS.set('mult.wkid',WKID);
+  } }
 const WK={};
+const SYM8=['','㉠','㉡','㉢','㉣'];
+const wkMode=t=>t===4?'cell':t===8?'chip':'free';   /* cell: 칸마다 한 자리 · chip: 기호 고르기 · free: 칸에 여러 자리 */
 function mk(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function genWk(type,rnd){
   const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
   for(let g=0;g<800;g++){
-    if(type===1){
-      const u=ri(5,12),c=[[4,4,1],[4,2,2],[3,3,1],[2,2,1]][ri(0,3)];
-      return {type:1,A:c[0]*u,n:c[1],opts:[u,2*u,3*u,4*u],blanks:[c[2]*u]};
-    }
-    if(type===2){
-      const n=ri(2,5),y=ri(3,15),x=n*y; if(x>60) continue;
-      const o=new Set([x,y]); while(o.size<4) o.add(ri(5,60));
-      const opts=[...o].sort((a,b)=>a-b); let c=0;
-      for(const a of opts) for(const b of opts) if(a!==b&&a===n*b) c++;
-      if(c===1) return {type:2,n,opts,blanks:[x,y]};
-      continue;
-    }
-    if(type===3){
-      const K=ri(11,19),n=ri(2,5),p=K*n,o=new Set([n,p]);
-      while(o.size<4) o.add(ri(2,9));
-      while(o.size<6) o.add(ri(30,99));
-      const opts=[...o].sort((a,b)=>a-b); let c=0;
-      for(const P of opts) for(const M of opts) if(P===K*M) c++;
-      if(c===1) return {type:3,K,opts,blanks:[p,n]};
-      continue;
-    }
-    if(type===4){
-      const m=ri(2,3),t=ri(4,9),d=ri(1,9),P=(10*t+d)*m;
-      if(P>=100&&P<=199) return {type:4,t,d,m,blanks:[t]};
-      continue;
-    }
-    if(type===5){
-      const a=ri(12,29),m=ri(2,4);
-      if(a*m<=99&&(a%10)*m>=10) return {type:5,a,m,blanks:[m]};
-      continue;
-    }
-    if(type===6){
-      const d=ri(2,9),m=ri(3,9),t=ri(1,3),P=(10*t+d)*m; if(P<100||P>199) continue;
-      let c=0; for(let u=1;u<=9;u++){ const Q=(10*u+d)*m; if(Q>=100&&Q<=199) c++; }
-      if(c===1) return {type:6,t,d,m,blanks:[t,Math.floor(P/10)%10]};
+    if(type===1){ const G=ri(2,5),r=ri(2,5); if(G*r>12) continue; return {type:1,G,r,blanks:[10*r,G,10*r*G]}; }
+    if(type===2){ const m=ri(2,3),a=ri(21,49); if(a%10===0) continue; return {type:2,a,m,blanks:[a*m,a*m]}; }
+    if(type===3){ const K=ri(11,19),n=ri(3,5); return {type:3,K,n,blanks:[n,K*n]}; }
+    if(type===4){ const a=ri(21,49),m=ri(3,9),P=a*m; if(a%10===0||P<100||P>399) continue; return {type:4,a,m,blanks:String(P).split('').map(Number)}; }
+    if(type===5){ const t=ri(2,4),u=ri(3,9),m=ri(2,4),A=10*t; return {type:5,t,u,m,blanks:[A*m,u*m,(A+u)*m]}; }
+    if(type===6){ const t=ri(2,8),m=ri(3,9); return {type:6,t,m,blanks:[t*m,t*m*10]}; }
+    if(type===7){ const a=ri(21,69),n=ri(3,5); if(a%10===0) continue; return {type:7,a,n,blanks:[a,n]}; }
+    if(type===8){
+      const items=[]; for(let i=0;i<4;i++){ const x=ri(2,6),y=ri(12,40); items.push(rnd()<.5?[x,y]:[y,x]); }
+      const P=items.map(([x,y])=>x*y),S=[...P].sort((a,b)=>a-b);
+      if(new Set(P).size<4||S[1]-S[0]<5) continue;
+      return {type:8,items,blanks:[P.indexOf(S[0])+1]};
     }
   }
 }
-const WK1=[
- {type:1,A:40,n:4,opts:[10,20,30,40],blanks:[10]},
- {type:2,n:3,opts:[15,20,35,45],blanks:[45,15]},
- {type:3,K:19,opts:[2,3,4,36,76,95],blanks:[76,4]},
- {type:4,t:9,d:3,m:2,blanks:[9]},
- {type:5,a:25,m:3,blanks:[3]},
- {type:6,t:1,d:7,m:9,blanks:[1,5]}
-];
-/* 하루 12문제 = 6유형 × 2문제 (유형별로 묶어서). 1일차의 첫 문제는 교재 문제 그대로 */
+/* 1일차의 문제는 교재(단원 평가 109쪽) 그대로 먼저 나와요. 4번·7번은 교재에 2문제씩 있어서 둘 다 그대로 */
+const WK1={
+ 1:[{type:1,G:2,r:3,blanks:[30,2,60]}],
+ 2:[{type:2,a:63,m:2,blanks:[126,126]}],
+ 3:[{type:3,K:12,n:4,blanks:[4,48]}],
+ 4:[{type:4,a:31,m:4,blanks:[1,2,4]},{type:4,a:45,m:3,blanks:[1,3,5]}],
+ 5:[{type:5,t:4,u:7,m:2,blanks:[80,14,94]}],
+ 6:[{type:6,t:4,m:9,blanks:[36,360]}],
+ 7:[{type:7,a:61,n:3,blanks:[61,3]},{type:7,a:43,n:5,blanks:[43,5]}],
+ 8:[{type:8,items:[[20,4],[32,3],[4,18],[2,42]],blanks:[3]}]
+};
+/* 하루 16문제 = 8유형 × 2문제 (유형별로 묶어서) */
 {
   const seen=new Set();
   for(let day=1;day<=5;day++){
     const rnd=mk(day*9973+17),out=[];
-    for(let type=1;type<=6;type++){
+    for(let type=1;type<=8;type++){
       for(let j=0;j<2;j++){
         let p;
-        if(day===1&&j===0) p=WK1[type-1];
+        if(day===1&&WK1[type][j]) p=WK1[type][j];
         else for(let g=0;g<300;g++){ p=genWk(type,rnd); if(!seen.has(JSON.stringify(p))) break; }
         seen.add(JSON.stringify(p)); out.push(p);
       }
@@ -687,7 +692,6 @@ const WK1=[
     WK[day]=out;
   }
 }
-const josa=n=>['0','1','3','6','7','8'].includes(String(n%10))?'은':'는';
 function selIdx(){
   const n=cur.blanks.length;
   if(cur.sel!=null&&cur.res[cur.sel]!=='ok') return cur.sel;
@@ -720,14 +724,12 @@ function wkJudge(){
   const q=cur; setTimeout(()=>{ if(cur===q){ q.flash=false; q.blanks.forEach((b,j)=>{ if(q.res[j]==='bad'){ delete q.vals[j]; delete q.res[j]; } }); render(); } },700);
 }
 function wkDigit(d){ const i=selIdx(); if(i===null) return; wkTyped(i,String(d)); }
-function wkTyped(k,ch){   /* 보기 문제: 숫자를 이어 써서 보기에 있는 수가 되면 입력 확정 */
-  clearTimeout(cur.bt); const opts=cur.opts.map(String);
-  let b=(cur.bufK===k?cur.buf||'':'')+ch;
-  if(!opts.some(o=>o.startsWith(b))) b=opts.some(o=>o.startsWith(ch))?ch:'';
-  cur.buf=b; cur.bufK=k; cur.sel=k; if(!b){ render(); return; }
-  const exact=opts.includes(b),longer=opts.some(o=>o!==b&&o.startsWith(b));
-  if(exact&&!longer){ cur.buf=''; cur.bufK=null; wkEnter(+b); return; }
-  if(exact){ const q=cur; q.bt=setTimeout(()=>{ if(cur===q&&q.buf===b){ q.buf=''; q.bufK=null; q.sel=k; wkEnter(+b); } },900); }
+function wkTyped(k,ch){   /* 칸에 여러 자리 수: 정답 자릿수만큼 쓰면 확정, 덜 쓰고 멈추면 잠시 뒤 확정 */
+  clearTimeout(cur.bt); const n=String(cur.blanks[k]).length;
+  let b=(cur.bufK===k?cur.buf||'':'')+ch; if(b.length>n) b=ch;
+  cur.buf=b; cur.bufK=k; cur.sel=k;
+  if(b.length>=n){ cur.buf=''; cur.bufK=null; wkEnter(+b); return; }
+  const q=cur; q.bt=setTimeout(()=>{ if(cur===q&&q.buf===b){ q.buf=''; q.bufK=null; q.sel=k; wkEnter(+b); } },1400);
   render();
 }
 function recognizeWk(k,strokes){
@@ -735,85 +737,62 @@ function recognizeWk(k,strokes){
   if(!r){ clearTimeout(cur.jt); cur.sel=k; cur.buf=''; cur.bufK=null; delete cur.vals[k]; delete cur.res[k]; say('',''); render(); return; }   /* 짧게 톡 = 칸 선택 */
   let d=r.top;
   const bad=()=>{ say('숫자를 잘 못 읽었어요. 한 번 더 또박또박 써 줄래요? ✏️','no'); render(); };
-  if(cur.type>=4){
+  const md=wkMode(cur.type);
+  if(md==='chip'){ if(d>=1&&d<=4&&r.p[d]>=0.3){ sfx.key(); cur.sel=k; wkEnter(d); } else bad(); return; }
+  if(md==='cell'){
     const want=cur.blanks[k];
     if(d!==want&&r.p[want]>=0.2) d=want;
     if(d!==want&&r.p[r.top]<0.5) return bad();
     sfx.key(); cur.sel=k; wkEnter(d); return;
   }
-  const opts=cur.opts.map(String),buf=(cur.bufK===k?cur.buf||'':'');
-  let best=-1,bp=0; for(let x=0;x<10;x++){ if(opts.some(o=>o.startsWith(buf+x))&&r.p[x]>bp){ best=x; bp=r.p[x]; } }
-  if(best>=0&&(d===best||bp>=0.2)) d=best; else if(r.p[r.top]<0.5) return bad();
+  const exp=String(cur.blanks[k]),buf=(cur.bufK===k?cur.buf||'':''),e=+exp[buf.length];
+  if(!isNaN(e)&&d!==e&&r.p[e]>=0.2) d=e;
+  if(d!==e&&r.p[r.top]<0.5) return bad();
   sfx.key(); wkTyped(k,String(d));
 }
-function wkSolution(c){
-  const L=[];
+const rodSVG=n=>{ const w=n*15+8; let s='<svg class="rods" width="'+w+'" height="56" viewBox="0 0 '+w+' 56">'; for(let i=0;i<n;i++){ const x=4+i*15; s+='<rect x="'+x+'" y="3" width="12" height="50" rx="2" fill="#cfe0ff" stroke="#5b7fc8" stroke-width="1.5"/>'; for(let j=1;j<10;j++) s+='<line x1="'+x+'" x2="'+(x+12)+'" y1="'+(3+j*5)+'" y2="'+(3+j*5)+'" stroke="#5b7fc8" stroke-width=".8"/>'; } return s+'</svg>'; };
+const rulerSVG=(K,n)=>{ const W=300,x0=10,x1=290,sw=(x1-x0)/n; let s='<svg class="ruler" viewBox="0 0 300 62"><rect x="'+x0+'" y="34" width="'+(x1-x0)+'" height="14" fill="#d9a860" stroke="#9a6b2b" stroke-width="1.5"/>'; for(let i=0;i<=n;i++){ const x=x0+i*sw; s+='<line x1="'+x+'" x2="'+x+'" y1="26" y2="48" stroke="#555" stroke-width="2"/>'; if(i<n) s+='<text x="'+(x+sw/2)+'" y="20" text-anchor="middle" font-size="15" fill="#333">'+K+' cm</text>'; } return s+'</svg>'; };
+const WK_INS={1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.'};
+/* 문제 본문 (숙제 화면과 힌트 예시가 같은 모양을 쓰도록 하나로) */
+function wkBody(c,X){
+  const {bx,cl,fx,T,em}=X;
   if(c.type===1){
-    const A=c.A,n=c.n,w=c.opts.find(o=>o!==c.blanks[0]),plus=Array(n).fill(w).join(' + ');
-    L.push("'"+A+"은 □의 "+n+"배'는 <b>□ × "+n+" = "+A+"</b>이라는 뜻이에요.");
-    L.push('보기에서 수 하나를 골라 '+n+'번 더해 봐요.<br>예) '+w+'을 '+n+'번 → '+plus+' = <b>'+(w*n)+'</b> ('+A+'이 아니에요 ❌)');
-    L.push('다른 수로도 해 보고, <b>'+A+'이 되는 수</b>를 찾으면 그게 정답이에요! 🎉');
-  }else if(c.type===2){
-    const n=c.n,w=c.opts.find(o=>!c.blanks.includes(o)&&!c.opts.includes(o*n));
-    L.push("'큰 수는 작은 수의 "+n+"배'예요. <b>작은 수 × "+n+" = 큰 수</b>가 돼요.");
-    L.push('보기에서 수 하나를 골라 '+n+'번 더해 봐요.<br>예) '+w+'을 '+n+'번 → '+Array(n).fill(w).join(' + ')+' = <b>'+(w*n)+'</b> → 보기에 '+(w*n)+'이 없어요 ❌');
-    L.push('다른 수로 해 보세요. 더한 값이 <b>보기에 또 있으면</b> 그 두 수가 짝꿍이에요! 🎉<br>(큰 수가 맨 앞 □, 작은 수가 두 번째 □)');
-  }else if(c.type===3){
-    const K=c.K;
-    L.push("'□은/는 "+K+"의 □배'는 <b>"+K+"을 몇 번 더한 수</b>를 찾으라는 뜻이에요.");
-    L.push(K+'을 2번, 3번, 4번 더해 봐요.<br>'+[2,3,4,5].map(m=>K+' × '+m+' = '+K*m).join('<br>'));
-    L.push('나온 수 중 <b>보기에 있는 수</b>를 찾아요. 그 수가 앞 □, 몇 번 더했는지가 뒤 □예요! 🎉');
-  }else if(c.type===4){
-    const o=c.d*c.m,ca=Math.floor(o/10),hh=Math.floor((c.t*10+c.d)*c.m/10);
-    L.push('<b>일의 자리부터</b> 봐요. '+c.d+' × '+c.m+' = '+o+(ca?' → 일의 자리에 '+(o%10)+'을 쓰고, <b>올림 '+ca+'</b>':' → 일의 자리에 '+o)+'.');
-    L.push('이제 <b>십의 자리</b>예요. □ × '+c.m+(ca?' 에 올림 '+ca+'을 더하면':'')+' 결과의 앞쪽 수 <b>'+hh+'</b>이 돼요.');
-    L.push((ca?'올림 '+ca+'을 빼면 □ × '+c.m+' = <b>'+(hh-ca)+'</b>. ':'□ × '+c.m+' = <b>'+hh+'</b>. ')+c.m+'단에서 이 수를 찾아봐요! 🎉');
-  }else if(c.type===5){
-    const a=c.a,P=a*c.m,t=(c.m===2?3:2),v=a*t;
-    L.push('□에 수를 넣어서 곱해 보고, 결과가 <b>'+P+'</b>이 되는지 봐요.');
-    L.push('예) □가 '+t+'이면 '+a+' × '+t+' = <b>'+v+'</b> → '+(v<P?P+'보다 작아요. 더 큰 수를 넣어 봐요 ⬆️':P+'보다 커요. 더 작은 수를 넣어 봐요 ⬇️'));
-    L.push('<b>일의 자리</b>도 힌트예요. '+(a%10)+' × □ 의 일의 자리가 <b>'+(P%10)+'</b>이 되는 수를 찾아요! 🎉');
-  }else{
-    const o=c.d*c.m,ca=Math.floor(o/10),P=(c.t*10+c.d)*c.m;
-    L.push('<b>일의 자리부터</b> 봐요. '+c.d+' × '+c.m+' = '+o+' → 일의 자리 <b>'+(o%10)+'</b>을 쓰고, <b>올림 '+ca+'</b>이에요. (아랫줄 맨 끝 수와 같은지 확인!)');
-    L.push('<b>십의 자리</b>: □ × '+c.m+' 에 올림 '+ca+'을 더한 수가 <b>1□</b> 모양이 돼요. (10보다 크고 20보다 작아요)');
-    L.push('□에 1, 2, 3…을 넣어서 '+c.m+'단으로 곱해 보세요. 그러면 위 □(십의 자리 수)와 아래 □가 둘 다 나와요! 🎉');
+    let gs=''; for(let i=0;i<c.G;i++) gs+=T('grp','<div class="rgp">'+rodSVG(c.r)+'</div>');
+    return '<div class="rrow">'+gs+'</div><div class="rdn">⬇</div>'+T('tot','<div class="rgp">'+rodSVG(c.r*c.G)+'</div>')+'<div class="sent">'+bx(0)+'<span>×</span>'+bx(1)+'<span>=</span>'+bx(2)+'</div>';
   }
-  return '<div class="hs"><h3>💡 이렇게 풀어요</h3><ol>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ol></div>';
-}
-function wkHintOld(){
-  const c=cur;
-  if(c.type===1) return '보기의 수에 '+c.n+'을 곱해서 '+c.A+'이 되는 수를 찾아요. (예: '+c.opts[0]+' × '+c.n+' = '+c.opts[0]*c.n+')';
-  if(c.type===2) return '작은 수에 '+c.n+'을 곱하면 큰 수가 돼요. (예: '+c.opts[0]+' × '+c.n+' = '+c.opts[0]*c.n+')';
-  if(c.type===3) return c.K+' × 2 = '+c.K*2+', '+c.K+' × 3 = '+c.K*3+' … 곱해서 나온 수가 보기에 있는지 찾아요.';
-  if(c.type===4){ const o=c.d*c.m,ca=Math.floor(o/10); return '일의 자리: '+c.d+' × '+c.m+' = '+o+(ca?' → 올림 '+ca:'')+'. □ × '+c.m+(ca?' + '+ca:'')+' 의 일의 자리가 '+((c.t*c.m+ca)%10)+' 이 되는 □를 찾아요.'; }
-  if(c.type===5){ const P=c.a*c.m; return '일의 자리: '+(c.a%10)+' × □ 의 일의 자리가 '+(P%10)+' 이 되는 수를 찾아요.'; }
-  const o=c.d*c.m,ca=Math.floor(o/10); return '일의 자리: '+c.d+' × '+c.m+' = '+o+' → 일의 자리 '+(o%10)+', 올림 '+ca+'. 십의 자리: □ × '+c.m+' + '+ca+' 를 계산해 봐요.';
+  if(c.type===2){
+    let rows=''; for(let i=0;i<c.m;i++) rows+='<div class="vn">'+(i?'+ ':'  ')+c.a+'</div>';
+    return '<div class="v2">'+T('add','<div class="vcol">'+rows+'<div class="ln2"></div>'+bx(0)+'</div>')+'<span class="arr">➜</span>'+T('mul','<div class="vcol"><div class="vn">  '+c.a+'</div><div class="vn">× '+c.m+'</div><div class="ln2"></div>'+bx(1)+'</div>')+'</div>';
+  }
+  if(c.type===3) return T('rul',rulerSVG(c.K,c.n))+'<div class="sent"><span>'+c.K+'×</span>'+bx(0)+'<span>=</span>'+bx(1)+'<span>(cm)</span></div>';
+  if(c.type===4){
+    const P=String(c.a*c.m);
+    return '<div class="vf">'+em+fx(Math.floor(c.a/10),'a1')+fx(c.a%10,'a2')+fx('×')+em+fx(c.m,'m')+'<div class="ln"></div>'+cl(0,'r0')+cl(1,'r1')+cl(2,'r2')+'</div>';
+  }
+  if(c.type===5){
+    const L=(txt,i,tok)=>T(tok,'<div class="t5r"><span>'+txt+'</span>'+bx(i)+'</div>');
+    return '<div class="t5">'+L(10*c.t+' × '+c.m+' =',0,'l1')+L(c.u+' × '+c.m+' =',1,'l2')+'<div class="ln2"></div>'+L((10*c.t+c.u)+' × '+c.m+' =',2,'l3')+'</div>';
+  }
+  if(c.type===6) return '<div class="t6"><div class="sent"><span>'+(10*c.t)+'×'+c.m+'=</span>'+T('tt',c.t)+'<span>×10×</span>'+T('mm',c.m)+'</div><div class="rdn">⬇ <small>앞의 두 수를 먼저 곱해요</small></div><div class="sent"><span>=</span>'+bx(0)+T('x10','<span>×10</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'</div></div>';
+  if(c.type===7) return '<div class="t7"><div class="sent">'+T('sum',Array(c.n).fill(c.a).join('+'))+'</div><div class="sent"><span>➜</span>'+bx(0)+'<span>×</span>'+bx(1)+'</div></div>';
+  return '<div class="t8box">'+c.items.map((it,i)=>T('p'+(i+1),'<div class="t8i"><b>'+SYM8[i+1]+'</b> '+it[0]+' × '+it[1]+'</div>')).join('')+'</div>'+X.chips()+'<div class="sent"><span>(</span>'+bx(0)+'<span>)</span></div>';
 }
 function renderWk(){
   const c=cur,act=selIdx();
   const st=i=>{ const v=c.vals[i],r=c.res[i]; return (act===i?' act':'')+(v!==undefined?' has':'')+(r==='ok'?' good':'')+(r==='bad'?' bad'+(c.flash?' flash':''):''); };
   const sv=i=>c.vals[i]!==undefined?c.vals[i]:(act===i&&c.buf?c.buf:'');
-  const bx=i=>'<button class="bx'+st(i)+'" data-i="'+i+'">'+sv(i)+'</button>';
+  const sh=v=>c.type===8&&v!==''?SYM8[v]:v;
+  const bx=i=>'<button class="bx'+st(i)+'" data-i="'+i+'">'+sh(sv(i))+'</button>';
   const cl=i=>'<div class="cell'+st(i)+'" data-i="'+i+'">'+(c.vals[i]!==undefined?c.vals[i]:'')+'</div>';
   const fx=x=>'<div class="cell fix">'+x+'</div>',em='<div class="cc"></div>';
   const used=new Set(Object.values(c.vals));
-  const chips=(txt)=>'<div class="ins">'+txt+'</div><div class="bogi"><span class="bt">보기</span>'+c.opts.map(o=>'<button class="chp'+(used.has(o)?' used':'')+'" data-c="'+o+'">'+o+'</button>').join('')+'</div>';
+  const chips=()=>'<div class="chrow">'+[1,2,3,4].map(o=>'<button class="chp'+(used.has(o)?' used':'')+'" data-c="'+o+'">'+SYM8[o]+'</button>').join('')+'</div>';
   const MSG='<div id="msg" class="'+msgC+'">'+msgT+'</div>';
-  let f='';
-  if(c.type===1) f='<div class="wkq">'+chips('보기에서 알맞은 수를 골라 □ 안에 써넣으세요.')+'<div class="sent"><span>'+c.A+josa(c.A)+'</span>'+bx(0)+'<span>의 '+c.n+'배입니다.</span></div>'+MSG+'</div>';
-  else if(c.type===2) f='<div class="wkq">'+chips('보기에서 알맞은 두 수를 골라 □ 안에 써넣으세요.')+'<div class="sent">'+bx(0)+'<span>은/는</span>'+bx(1)+'<span>의 '+c.n+'배입니다.</span></div>'+MSG+'</div>';
-  else if(c.type===3) f='<div class="wkq">'+chips('보기에서 알맞은 두 수를 골라 □ 안에 써넣으세요.')+'<div class="sent">'+bx(0)+'<span>은/는 '+c.K+'의</span>'+bx(1)+'<span>배입니다.</span></div>'+MSG+'</div>';
-  else{
-    const L='<div class="ln"></div>';
-    let g;
-    if(c.type===4){ const P=String((10*c.t+c.d)*c.m); g=em+cl(0)+fx(c.d)+fx('×')+em+fx(c.m)+L+fx(P[0])+fx(P[1])+fx(P[2]); }
-    else if(c.type===5){ const P=String(c.a*c.m); g=em+fx(Math.floor(c.a/10))+fx(c.a%10)+fx('×')+em+cl(0)+L+em+fx(P[0])+fx(P[1]); }
-    else{ const P=String((10*c.t+c.d)*c.m); g=em+cl(0)+fx(c.d)+fx('×')+em+fx(c.m)+L+fx(P[0])+cl(1)+fx(P[2]); }
-    f='<div class="vf">'+g+'</div>';
-    f='<div class="wkq">'+'<div class="ins">□ 안에 알맞은 수를 써넣으세요.</div>'+f+'</div>';
-  }
-  $('prob').innerHTML=f+(c.type<=3?'':'<div class="side"><div id="msg" class="'+msgC+'">'+msgT+'</div></div>');
+  const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips});
+  let f;
+  if(c.type===4) f='<div class="wkq"><div class="ins">'+WK_INS[4]+'</div>'+body+'</div><div class="side">'+MSG+'</div>';
+  else f='<div class="wkq"><div class="ins">'+WK_INS[c.type]+'</div>'+body+MSG+'</div>';
+  $('prob').innerHTML=f;
   $('bSound').innerHTML=(muted?'🔇':'🔊')+'<span>'+(muted?'소리 꺼짐':'소리')+'</span>';
   const hb=$('pad').querySelector('.hint'); if(hb) hb.classList.toggle('hl',phase==='ask'&&cur.wrong>0&&!cur.hinted);
   layoutAct();
@@ -839,60 +818,56 @@ function startWk(day){
 }
 function startWp(){
   const rnd=Math.random;
-  wkStart({wp:true},[1,2,3,4,5,6].map(t=>genWk(t,rnd)));
+  wkStart({wp:true},[1,2,3,4,5,6,7,8].map(t=>genWk(t,rnd)));
 }
 
 
 /* ---------- 힌트: 같은 레이아웃의 예시 + 단계별 애니메이션 ---------- */
 const EX={
- 1:{ex:{type:1,A:12,n:3,opts:[2,4,6,12],ans:[4]},steps:[
-   {hl:['s'],arrow:'×3',cap:"예시 문제를 봐요 👀<br><b>12는 □의 3배</b> = <b>□ × 3 = 12</b>예요"},
-   {hl:['c2'],wrong:{0:2},cap:"보기에서 2를 골라 <b>×3</b> 해 봐요",bub:"2 × 3 = 6 ❌ <small>(12가 아니에요)</small>"},
-   {hl:['c4'],vals:{0:4},cap:"그럼 4는 어떨까요?",bub:"4 × 3 = 12 ⭕ 딱 맞아요!"},
-   {hl:[],vals:{0:4},cap:"이제 네 문제도 이렇게 풀어 봐요! 💪"}]},
- 2:{ex:{type:2,n:2,opts:[3,6,7,10],ans:[6,3]},steps:[
-   {hl:['s'],arrow:'×2',cap:"<b>큰 수는 작은 수의 2배</b>예요<br><b>작은 수 × 2 = 큰 수</b>!"},
-   {hl:['c7'],wrong:{1:7},cap:"7부터 해 봐요",bub:"7 × 2 = 14 ❌ <small>(보기에 없어요)</small>"},
-   {hl:['c3','c6'],circ:1,vals:{0:6,1:3},cap:"3은 어때요?",bub:"3 × 2 = 6 ⭕ <small>(보기에 6이 있어요!)</small>"}]},
- 3:{ex:{type:3,K:12,opts:[2,4,5,26,48,70],ans:[48,4]},steps:[
-   {hl:['s'],arrow:'몇배',cap:"<b>12 × 몇 = 큰 수</b>를<br>보기에서 찾아요"},
-   {hl:['c2'],wrong:{1:2},cap:"2배는?",bub:"12 × 2 = 24 ❌ <small>(보기에 없어요)</small>"},
-   {hl:['c4','c48'],vals:{0:48,1:4},cap:"4배는?",bub:"12 × 4 = 48 ⭕ <small>(보기에 있어요!)</small>"}]},
- 4:{ex:{type:4,t:7,d:4,m:2,ans:[7]},steps:[
-   {hl:['b','m','r2'],cap:"일의 자리끼리 곱해요<br>아랫줄 끝 <b>8</b>과 같아요 ⭕",bub:"4 × 2 = 8"},
-   {hl:['a','m','r0','r1'],cap:"이제 <b>십의 자리</b>예요<br>아랫줄 앞쪽 <b>14</b>가 돼야 해요",bub:"□ × 2 = 14"},
-   {hl:['a'],wrong:{0:6},cap:"2단에서 14를 찾아봐요",bub:"2×6=12 ❌ → 2×7=14 ⭕"},
-   {hl:['a'],vals:{0:7},cap:"<b>□는 7</b>! 🎉",bub:"7 × 2 = 14"},
-   {hl:[],vals:{0:7},cap:"이제 네 문제도 이렇게 풀어 봐요! 💪"}]},
- 5:{ex:{type:5,a:14,m:3,ans:[3]},steps:[
-   {hl:['m'],cap:"<b>14 × □ = 42</b><br>□에 수를 넣어 곱해 봐요"},
-   {hl:['m'],wrong:{0:2},noel:1,cap:"□가 2이면?",bub:"14 × 2 = 28 ⬆️ <small>(42보다 작아요)</small>"},
-   {hl:['m'],vals:{0:3},cap:"□가 3이면?",bub:"14 × 3 = 42 ⭕ 딱 맞아요!"},
-   {hl:[],vals:{0:3},cap:"이제 네 문제도 이렇게 풀어 봐요! 💪"}]},
- 6:{ex:{type:6,t:1,d:6,m:7,ans:[1,1]},steps:[
-   {hl:['b','m','r2'],carry:4,cap:"<b>6 × 7 = 42</b><br>일의 자리 <b>2</b>를 쓰고 <b>4는 올림</b>이에요 ⭕",bub:"6 × 7 = 42"},
-   {hl:['a','m','r1'],carry:4,cap:"<b>십의 자리</b>: □ × 7 에 올림 4를 더해요<br>결과는 <b>1□</b> 모양 (10~19)",bub:"□ × 7 + 4 = 1□"},
-   {hl:['a'],carry:4,vals:{0:1},cap:"□에 1을 넣어 봐요",bub:"1 × 7 + 4 = 11 ⭕"},
-   {hl:['a','r1'],carry:4,vals:{0:1,1:1},cap:"11에서 <b>끝 1은 아랫줄 가운데</b><br>앞의 1은 백의 자리예요 🎉"},
-   {hl:[],vals:{0:1,1:1},cap:"이제 네 문제도 이렇게 풀어 봐요! 💪"}]}
+ 1:{ex:{type:1,G:2,r:3},steps:[
+   {hl:['grp'],cap:"막대 하나는 <b>10</b>이에요<br>한 묶음에 막대가 3개 → <b>30</b>",bub:"10이 3개 = 30"},
+   {hl:['grp','b0'],vals:{0:30},cap:"앞의 □는 <b>한 묶음</b>의 수예요",bub:"한 묶음 = 30"},
+   {hl:['grp','b1'],vals:{0:30,1:2},cap:"묶음이 몇 개예요?<br><b>2묶음</b>이니까 ×2",bub:"30 × 2"},
+   {hl:['tot','b2'],vals:{0:30,1:2,2:60},cap:"전체 막대는 6개 → <b>60</b>",bub:"30 × 2 = 60"}]},
+ 2:{ex:{type:2,a:63,m:2},steps:[
+   {hl:['add'],cap:"<b>63 + 63</b>을 먼저 계산해요",bub:"60+60=120, 3+3=6"},
+   {hl:['add','b0'],vals:{0:126},cap:"63 + 63 = <b>126</b>",bub:"120 + 6 = 126"},
+   {hl:['mul'],vals:{0:126},cap:"같은 수를 2번 더한 건<br><b>63 × 2</b> 와 같아요",bub:"63 + 63 = 63 × 2"},
+   {hl:['mul','b1'],vals:{0:126,1:126},cap:"그래서 63 × 2 도 <b>126</b>이에요",bub:"63 × 2 = 126"}]},
+ 3:{ex:{type:3,K:12,n:4},steps:[
+   {hl:['rul'],cap:"12 cm 막대가 몇 번 이어졌는지<br>세어 봐요",bub:"1, 2, 3, 4 → 4번"},
+   {hl:['b0'],vals:{0:4},cap:"4번 이어졌으니까<br><b>12 × 4</b>",bub:"12 cm가 4번"},
+   {hl:['b1'],vals:{0:4,1:48},cap:"12 × 4 = <b>48</b> (cm)",bub:"12+12+12+12 = 48"}]},
+ 4:{ex:{type:4,a:45,m:3},steps:[
+   {hl:['a2','m','r2'],ring:['a2','m'],vals:{2:5},cap:"<b>일의 자리부터</b>: 5 × 3 = 15<br>일의 자리에 <b>5</b>, 1은 올림",bub:"5 × 3 = 15"},
+   {hl:['a1','m','r1'],ring:['a1','m'],vals:{1:3,2:5},cap:"십의 자리: 4 × 3 = 12<br>올림 1을 더하면 13 → <b>3</b>을 쓰고 1은 백의 자리",bub:"4 × 3 + 1 = 13"},
+   {hl:['r0'],vals:{0:1,1:3,2:5},cap:"남은 <b>1</b>은 백의 자리에 써요<br>45 × 3 = <b>135</b>",bub:"45 × 3 = 135"}]},
+ 5:{ex:{type:5,t:4,u:7,m:2},steps:[
+   {hl:['l1','b0'],vals:{0:80},cap:"<b>40 × 2</b>: 4 × 2 = 8 에 0을 붙여요",bub:"40 × 2 = 80"},
+   {hl:['l2','b1'],vals:{0:80,1:14},cap:"<b>7 × 2</b> = 14",bub:"7 × 2 = 14"},
+   {hl:['l3','b2'],vals:{0:80,1:14,2:94},cap:"47 × 2 는 위의 두 결과를 더해요<br>80 + 14 = <b>94</b>",bub:"47 × 2 = 94"}]},
+ 6:{ex:{type:6,t:4,m:9},steps:[
+   {hl:['tt','mm'],cap:"40 = <b>4 × 10</b> 이에요<br>4와 9를 먼저 곱해요",bub:"4 × 9 = 36"},
+   {hl:['b0','x10'],vals:{0:36},cap:"4 × 9 = <b>36</b><br>그 뒤에 ×10 이 남아요",bub:"36 × 10"},
+   {hl:['b1'],vals:{0:36,1:360},cap:"36 × 10 = <b>360</b><br>36 뒤에 0을 하나 붙여요",bub:"40 × 9 = 360"}]},
+ 7:{ex:{type:7,a:61,n:3},steps:[
+   {hl:['sum'],cap:"61이 몇 번 더해졌는지 세어 봐요<br><b>3번</b>이에요",bub:"61 + 61 + 61"},
+   {hl:['b0','b1'],vals:{0:61,1:3},cap:"같은 수 61을 3번 더한 건<br><b>61 × 3</b>",bub:"61+61+61 = 61 × 3"}]},
+ 8:{ex:{type:8,items:[[20,4],[32,3],[4,18],[2,42]]},steps:[
+   {hl:['p1'],cap:"하나씩 계산해서 크기를 비교해요<br>㉠ 20 × 4",bub:"20 × 4 = 80"},
+   {hl:['p2'],cap:"㉡ 32 × 3",bub:"32 × 3 = 96"},
+   {hl:['p3'],cap:"㉢ 4 × 18",bub:"4 × 18 = 72"},
+   {hl:['p4'],cap:"㉣ 2 × 42",bub:"2 × 42 = 84"},
+   {hl:['p3','c3'],vals:{0:3},cap:"80, 96, 72, 84 중<br>가장 작은 건 <b>72</b> → ㉢",bub:"가장 작은 곱 72 → ㉢"}]}
 };
 function exHTML(e,hl,vals){
-  const H=t=>hl.includes(t)?' xhl':'', V=(i)=>vals[i]!==undefined;
-  const LB=e.type===2?['큰 수','작은 수']:null;
-  const bx=i=>'<button class="bx'+(V(i)?' good xfill':'')+H('b'+i)+(LB&&!V(i)?' xph':'')+'">'+(V(i)?vals[i]:(LB?LB[i]:''))+'</button>';
-  const cl=(i,tok)=>'<div class="cell'+(V(i)?' good xfill':'')+H(tok)+'" data-t="'+tok+'" data-h="'+(hl.includes(tok)?1:0)+'">'+(V(i)?vals[i]:'')+'</div>';
-  const fx=(x,tok)=>'<div class="cell fix" data-t="'+(tok||'')+'" data-h="'+(tok&&hl.includes(tok)?1:0)+'">'+x+'</div>',em='<div class="cc"></div>';
-  const chips=()=>'<div class="bogi"><span class="bt">보기</span>'+e.opts.map(o=>'<button class="chp'+H('c'+o)+'">'+o+'</button>').join('')+'</div>';
-  const S=H('s').trim();
-  if(e.type===1) return '<div class="wkq">'+chips()+'<div class="sent '+S+'"><span>'+e.A+josa(e.A)+'</span>'+bx(0)+'<span>의 <span class="nb">'+e.n+'배</span>입니다.</span></div></div>';
-  if(e.type===2) return '<div class="wkq">'+chips()+'<div class="sent '+S+'">'+bx(0)+'<span>은/는</span>'+bx(1)+'<span>의 <span class="nb">'+e.n+'배</span>입니다.</span></div></div>';
-  if(e.type===3) return '<div class="wkq">'+chips()+'<div class="sent '+S+'">'+bx(0)+'<span>은/는 <span class="nb">'+e.K+'</span>의</span>'+bx(1)+'<span>배입니다.</span></div></div>';
-  const L='<div class="ln"></div>';
-  let g;
-  if(e.type===4){ const P=String((10*e.t+e.d)*e.m); g=em+cl(0,'a')+fx(e.d,'b')+fx('×')+em+fx(e.m,'m')+L+fx(P[0],'r0')+fx(P[1],'r1')+fx(P[2],'r2'); }
-  else if(e.type===5){ const P=String(e.a*e.m); g=em+fx(Math.floor(e.a/10),'a')+fx(e.a%10,'b')+fx('×')+em+cl(0,'m')+L+em+fx(P[0],'r1')+fx(P[1],'r2'); }
-  else{ const P=String((10*e.t+e.d)*e.m); g=em+cl(0,'a')+fx(e.d,'b')+fx('×')+em+fx(e.m,'m')+L+fx(P[0],'r0')+cl(1,'r1')+fx(P[2],'r2'); }
-  return '<div class="wkq"><div class="vf">'+g+'</div></div>';
+  const H=t=>hl.includes(t)?' xhl':'',V=i=>vals[i]!==undefined;
+  const bx=i=>'<button class="bx'+(V(i)?' good xfill':'')+H('b'+i)+'">'+(V(i)?(e.type===8?SYM8[vals[i]]:vals[i]):'')+'</button>';
+  const cl=(i,tok)=>'<div class="cell'+(V(i)?' good xfill':'')+H(tok)+'" data-t="'+tok+'">'+(V(i)?vals[i]:'')+'</div>';
+  const fx=(x,tok)=>'<div class="cell fix" data-t="'+(tok||'')+'">'+x+'</div>',em='<div class="cc"></div>';
+  const T=(tok,h)=>'<span class="tk'+H(tok)+'" data-t="'+tok+'">'+h+'</span>';
+  const chips=()=>'<div class="chrow">'+[1,2,3,4].map(o=>'<button class="chp'+H('c'+o)+'">'+SYM8[o]+'</button>').join('')+'</div>';
+  return '<div class="wkq">'+wkBody(e,{bx,cl,fx,T,em,chips})+'</div>';
 }
 Object.values(EX).forEach(d=>{ d.steps=d.steps.filter(x=>!/이제 네 문제/.test(x.cap)); });
 let exI=0,exT=null,exType=1;
@@ -901,47 +876,13 @@ function exStep(i){
   const D=EX[exType],st=D.steps[Math.max(0,Math.min(D.steps.length-1,i))]; exI=Math.max(0,Math.min(D.steps.length-1,i));
   const a=$('exArea'); if(!a) return;
   const WR=st.wrong||{},VV=Object.assign({},st.vals||{},WR);
-  a.innerHTML=exHTML(D.ex,st.hl||[],VV);
+  a.innerHTML=exHTML(D.ex,st.hl||[],VV); a.style.position='relative';
   Object.keys(WR).forEach(k=>{ const b=[...a.querySelectorAll('.bx,.cell:not(.fix)')][k]; if(b){ b.classList.remove('good','xhl'); b.classList.add('xwrong'); } });
-  a.style.position='relative'; a.classList.toggle('xv6',D.ex.type===6); a.classList.toggle('xc',!!((st.arrow||(st.wrong&&D.ex.type!==3)||st.circ)&&D.ex.type<=3)); a.classList.toggle('xa',D.ex.type<=3);
-  if(D.ex.type<=3&&Object.keys(VV).length){   /* 보기에서 고른 수를 빈칸으로 옮기는 화살표, 고른 보기는 연하게 */
-    const ar=a.getBoundingClientRect(),bxs=a.querySelectorAll('.bx'),chs=[...a.querySelectorAll('.chp')]; let path='';
-    const pv=(D.steps[exI-1]&&D.steps[exI-1].vals)||{};
-    Object.entries(VV).forEach(([i,v])=>{ const ch=chs.find(c=>+c.textContent===+v),bx=bxs[i]; if(!ch||!bx) return;
-      ch.classList.add('xout'); if(pv[i]===v) return; const c=ch.getBoundingClientRect(),b=bx.getBoundingClientRect();
-      const x1=c.left+c.width/2-ar.left,y1=c.bottom-ar.top+4,x2=b.left+b.width/2-ar.left,y2=b.top-ar.top-8,dx=(x2>=x1?-1:1)*Math.min(14,Math.abs(x2-x1)*.3+8);
-      { const g=Math.max(10,(y2-y1)*.8); path+='<path d="M'+x1+' '+y1+' C '+x1+' '+(y1+g)+', '+x2+' '+(y2-g)+', '+x2+' '+y2+'"/>'+exHead(x2,y2-g,x2,y2); } });
-    a.insertAdjacentHTML('beforeend','<svg class="xarr" width="100%" height="100%"><defs><marker id="xah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12z" fill="#d93025"/></marker></defs>'+path+'</svg>');
-  }
-  if(st.carry&&D.ex.type===6){   /* 올림 수를 십의 자리 위에 작게 표시 */
-    const ar=a.getBoundingClientRect(),ce=a.querySelector('[data-t="a"]');
-    if(ce){ const r=ce.getBoundingClientRect(); a.insertAdjacentHTML('beforeend','<svg class="xarr" width="100%" height="100%"><text x="'+(r.left+r.width*.5-ar.left)+'" y="'+(r.top-ar.top-16)+'" text-anchor="middle" class="xcarry">'+st.carry+'</text></svg>'); }
-  }
-  if(D.ex.type>=4&&!st.noel){   /* 곱할 수는 빨간 타원, 결과 수는 파란 타원으로 묶기 */
-    const ar=a.getBoundingClientRect(); let g='';
-    let eh=[]; for(let j=exI;j>=0;j--){ if((D.steps[j].hl||[]).includes('m')){ eh=D.steps[j].hl; break; } }   /* 힌트가 끝날 때까지 곱할 수 타원 유지 */
-    const els=[...a.querySelectorAll('[data-t]')].filter(e=>eh.includes(e.dataset.t));
-    const groups={},ops=[];
-    els.forEach(e=>{ const t=e.dataset.t,res=t[0]==='r',r=e.getBoundingClientRect(); if(res){ const key='r'+Math.round(r.top); (groups[key]=groups[key]||{res,rs:[]}).rs.push(r); } else ops.push(r); });
-    Object.values(groups).forEach(G=>{ const L=Math.min(...G.rs.map(r=>r.left)),T=Math.min(...G.rs.map(r=>r.top)),Rr=Math.max(...G.rs.map(r=>r.right)),B=Math.max(...G.rs.map(r=>r.bottom));
-      const cx=(L+Rr)/2-ar.left,cy=(T+B)/2-ar.top,rx=(Rr-L)/2*1.08+5,ry=(B-T)/2*1.1+4;
-      g+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" class="xel xr"/>'; });
-    if(ops.length){   /* 곱할 수는 하나의 (기울어질 수 있는) 빨간 타원으로 */
-      const cs=ops.map(r=>[(r.left+r.right)/2-ar.left,(r.top+r.bottom)/2-ar.top]); let best=[cs[0],cs[0],0];
-      cs.forEach(p1=>cs.forEach(p2=>{ const d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]); if(d>best[2]) best=[p1,p2,d]; }));
-      const w=ops[0].width,h=ops[0].height,[p1,p2,d]=best,cx=(p1[0]+p2[0])/2,cy=(p1[1]+p2[1])/2,ang=d?Math.atan2(p2[1]-p1[1],p2[0]-p1[0])*180/Math.PI:0;
-      const rx=d?d/2+w*.62:w*.6,ry=h*.62;
-      g+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" class="xel" transform="rotate('+ang+' '+cx+' '+cy+')"/>';
-    }
-    if(g) a.insertAdjacentHTML('beforeend','<svg class="xarr" width="100%" height="100%">'+g+'</svg>');
-  }
-  if(st.arrow&&D.ex.type<=3){   /* 두 번째 빈칸 → 첫 빈칸 화살표 + 라벨 */
-    const ar=a.getBoundingClientRect(),bxs=[...a.querySelectorAll('.bx')]; if(D.ex.type===1){ bxs.unshift(bxs[0]); bxs[0]=a.querySelector('.sent>span'); } if(D.ex.type===3){ bxs[1]=a.querySelector('.nb'); }
-    if(bxs.length>1){ const sm=bxs[1].getBoundingClientRect(),bg=bxs[0].getBoundingClientRect();
-      const x1=sm.left+sm.width/2-ar.left,y1=sm.top-ar.top-9,x2=bg.left+bg.width/2-ar.left,y2=bg.top-ar.top-12,h=Math.max(16,Math.min(26,Math.abs(x1-x2)*.25));
-      const mx=(x1+x2)/2,cy=Math.min(y1,y2)-h*1.05;
-      a.insertAdjacentHTML('beforeend','<svg class="xarr" width="100%" height="100%"><path d="M'+x1+' '+y1+' Q '+mx+' '+cy+' '+x2+' '+y2+'"/>'+exHead(mx,cy,x2,y2)+'<text x="'+mx+'" y="'+((y1+cy)/2-6)+'" text-anchor="middle" class="xtimes">'+st.arrow+'</text></svg>'); }
-  }
+  const ar=a.getBoundingClientRect(),box=els=>{ const rs=els.map(e=>e.getBoundingClientRect()); return {L:Math.min(...rs.map(r=>r.left)),T:Math.min(...rs.map(r=>r.top)),R:Math.max(...rs.map(r=>r.right)),B:Math.max(...rs.map(r=>r.bottom))}; };
+  let g='';
+  [[st.ring,'xel'],[st.ringB,'xel xr']].forEach(([toks,cls])=>{ if(!toks) return; const els=[...a.querySelectorAll('[data-t]')].filter(e=>toks.includes(e.dataset.t)); if(!els.length) return;
+    const b=box(els),cx=(b.L+b.R)/2-ar.left,cy=(b.T+b.B)/2-ar.top; g+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+((b.R-b.L)/2*1.12+8)+'" ry="'+((b.B-b.T)/2*1.12+6)+'" class="'+cls+'"/>'; });
+  if(g) a.insertAdjacentHTML('beforeend','<svg class="xarr" width="100%" height="100%">'+g+'</svg>');
   if(Object.keys(WR).length){ const ar=a.getBoundingClientRect(); let g=''; Object.keys(WR).forEach(k=>{ const b=[...a.querySelectorAll('.bx,.cell:not(.fix)')][k]; if(!b) return; const r=b.getBoundingClientRect(),cx=r.left+r.width/2-ar.left,cy=r.top+r.height/2-ar.top,w=r.width*.45,h=r.height*.5; const HD={2:'M1.5 4C1.5 .5 8.5 .5 8.5 4.5C8.5 8 3 11 1 15L9.2 15',6:'M8 1.5C4 2 1.5 6 1.5 10.5C1.5 15.5 8.5 15.5 8.5 11C8.5 7.5 3.5 7 1.7 10.5',7:'M1 2L9 2C7 6 5 10 4 15'}; const dv=WR[k],hh=r.height*1.05,sc=hh/16; if(HD[dv]) g+='<path class="xdg" transform="translate('+(cx-5*sc)+' '+(cy-8*sc)+') scale('+sc+')" d="'+HD[dv]+'"/>'; g+='<path class="xx2" d="M'+(cx-w)+' '+(cy-h)+' L'+(cx+w)+' '+(cy+h)+' M'+(cx+w)+' '+(cy-h)+' L'+(cx-w)+' '+(cy+h)+'"/>'; }); a.insertAdjacentHTML('beforeend','<svg class="xarr" width="100%" height="100%">'+g+'</svg>'); }
   const c=$('exCap'); c.innerHTML='<div>'+st.cap+'</div>'+(st.bub&&st.cap.replace(/<[^>]*>/g,'').replace(/\s/g,'').indexOf(st.bub.replace(/<[^>]*>/g,'').replace(/\s/g,''))<0?'<div class="xb">'+st.bub+'</div>':''); c.style.animation='none'; void c.offsetWidth; c.style.animation='';
   const b=$('exBub'); b.innerHTML='<div>'+(st.bub||'')+'</div>'; b.style.animation='none'; void b.offsetWidth; b.style.animation='';
@@ -1011,7 +952,7 @@ $('overlay').addEventListener('click',e=>{
 function press(k){
   if(phase!=='ask'||overlayMode) return;
   if(k==='💡'){ hint(); return; }
-  if(/^\d$/.test(k)){ if(cur&&cur.wk){ sfx.key(); if(cur.type>=4) wkEnter(+k); else wkDigit(k); return; } sfx.key(); resetAns(); enter(+k); }
+  if(/^\d$/.test(k)){ if(cur&&cur.wk){ sfx.key(); { const md=wkMode(cur.type); if(md==='cell') wkEnter(+k); else if(md==='chip'){ if(+k>=1&&+k<=4) wkEnter(+k); } else wkDigit(k); } return; } sfx.key(); resetAns(); enter(+k); }
 }
 $('pad').addEventListener('pointerdown',e=>{ unlock(); const b=e.target.closest('button'); if(b){ e.preventDefault(); press(b.dataset.k); } });
 $('hintT').addEventListener('pointerdown',e=>{ unlock(); e.preventDefault(); e.stopPropagation(); press('💡'); });
