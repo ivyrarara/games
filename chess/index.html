@@ -38,6 +38,9 @@ button{font-family:inherit;color:inherit}
 .sq.sel::before{content:"";position:absolute;inset:0;background:rgba(255,226,0,.7)}
 .sq.chk::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(228,30,30,.9) 0%,rgba(228,30,30,.45) 55%,rgba(228,30,30,0) 75%)}
 .sq.hint{animation:pulse 1s ease-in-out infinite}
+.sq.bad::after{content:"";position:absolute;inset:0;background:rgba(228,30,30,.55);animation:badf .9s ease-out forwards}
+@keyframes badf{0%{opacity:1}100%{opacity:0}}
+#tip.bad{color:#a52a0d;font-weight:700}
 @keyframes pulse{50%{box-shadow:inset 0 0 0 calc(var(--bs)/8*.09) #ff8a00}}
 .dot,.ring{position:absolute;pointer-events:none;border-radius:50%}
 .dot{width:32%;height:32%;background:rgba(30,60,20,.42)}
@@ -494,6 +497,7 @@ const SYM={1:'sp',2:'sn',3:'sb',4:'sr',5:'sq',6:'sk'};
 
 let cfg={mode:'cpu',level:1,color:1,l7:true};
 const LVE=['','🐣','🐥','🐰','🦊','🐯','🦁','🐲'];
+let badSq=-1, badMsg='', badT=null;
 let G, keys, LM, sel, tmap, last, hint, over, result, thinking, flipped, gameId=0, animSq=-1, capAnim=null, muted=false, overlayMode='';
 
 function vh(){ document.documentElement.style.setProperty('--vh',(window.innerHeight/100)+'px'); }
@@ -516,6 +520,7 @@ const sfx={
   cap:()=>{tone(220,.12,'square',.06);tone(160,.14,'square',.06,.06)},
   check:()=>{tone(700,.1,'triangle');tone(700,.14,'triangle',.09,.12)},
   win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.09,i*.14)),
+  no:()=>{tone(200,.12,'square',.07);tone(150,.18,'square',.07,.12)},
   lose:()=>[392,330,262].forEach((f,i)=>tone(f,.25,'sine',.09,i*.18))
 };
 
@@ -537,7 +542,7 @@ function endCheck(){
 }
 function play(m){
   makeMove(G,m); keys.push(posKey(G));
-  sel=-1; tmap=new Map(); hint=null; last=m; animSq=m.t;
+  sel=-1; tmap=new Map(); hint=null; clearBad(); last=m; animSq=m.t;
   capAnim=m.c?{sq:m.fl===2?m.t+(m.p>0?8:-8):m.t,v:m.c,t:Date.now()}:null;
   LM=legalMoves(G); endCheck(); if(over) recordResult(); saveGame();
   if(!over){ if(inCheck(G)) sfx.check(); else if(m.c) sfx.cap(); else sfx.move(); }
@@ -558,7 +563,7 @@ function maybeCpu(){
   },550);
 }
 function select(i){
-  sel=i; tmap=new Map();
+  clearBad(); sel=i; tmap=new Map();
   for(const m of LM) if(m.f===i){ if(!tmap.has(m.t)) tmap.set(m.t,[]); tmap.get(m.t).push(m); }
 }
 function tap(i){
@@ -569,11 +574,16 @@ function tap(i){
     if(ms.length>1){ askPromo(ms); return; }
     play(ms[0]); return;
   }
-  hint=null;
+  hint=null; clearBad();
   if(v&&(v>0)===(G.turn>0)){ if(sel===i){ sel=-1; tmap=new Map(); } else select(i); }
+  else if(sel>=0&&i!==sel){   /* 고른 말이 갈 수 없는 칸을 눌렀어요: 알려 주기 */
+    const p=Math.abs(G.b[sel]); badSq=i; badMsg='<b>'+NAME[p]+'</b>'+(p===2?'는':'은')+' 그 칸으로 갈 수 없어요.<br>'+TIP[p]; sfx.no();
+    clearTimeout(badT); badT=setTimeout(()=>{ clearBad(); render(); },2600);
+  }
   else { sel=-1; tmap=new Map(); }
   render();
 }
+function clearBad(){ clearTimeout(badT); badSq=-1; badMsg=''; }
 function undo(){
   if(thinking||overlayMode) return;
   const minLen=(cfg.mode==='cpu'&&cfg.color===-1)?1:0;
@@ -606,10 +616,10 @@ function render(){
     if(i===sel) cls+=' sel';
     if(i===ck) cls+=' chk';
     if(hint&&(i===hint.f||i===hint.t)) cls+=' hint';
+    if(i===badSq) cls+=' bad';
     h+='<div class="'+cls+'" data-i="'+i+'">';
     if((k&7)===0) h+='<span class="lb r">'+(8-r)+'</span>';
     if(k>>3===7) h+='<span class="lb f">'+String.fromCharCode(97+c)+'</span>';
-    if(tmap.has(i)) h+='<span class="'+(v||(tmap.get(i)[0].fl===2)?'ring':'dot')+'"></span>';
     if(capAnim&&i===capAnim.sq&&Date.now()-capAnim.t<1000){
       const el=Date.now()-capAnim.t;
       h+=iconCls(capAnim.v,'ghost').replace('<svg ','<svg style="animation-delay:-'+el+'ms" ');
@@ -642,13 +652,14 @@ function render(){
   st.innerHTML=(tok&&!over?'<span class="tok '+tok+'"></span>':'')+'<span>'+txt+'</span>';
 
   // tip
-  let tip='말을 눌러 보세요. 갈 수 있는 칸이 표시돼요.';
-  if(sel>=0){
+  let tip='말을 눌러 옮길 칸을 골라 보세요.';
+  if(badMsg) tip=badMsg;
+  else if(sel>=0){
     const p=Math.abs(G.b[sel]);
-    tip='<b>'+NAME[p]+'</b><br>'+TIP[p]+(tmap.size===0?'<br>지금은 움직일 수 없어요.':'');
+    tip='<b>'+NAME[p]+'</b><br>'+TIP[p];
   } else if(hint) tip='<b>힌트</b><br>주황색 칸으로 옮겨 보세요.';
   else if(over) tip='새 게임을 눌러 다시 해요.';
-  $('tip').innerHTML=tip;
+  $('tip').innerHTML=tip; $('tip').classList.toggle('bad',!!badMsg);
 
   // captured
   const cw=[],cb=[];
