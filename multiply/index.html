@@ -940,7 +940,7 @@ function showMenu(){
   let h='<h1>✖️ 곱셈 몬스터</h1>';
   const wd=LS.get('mult.wkdone',null)||{},wn=[1,2,3,4,5].find(k=>!wd[k]);
   h+='<div class="sub">📒 이번 주 숙제</div><div class="hws hws5">';
-  for(const k of [1,2,3,4,5]) h+=wd[k]?'<button class="lv hw done" disabled>'+k+'일차<div class="stars">✔ 완료</div></button>':'<button class="lv hw" data-wk="'+k+'">'+k+'일차<div class="stars">시작!</div></button>';
+  for(const k of [1,2,3,4,5]) h+=wd[k]?'<button class="lv hw done" data-undo="'+k+'">'+k+'일차<div class="stars">✔ 완료</div></button>':'<button class="lv hw" data-wk="'+k+'">'+k+'일차<div class="stars">시작!</div></button>';
   h+='</div>';
   h+='<button class="lv prac wp" data-wp="1">✏️ 연습문제 (이번 주 유형)</button>';
   h+=hwAllDone()?'<button class="lv prac hl" data-lv="4">✖️ 세로셈 연습</button>':'<button class="lv prac gray" data-lv="4">✖️ 세로셈 연습 🔒</button>';
@@ -958,6 +958,12 @@ function showEnd(stars){
     +((R.hw||R.wk)?'':'<button class="go" data-act="again">한 번 더</button>')
     +'<button class="go'+((R.hw||R.wk)?'':' alt')+'" data-act="menu">메뉴로</button>','end');
 }
+let undoT=null;
+$('overlay').addEventListener('pointerdown',e=>{   /* 완료한 일차 버튼을 1초 꾹 누르면 완료 취소 */
+  const t=e.target.closest('[data-undo]'); if(!t) return; const k=t.dataset.undo;
+  clearTimeout(undoT); undoT=setTimeout(()=>{ if(confirm(k+'일차 완료를 취소할까요?')){ const d=LS.get('mult.wkdone',null)||{}; delete d[k]; LS.set('mult.wkdone',d); const st=LS.get('mult.stars',null)||{}; delete st['wk'+k]; LS.set('mult.stars',st); showMenu(); } },1000);
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('overlay').addEventListener(ev,()=>clearTimeout(undoT)));
 $('overlay').addEventListener('click',e=>{
   unlock();
   const t=e.target.closest('[data-lv],[data-hw],[data-wk],[data-wp],[data-act]'); if(!t) return;
