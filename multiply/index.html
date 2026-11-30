@@ -726,12 +726,14 @@ function wkJudge(){
   const q=cur; setTimeout(()=>{ if(cur===q){ q.flash=false; q.blanks.forEach((b,j)=>{ if(q.res[j]==='bad'){ delete q.vals[j]; delete q.res[j]; } }); render(); } },700);
 }
 function wkDigit(d){ const i=selIdx(); if(i===null) return; wkTyped(i,String(d)); }
-function wkTyped(k,ch){   /* 칸에 여러 자리 수: 정답 자릿수만큼 쓰면 확정, 덜 쓰고 멈추면 잠시 뒤 확정 */
+function wkTyped(k,ch,x){   /* 칸에 여러 자리 수: 쓴 순서가 아니라 칸 안의 가로 위치 순서로 자리 맞춤 */
   clearTimeout(cur.bt); const n=String(cur.blanks[k]).length;
-  let b=(cur.bufK===k?cur.buf||'':'')+ch; if(b.length>n) b=ch;
-  cur.buf=b; cur.bufK=k; cur.sel=k;
-  if(b.length>=n){ cur.buf=''; cur.bufK=null; wkEnter(+b); return; }
-  const q=cur; q.bt=setTimeout(()=>{ if(cur===q&&q.buf===b){ q.buf=''; q.bufK=null; q.sel=k; wkEnter(+b); } },3500);
+  let it=(cur.bufK===k&&cur.biK===k)?cur.bi.slice():[]; if(it.length>=n) it=[];
+  it.push({d:ch,x:x===undefined?1e9+it.length:x}); it.sort((p,q)=>p.x-q.x);
+  const b=it.map(o=>o.d).join('');
+  cur.buf=b; cur.bufK=k; cur.bi=it; cur.biK=k; cur.sel=k;
+  if(b.length>=n){ cur.buf=''; cur.bufK=null; cur.bi=[]; cur.biK=null; wkEnter(+b); return; }
+  const q=cur; q.bt=setTimeout(()=>{ if(cur===q&&q.buf===b){ q.buf=''; q.bufK=null; q.sel=k; wkEnter(+b); q.bi=it; q.biK=k; } },3500);
   render();
 }
 function recognizeWk(k,strokes){
@@ -748,15 +750,18 @@ function recognizeWk(k,strokes){
     sfx.key(); cur.sel=k; wkEnter(d); return;
   }
   if(cur.vals[k]!==undefined&&cur.res[k]!=='ok'&&String(cur.vals[k]).length<String(cur.blanks[k]).length){   /* 한 자리만 쓰고 멈췄어도 이어서 쓰면 두 번째 자리로 */
-    cur.buf=String(cur.vals[k]); cur.bufK=k; delete cur.vals[k]; delete cur.res[k]; clearTimeout(cur.jt); }
+    cur.buf=String(cur.vals[k]); cur.bufK=k; delete cur.vals[k]; delete cur.res[k]; clearTimeout(cur.jt);
+    if(!(cur.biK===k&&cur.bi&&cur.bi.map(o=>o.d).join('')===cur.buf)){ cur.bi=cur.buf.split('').map((d,i)=>({d,x:-1e9+i})); cur.biK=k; } }
   /* 두 자리를 연달아 써도 가로로 나눠서 한 글자씩 읽기 */
   const groups=clusterStrokes(strokes),exp=String(cur.blanks[k]);
-  const reads=groups.length>1?groups.map(readDigit).filter(Boolean):[r];
-  for(const rr of reads){
-    const buf=(cur.bufK===k?cur.buf||'':''),e=+exp[buf.length]; let dd=rr.top;
+  const cx=g=>{ let x0=1e9,x1=-1e9; for(const st of g) for(const q of st){ x0=Math.min(x0,q.x); x1=Math.max(x1,q.x); } return (x0+x1)/2; };
+  const reads=groups.length>1?groups.map(g=>({r:readDigit(g),x:cx(g)})).filter(o=>o.r):[{r,x:cx(groups.length?groups.flat():strokes)}];
+  for(const o of reads){
+    const rr=o.r; let it=(cur.bufK===k&&cur.biK===k)?cur.bi:[]; if(it.length>=exp.length) it=[];
+    const rank=it.filter(q=>q.x<o.x).length,e=+exp[rank]; let dd=rr.top;
     if(!isNaN(e)&&dd!==e&&rr.p[e]>=0.2) dd=e;
     if(dd!==e&&rr.p[rr.top]<0.5) return bad();
-    sfx.key(); wkTyped(k,String(dd));
+    sfx.key(); wkTyped(k,String(dd),o.x);
     if(cur.vals[k]!==undefined) break;
   }
 }
@@ -1178,7 +1183,7 @@ $('bPad').addEventListener('click',()=>{ padOn=!padOn; LS.set('mult.pad',padOn);
 /* boot */
 renderPad(); renderHead(); renderDragons(); setMood('idle'); sizePen(); applyPad(); showMenu();
 Guard.start({free:true,noLimit:true,onReset:renderHead});
-window.__mult={recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX};
+window.__mult={wkTyped,recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX};
 })();
 </script>
 </body>
