@@ -707,7 +707,7 @@ function wkEnter(v){
   clearTimeout(cur.jt);
   if(cur.blanks.some((b,j)=>cur.vals[j]===undefined)){ say('',''); render(); return; }   /* 빈칸을 다 채울 때까지는 정오 표시 없음 */
   say('',''); render();
-  const q0=cur,short=cur.blanks.some((b,j)=>String(cur.vals[j]).length<String(b).length); cur.jt=setTimeout(()=>{ if(cur===q0&&phase==='ask') wkJudge(); },short?4000:2000);   /* 다 채운 뒤 2초 생각할 시간 */
+  const q0=cur,miss=Math.max(...cur.blanks.map((b,j)=>String(b).length-String(cur.vals[j]).length)),short=miss>0; cur.jt=setTimeout(()=>{ if(cur===q0&&phase==='ask') wkJudge(); },short?4500+(miss-1)*2500:2000);   /* 다 채운 뒤 2초 생각할 시간 */
 }
 function wkJudge(){
   if(cur.blanks.some((b,j)=>cur.vals[j]===undefined)) return;
@@ -731,7 +731,7 @@ function wkTyped(k,ch){   /* 칸에 여러 자리 수: 정답 자릿수만큼 �
   let b=(cur.bufK===k?cur.buf||'':'')+ch; if(b.length>n) b=ch;
   cur.buf=b; cur.bufK=k; cur.sel=k;
   if(b.length>=n){ cur.buf=''; cur.bufK=null; wkEnter(+b); return; }
-  const q=cur; q.bt=setTimeout(()=>{ if(cur===q&&q.buf===b){ q.buf=''; q.bufK=null; q.sel=k; wkEnter(+b); } },3000);
+  const q=cur; q.bt=setTimeout(()=>{ if(cur===q&&q.buf===b){ q.buf=''; q.bufK=null; q.sel=k; wkEnter(+b); } },3500);
   render();
 }
 function recognizeWk(k,strokes){
@@ -1022,7 +1022,7 @@ function stroke(x,a,b,col){
 function layoutAct(){
   zones={}; if(phase!=='ask'||!cur) return;
   const o=pen.getBoundingClientRect();
-  if(cur.wk){ $('prob').querySelectorAll('[data-i]').forEach(el=>{ const r=el.getBoundingClientRect(); zones[el.dataset.i]={x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height,m:r.width*0.5}; }); return; }
+  if(cur.wk){ $('prob').querySelectorAll('[data-i]').forEach(el=>{ const r=el.getBoundingClientRect(); zones[el.dataset.i]={x:r.left-o.left,y:r.top-o.top,w:r.width,h:r.height,m:Math.min(r.width,r.height)*0.5}; }); return; }
   for(const k of ['o','t','h']){
     const el=$('prob').querySelector('.cell[data-k="'+k+'"]'); if(!el) continue;
     const r=el.getBoundingClientRect();
@@ -1031,7 +1031,7 @@ function layoutAct(){
 }
 function zoneAt(p){
   if(cur&&cur.wk&&cur.sel!==undefined&&cur.sel!==null&&zones[cur.sel]&&cur.res[cur.sel]!=='ok'&&wkMode(cur.type)==='free'){   /* 두 자리 쓰는 중이면 고른 칸 주변은 그 칸이 우선 */
-    const z=zones[cur.sel],mx=z.w*1.0,my=z.h*0.8;
+    const z=zones[cur.sel],mx=Math.min(z.w,z.h*1.3)*0.9,my=z.h*0.5;
     if(p.x>=z.x-mx&&p.x<=z.x+z.w+mx&&p.y>=z.y-my&&p.y<=z.y+z.h+my) return String(cur.sel);
   }
   let best=null,bd=1e9;
@@ -1097,6 +1097,7 @@ function readDigit(strokes){
   const pr=classify(a); let top=0; for(let k=1;k<10;k++) if(pr[k]>pr[top]) top=k;
   return {top,p:pr};
 }
+const idleMs=k=>cur&&cur.wk&&cur.blanks&&String(cur.blanks[k]).length>1?1300:850;   /* 두 자리·세 자리 칸은 다음 숫자 쓸 시간을 더 줌 */
 function recognizeAns(k){
   const a=ansS[k]; if(!a) return;
   const strokes=a.strokes; delete ansS[k]; redrawAns();
@@ -1126,7 +1127,7 @@ pen.addEventListener('pointermove',e=>{
   pdraw.p=q;
 });
 ['pointerup','pointercancel'].forEach(ev=>pen.addEventListener(ev,()=>{
-  if(pdraw&&pdraw.k){ const k=pdraw.k,a=ansS[k]; if(a){ clearTimeout(a.t); a.t=setTimeout(()=>recognizeAns(k),850); } }
+  if(pdraw&&pdraw.k){ const k=pdraw.k,a=ansS[k]; if(a){ clearTimeout(a.t); a.t=setTimeout(()=>recognizeAns(k),idleMs(k)); } }
   pdraw=null;
 }));
 /* 연습장: 숙제 문제 위·주변 아무 곳에나 필기 (칸·보기 버튼은 그대로 터치) */
@@ -1146,7 +1147,7 @@ pw.addEventListener('pointermove',e=>{
   wd.p=q;
 });
 ['pointerup','pointercancel'].forEach(ev=>pw.addEventListener(ev,()=>{
-  if(wd&&wd.k!==null){ const k=wd.k,a=ansS[k]; if(a){ clearTimeout(a.t); a.t=setTimeout(()=>recognizeAns(k),850); } }
+  if(wd&&wd.k!==null){ const k=wd.k,a=ansS[k]; if(a){ clearTimeout(a.t); a.t=setTimeout(()=>recognizeAns(k),idleMs(k)); } }
   wd=null;
 }));
 $('pentools').addEventListener('click',e=>{
