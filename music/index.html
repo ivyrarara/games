@@ -793,7 +793,11 @@ const SONGS=[
  {id:'ode',n:'Ode to Joy',e:'🎶',notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62]},
  {id:'jingle',n:'Jingle Bells',e:'🔔',notes:[64,64,64,64,64,64,64,67,60,62,64]},
  /* TV: 멜로디가 아니라 코드 진행(G Bm Em C D Em)의 으뜸음만 한 개씩 치는 쉬운 연주 */
- {id:'tv',n:'TV (chords)',e:'📺',notes:[67,71,64,60,62,64,67,71,64,60,62,64]}];
+ {id:'tv',n:'TV (chords)',e:'📺',notes:[67,71,64,60,62,64,67,71,64,60,62,64]},
+ /* 아래 3곡: MIDI 멜로디(맨 윗 성부)만 뽑아 C장조·C4~C5 한 옥타브 안으로 옮긴 한 손 버전 */
+ {id:'azizam',n:'Azizam',e:'💃',notes:[62,62,60,62,64,62,60,64,64,62,64,65,64,62,62,62,60,62,64,62,60]},
+ {id:'tvverse',n:'TV (melody)',e:'🎬',notes:[64,62,60,60,64,65,65,67,67,65,64,67,69,67,69,67,65,64]},
+ {id:'tvchorus',n:'TV (chorus)',e:'🌙',notes:[72,71,71,69,69,67,67,65,65,64,64,65,65,64]}];
 const pText=k=>nname(k);
 R.piano=()=>{
   view.innerHTML=`<div class="scr">${TUT('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.')}
