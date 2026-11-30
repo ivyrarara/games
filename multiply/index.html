@@ -234,6 +234,7 @@ button,a{font-family:inherit;color:inherit}
 @media (orientation:landscape) and (max-height:700px){.xcap{height:92px;font-size:18px;gap:4px;line-height:1.35}.xcap .xb{font-size:19px}.xdots{margin:2px 0 6px}#exArea .rods{height:40px;width:auto}#exArea .rrow,#exArea .rdn{margin:0}#exArea .sent{font-size:30px}#exArea .bx{height:52px}#exArea .ruler{width:240px}#exArea .t8box{font-size:24px;padding:6px 14px}#exArea .vcol,#exArea .t5{font-size:28px}}
 .bx{width:104px;height:76px;font-size:42px}.bx.w2{width:150px}
 @media (orientation:portrait){.bx{width:70px;height:62px;font-size:34px}.bx.w2{width:104px}}
+#exArea.xv4 .vf{margin-top:34px}
 </style>
 </head>
 <body>
@@ -864,8 +865,8 @@ const EX={
    {hl:['b0'],vals:{0:4},cap:"4번 이어졌으니까<br><b>12 × 4</b>",bub:"12 cm가 4번"},
    {hl:['b1'],vals:{0:4,1:48},cap:"12 × 4 = <b>48</b> (cm)",bub:"12+12+12+12 = 48"}]},
  4:{ex:{type:4,a:45,m:3},steps:[
-   {hl:['a2','m','r2'],ring:['a2','m'],vals:{2:5},cap:"<b>일의 자리부터</b>: 5 × 3 = 15<br>일의 자리에 <b>5</b>, 1은 올림",bub:"5 × 3 = 15"},
-   {hl:['a1','m','r1'],ring:['a1','m'],vals:{1:3,2:5},cap:"십의 자리: 4 × 3 = 12<br>올림 1을 더하면 13 → <b>3</b>을 쓰고 1은 백의 자리",bub:"4 × 3 + 1 = 13"},
+   {hl:['a2','m','r2'],ring:['a2','m'],carry:'a1',vals:{2:5},cap:"<b>일의 자리부터</b>: 5 × 3 = 15<br>일의 자리에 <b>5</b>, 1은 올림",bub:"5 × 3 = 15"},
+   {hl:['a1','m','r1'],ringD:['a1','m'],carry:'a1',vals:{1:3,2:5},cap:"십의 자리: 4 × 3 = 12<br>올림 1을 더하면 13 → <b>3</b>을 쓰고 1은 백의 자리",bub:"4 × 3 + 1 = 13"},
    {hl:['r0'],vals:{0:1,1:3,2:5},cap:"남은 <b>1</b>은 백의 자리에 써요<br>45 × 3 = <b>135</b>",bub:"45 × 3 = 135"}]},
  5:{ex:{type:5,t:4,u:7,m:2},steps:[
    {hl:['l1','b0'],vals:{0:80},cap:"<b>40 × 2</b>: 4 × 2 = 8 에 0을 붙여요",bub:"40 × 2 = 80"},
@@ -901,12 +902,14 @@ function exStep(i){
   const D=EX[exType],st=D.steps[Math.max(0,Math.min(D.steps.length-1,i))]; exI=Math.max(0,Math.min(D.steps.length-1,i));
   const a=$('exArea'); if(!a) return;
   const WR=st.wrong||{},VV=Object.assign({},st.vals||{},WR);
-  a.innerHTML=exHTML(D.ex,st.hl||[],VV); a.style.position='relative';
+  a.innerHTML=exHTML(D.ex,st.hl||[],VV); a.style.position='relative'; a.classList.toggle('xv4',exType===4);
   Object.keys(WR).forEach(k=>{ const b=[...a.querySelectorAll('.bx,.cell:not(.fix)')][k]; if(b){ b.classList.remove('good','xhl'); b.classList.add('xwrong'); } });
   const ar=a.getBoundingClientRect(),box=els=>{ const rs=els.map(e=>e.getBoundingClientRect()); return {L:Math.min(...rs.map(r=>r.left)),T:Math.min(...rs.map(r=>r.top)),R:Math.max(...rs.map(r=>r.right)),B:Math.max(...rs.map(r=>r.bottom))}; };
   let g='';
   [[st.ring,'xel'],[st.ringB,'xel xr']].forEach(([toks,cls])=>{ if(!toks) return; const els=[...a.querySelectorAll('[data-t]')].filter(e=>toks.includes(e.dataset.t)); if(!els.length) return;
     const b=box(els),cx=(b.L+b.R)/2-ar.left,cy=(b.T+b.B)/2-ar.top; g+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+((b.R-b.L)/2*1.12+8)+'" ry="'+((b.B-b.T)/2*1.12+6)+'" class="'+cls+'"/>'; });
+  if(st.ringD){ const els=st.ringD.map(t=>a.querySelector('[data-t="'+t+'"]')).filter(Boolean); if(els.length===2){ const R=els.map(e=>{ const r=e.getBoundingClientRect(); return {x:r.left+r.width/2-ar.left,y:r.top+r.height/2-ar.top,w:r.width,h:r.height}; }),dx=R[1].x-R[0].x,dy=R[1].y-R[0].y,L=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)*180/Math.PI,mx=(R[0].x+R[1].x)/2,my=(R[0].y+R[1].y)/2; g+='<ellipse cx="'+mx+'" cy="'+my+'" rx="'+(L/2+R[0].w*.62)+'" ry="'+(R[0].h*.62)+'" transform="rotate('+ang+' '+mx+' '+my+')" class="xel"/>'; } }
+  if(st.carry){ const e=a.querySelector('[data-t="'+st.carry+'"]'); if(e){ const r=e.getBoundingClientRect(),hh=r.height*.62,sc=hh/16,cx=r.left+r.width*.42-ar.left,top=r.top-ar.top-hh*.95; g+='<path class="xdg" style="stroke:#d93025;stroke-width:2.6" transform="translate('+(cx-3*sc)+' '+top+') scale('+sc+')" d="M1.5 5L6 1V15"/>'; } }
   if(g) a.insertAdjacentHTML('beforeend','<svg class="xarr" width="100%" height="100%">'+g+'</svg>');
   if(Object.keys(WR).length){ const ar=a.getBoundingClientRect(); let g=''; Object.keys(WR).forEach(k=>{ const b=[...a.querySelectorAll('.bx,.cell:not(.fix)')][k]; if(!b) return; const r=b.getBoundingClientRect(),cx=r.left+r.width/2-ar.left,cy=r.top+r.height/2-ar.top,w=r.width*.45,h=r.height*.5; const HD={2:'M1.5 4C1.5 .5 8.5 .5 8.5 4.5C8.5 8 3 11 1 15L9.2 15',6:'M8 1.5C4 2 1.5 6 1.5 10.5C1.5 15.5 8.5 15.5 8.5 11C8.5 7.5 3.5 7 1.7 10.5',7:'M1 2L9 2C7 6 5 10 4 15'}; const dv=WR[k],hh=r.height*1.05,sc=hh/16; if(HD[dv]) g+='<path class="xdg" transform="translate('+(cx-5*sc)+' '+(cy-8*sc)+') scale('+sc+')" d="'+HD[dv]+'"/>'; g+='<path class="xx2" d="M'+(cx-w)+' '+(cy-h)+' L'+(cx+w)+' '+(cy+h)+' M'+(cx+w)+' '+(cy-h)+' L'+(cx-w)+' '+(cy+h)+'"/>'; }); a.insertAdjacentHTML('beforeend','<svg class="xarr" width="100%" height="100%">'+g+'</svg>'); }
   const c=$('exCap'); c.innerHTML='<div>'+st.cap+'</div>'+(st.bub&&st.cap.replace(/<[^>]*>/g,'').replace(/\s/g,'').indexOf(st.bub.replace(/<[^>]*>/g,'').replace(/\s/g,''))<0?'<div class="xb">'+st.bub+'</div>':''); c.style.animation='none'; void c.offsetWidth; c.style.animation='';
@@ -1189,7 +1192,7 @@ $('bPad').addEventListener('click',()=>{ padOn=!padOn; LS.set('mult.pad',padOn);
 /* boot */
 renderPad(); renderHead(); renderDragons(); setMood('idle'); sizePen(); applyPad(); showMenu();
 Guard.start({free:true,noLimit:true,onReset:renderHead});
-window.__mult={wkTyped,recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX};
+window.__mult={openExample,wkTyped,recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX};
 })();
 </script>
 </body>
