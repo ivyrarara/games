@@ -168,6 +168,20 @@ svg.bar{width:100%;max-width:760px;max-height:min(24vh,210px);height:auto;displa
 .cho svg .nh{fill:#2a2a44}.cho svg .op{fill:#fff;stroke:#2a2a44;stroke-width:5}.cho svg .sm{stroke:#2a2a44;stroke-width:4;stroke-linecap:round;fill:none}
 .cho svg .rs{fill:#2a2a44}.cho svg .rqp{fill:none;stroke:#2a2a44;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.cho svg .ln{stroke:#2a2a44;stroke-width:3}
 /* ---- piano ---- */
+.fing{position:relative;flex:none;margin-top:2px;height:52px}
+.fing:empty{display:none}
+.hand{position:absolute;top:0;transition:left .38s cubic-bezier(.3,1.35,.5,1);filter:drop-shadow(0 3px 0 rgba(21,16,46,.25))}
+.hand svg{display:block;overflow:hidden}
+.hand .fg{fill:#ffd9b8;transition:transform .18s,fill .18s}
+.hand .fg.on{fill:var(--fc);transform:translateY(-7px)}
+.hand .pm{fill:#ffd9b8}
+.hand text{display:none;fill:#fff;font-size:46px;font-weight:800;text-anchor:middle;font-family:inherit}
+.hand .fg.on+text{display:block}
+.hand.f1{--fc:#ff5a5f}.hand.f2{--fc:#ff9a2e}.hand.f3{--fc:#2fbf71}.hand.f4{--fc:#2a7bff}.hand.f5{--fc:#8a55e6}
+.hlb{position:absolute;top:2px;display:flex;flex-direction:column;gap:2px;white-space:nowrap;font-weight:800;color:#40385c;font-size:max(2.4vmin,14px);line-height:1.1;transition:left .38s}
+.hlb em{font-style:normal;font-size:max(2.2vmin,13px);color:#e8472f;background:#fff3d6;border-radius:99px;padding:0 8px}
+.hlb.rt{align-items:flex-end}
+@media (orientation:landscape) and (max-height:640px){.scr .nbox.songmode svg.staff{max-height:19vh}}
 .pianoWrap{flex:1;min-height:150px;max-height:420px;position:relative;background:#2a2640;border-radius:22px;padding:10px 10px 12px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
 .piano{position:relative;height:100%;display:flex;gap:3px}
 .wk{flex:1;background:linear-gradient(#fff,#f1ecdf);border-radius:0 0 14px 14px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:10px;font-size:min(4.4vmin,26px);color:#40385c;touch-action:none;box-shadow:0 4px 0 #b8ad92}
@@ -530,8 +544,8 @@ function homeMsg(){
 /* ====================== RHYTHM ISLAND ====================== */
 R.island=()=>{
   const ms=[{id:'m1',ic:'🥁',t:'Heartbeat Drum',d:'Tap the steady beat',open:true},
-            {id:'m2',ic:'🦜',t:'Echo Drum',d:'Copy the rhythm',open:S.stars.m1>0},
-            {id:'m3',ic:'🧩',t:'Fill the Bar',d:'Complete the music',open:S.stars.m2>0}];
+            {id:'m2',ic:'🦜',t:'Echo Drum',d:'Copy the rhythm',open:true},
+            {id:'m3',ic:'🧩',t:'Fill the Bar',d:'Complete the music',open:true}];
   view.innerHTML=`<div class="scr">${TUT('Welcome to <b>Rhythm Island</b>! Finish a mission with a ⭐ to open the next one.')}
    <div class="missions">${ms.map(m=>`<button class="mcard ${m.open?'':'lock'}" data-m="${m.id}"><div class="ic">${m.ic}</div><div class="tx"><h3>${m.t}</h3><p>${m.d}</p><div class="stars">${stars3(S.stars[m.id])}</div></div></button>`).join('')}</div></div>`;
   $$('.mcard',view).forEach(b=>b.onclick=()=>{ const m=ms.find(x=>x.id===b.dataset.m); if(m.open){ sfxTap(); go(m.id); } else { sfxOops(); say(m.id==='m2'?'Get a ⭐ in <b>Heartbeat Drum</b> first!':'Get a ⭐ in <b>Echo Drum</b> first!'); } });
@@ -824,25 +838,57 @@ const SONGS=[
  /* 아래 3곡: MIDI 멜로디(맨 윗 성부)만 뽑아 C장조·C4~C5 한 옥타브 안으로 옮긴 한 손 버전 */
  {id:'azizam',n:'Azizam',e:'💃',notes:[62,62,60,62,64,62,60,64,64,62,64,65,64,62,62,62,60,62,64,62,60]},
  {id:'tvverse',n:'TV (melody)',e:'🎬',notes:[64,62,60,60,64,65,65,67,67,65,64,67,69,67,69,67,65,64]},
- {id:'tvchorus',n:'TV (chorus)',e:'🌙',notes:[72,71,71,69,69,67,67,65,65,64,64,65,65,64]}];
+ {id:'tvchorus',n:'TV (chorus)',e:'🌙',notes:[72,71,71,69,69,67,67,65,65,64,64,65,65,64]},
+ {id:'power',n:'POWER (intro)',e:'⚡',notes:[60,67,64,67,60,67,64,67,60,67,64,67,60,67,64,60,64,67,60,67,60,67,64,67]}];
+/* 오른손 손가락 번호(1 엄지~5 새끼) 자동 배정: 손 위치를 덜 옮기는 쪽을 고름 */
+const POS={60:0,61:.5,62:1,63:1.5,64:2,65:3,66:3.5,67:4,68:4.5,69:5,70:5.5,71:6,72:7};
+function fingering(ns){
+  const n=ns.length, INF=1e9, cost=[], from=[];
+  for(let i=0;i<n;i++){ cost.push(Array(6).fill(INF)); from.push(Array(6).fill(0)); }
+  for(let f=1;f<=5;f++) cost[0][f]=.4*Math.abs(POS[ns[0]]-(f-1))+.01*f;
+  for(let i=1;i<n;i++) for(let f=1;f<=5;f++){
+    const an=POS[ns[i]]-(f-1);
+    for(let g=1;g<=5;g++){ if(cost[i-1][g]>=INF) continue;
+      const ap=POS[ns[i-1]]-(g-1), sh=Math.abs(an-ap);
+      let c=cost[i-1][g]+sh*1.2+(sh>0?.6:0)+(ns[i]===ns[i-1]&&f!==g?.5:0)+.01*f;
+      if(c<cost[i][f]){ cost[i][f]=c; from[i][f]=g; } } }
+  let f=1; for(let k=2;k<=5;k++) if(cost[n-1][k]<cost[n-1][f]) f=k;
+  const out=Array(n); for(let i=n-1;i>=0;i--){ out[i]={f,move:false}; f=from[i][f]; }
+  for(let i=1;i<n;i++) out[i].move=Math.abs((POS[ns[i]]-(out[i].f-1))-(POS[ns[i-1]]-(out[i-1].f-1)))>.01;
+  return out;
+}
+const FN=['엄지','검지','중지','약지','새끼'];
 const pText=k=>nname(k);
 R.piano=()=>{
   view.innerHTML=`<div class="scr">${TUT('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.')}
    <div class="nbox" id="nb"><div id="stf"></div><div class="nname" id="nn">&nbsp;</div></div>
    ${pianoHTML()}
+   <div class="fing" id="fing"></div>
    <div class="prog" id="sprog" style="display:none"></div>
    <div class="row" id="prow"><button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button></div></div>`;
   const cur={song:null,i:0,pressed:0}; window.__mq&&(window.__mq.cur=cur); R.piano.cur=cur;
   const songStaff=()=>{ $('#stf').innerHTML=lineSVG(cur.song.notes,cur.i); $('#nn').textContent=nname(cur.song.notes[cur.i]); };
   const show=m=>{ if(cur.song){ songStaff(); $('#nn').textContent=nname(cur.song.notes[cur.i]); return; } $('#stf').innerHTML=staffSVG(m); $('#nn').textContent=nname(m); };
   show(60);
-  const glow=()=>{ $$('#pno .glow').forEach(k=>k.classList.remove('glow')); if(cur.song){ const k=$(`#pno [data-m="${cur.song.notes[cur.i]}"]`); if(k) k.classList.add('glow'); } };
+  const glow=()=>{ $$('#pno .glow').forEach(k=>k.classList.remove('glow')); if(cur.song){ const k=$(`#pno [data-m="${cur.song.notes[cur.i]}"]`); if(k) k.classList.add('glow'); } fingShow(); };
+  function fingShow(){ const el=$('#fing'); if(!el) return; if(!cur.song||!cur.fg){ el.innerHTML=''; el.style.height=''; return; }
+    const f=cur.fg[cur.i], note=cur.song.notes[cur.i], wk=[...document.querySelectorAll('#pno .wk')]; if(!f||!wk.length) return;
+    const a=Math.max(0,Math.min(wk.length-5,Math.round(POS[note]-(f.f-1))));
+    const r0=wk[0].getBoundingClientRect(), kw=r0.width, w=el.getBoundingClientRect(), hw=kw*5, hh=hw*.204;
+    const left=wk[a].getBoundingClientRect().left-w.left;
+    if(!el.firstChild){ const tops=[38,14,4,14,32]; el.innerHTML='<div class="hand"><svg viewBox="0 -12 500 102">'+tops.map((t,i)=>`<rect class="fg" x="${i*100+6}" y="${t}" width="88" height="140" rx="44"/><text x="${i*100+50}" y="${t+50}">${i+1}</text>`).join('')+'</svg></div><div class="hlb"></div>'; }
+    el.style.height=(hh+4)+'px';
+    const h=el.firstChild, lb=el.lastChild; h.className='hand f'+f.f; h.style.left=left+'px'; h.firstChild.style.width=hw+'px'; h.firstChild.style.height=hh+'px';
+    h.querySelectorAll('.fg').forEach((e,i)=>e.classList.toggle('on',i===f.f-1));
+    lb.innerHTML=FN[f.f-1]+(f.move?'<em>✋ 손 옮겨요</em>':'');
+    const rightSpace=w.width-(left+hw), side=rightSpace>=left?'r':'l';
+    lb.classList.toggle('rt',side==='l'); lb.style.left=side==='r'?(left+hw+8)+'px':'auto'; lb.style.right=side==='l'?(w.width-left+8)+'px':'auto'; }
   const sprog=()=>{ const el=$('#sprog'); if(!cur.song){ el.style.display='none'; return; } el.style.display=''; el.innerHTML=cur.song.notes.map((_,k)=>`<i class="${k<cur.i?'done':k===cur.i?'on':''}"></i>`).join(''); };
   const rowIdle=()=>{ $('#prow').innerHTML=`<button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button>`; wire(); };
   const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
   function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15; cur.song.notes.forEach((m,k)=>{ Synth.note(a,b,m,t0+k*.5,.9,.5); }); say('Listen to the song, then play the <b style="color:var(--g)">glowing keys</b>!'); }
   function stop(){ cur.song=null; cur.i=0; glow(); sprog(); stopAll(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); say('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.'); }
-  function start(sg){ cur.song=sg; cur.i=0; glow(); sprog(); songStaff(); $('#nb').classList.add('songmode'); rowSong(); say(sg.e+' <b>'+sg.n+'</b>: press the <b style="color:var(--g)">glowing key</b>. It shows the next note!'); }
+  function start(sg){ cur.song=sg; cur.i=0; cur.fg=fingering(sg.notes); glow(); sprog(); songStaff(); $('#nb').classList.add('songmode'); rowSong(); say(sg.e+' <b>'+sg.n+'</b>: press the <b style="color:var(--g)">glowing key</b>. It shows the next note!'); }
   const allSongs=()=>SONGS.concat((S.mysongs||[]).map(m=>({...m,e:'🎵',mine:1})));
   function parseNotes(txt){ const BASE={C:60,D:62,E:64,F:65,G:67,A:69,B:71}, notes=[], bad=[];
     txt.split(/[\s,]+/).filter(Boolean).forEach(t=>{ const m=/^([A-Ga-g])([#♯]?)(2?)$/.exec(t); if(!m){ bad.push(t); return; }
@@ -858,6 +904,7 @@ R.piano=()=>{
     $$('[data-song]',ov).forEach(b=>b.onclick=ev=>{ const d=ev.target.closest('[data-del]'); if(d){ ev.stopPropagation(); S.mysongs=(S.mysongs||[]).filter(x=>x.id!==d.dataset.del); save(); pickSong(); return; } ov.classList.remove('on'); sfxTap(); start(L[+b.dataset.song]); });
     $('#addsong').onclick=()=>{ sfxTap(); songEditor(); }; }
   function wire(){ $('#sol').onclick=()=>{ S.solfege=!S.solfege; save(); relabel(); $('#sol').textContent=S.solfege?'Show A B C':'Show Do Re Mi'; }; $('#song').onclick=()=>{ sfxTap(); pickSong(); }; $('#detb').onclick=()=>{ sfxTap(); go('det'); }; }
+  try{ new ResizeObserver(()=>fingShow()).observe($('#pno')); }catch(e){}
   wire();
   keyBind((m,k)=>{
     show(m); if(!S.keys.includes(m)){ S.keys.push(m); save(); checkBadges().forEach(b=>toast('New badge! '+b.ic+' '+b.t)); }
