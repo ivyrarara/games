@@ -213,6 +213,8 @@ svg.staff .acc{fill:none;stroke:#2a2a44;stroke-width:2.6;stroke-linecap:round}
 @media (max-width:560px){.pad{height:clamp(84px,16vh,140px);border-radius:26px}.big{font-size:min(7vmin,30px)}.tut .bub,.bub{font-size:17px;padding:8px 13px}.tut svg{width:52px;height:58px}.ctl .tempo input{width:min(34vw,150px)}}
 .pianoWrap{width:100%;max-width:min(100%,82vmin);margin:0 auto;max-height:min(420px,62vh)}
 .piano{gap:2px}.wk{border-radius:0 0 10px 10px}
+.bplay .bc{width:min(10vmin,60px);height:min(10vmin,60px);font-size:min(5vmin,28px)}.bplay .pad{height:clamp(84px,20vh,170px)}.bplay{gap:10px}
+.bsc{max-height:19vh}.bsc svg{max-height:17vh;width:auto;max-width:100%}
 .bsongs{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
 .bsong{background:#fff;border-radius:26px;padding:16px 14px 12px;width:min(28vw,200px);min-width:140px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 #cdbfa0}
 .bsong:active{transform:translateY(3px);box-shadow:0 3px 0 #cdbfa0}
@@ -688,9 +690,9 @@ R.m3=()=>{
 /* ====================== BEAT CHALLENGE (K-pop · tap along) ====================== */
 /* 곡 오디오/가사는 쓰지 않고, 비슷한 템포의 자체 합성 비트에 맞춰 탭한다. tempo = 탭 속도(실제 곡 BPM의 절반 느낌) */
 const BEATS=[
- {id:'doom',n:'Doom Dada',a:'T.O.P',e:'🥸',c1:'#ffb36b',c2:'#ff6f3c',tempo:78,groove:['kick','soft','bongo','soft']},
- {id:'menu',n:"God's Menu",a:'Stray Kids',e:'🍽️',c1:'#ffa3cb',c2:'#e8478f',tempo:78,groove:['kick','tick','kick','tick']},
- {id:'zoo',n:'Zoo',a:'Shakira · Zootopia 2',e:'🦌',c1:'#7be0a0',c2:'#1fa971',tempo:65,groove:['kick','bongo','bongo','bongo']}];
+ {id:'doom',n:'Doom Dada',a:'T.O.P',e:'🥸',c1:'#ffb36b',c2:'#ff6f3c',tempo:78,pat:'q e e q q',groove:['kick','tick','bongo','tick']},
+ {id:'menu',n:"God's Menu",a:'Stray Kids',e:'🍽️',c1:'#ffa3cb',c2:'#e8478f',tempo:78,pat:'q q e e q',groove:['kick','tick','kick','tick']},
+ {id:'zoo',n:'Zoo',a:'Shakira · Zootopia 2',e:'🦌',c1:'#7be0a0',c2:'#1fa971',tempo:65,pat:'q q h',groove:['kick','bongo','bongo','bongo']}];
 R.beat=()=>{
   view.innerHTML=`<div class="scr">${TUT('Pick a song! Tap along with the beat 🎧')}
    <div class="bsongs">${BEATS.map(b=>`<button class="bsong" data-s="${b.id}" style="--c1:${b.c1};--c2:${b.c2}"><div class="disc"><span>${b.e}</span></div><b>${b.n}</b><small>${b.a}</small><em>${stars3(S.stars['b_'+b.id])}</em></button>`).join('')}</div></div>`;
@@ -698,11 +700,13 @@ R.beat=()=>{
 };
 R.beatplay=(song)=>{
   const bp=4, bars=4, spb=60/song.tempo;
-  view.innerHTML=`<div class="scr">${TUT('<b>'+song.n+'</b> — I count <b>3-2-1-GO</b>, then tap on every beat!')}
+  view.innerHTML=`<div class="scr bplay">${TUT('<b>'+song.n+'</b> — I count <b>3-2-1-GO</b>, then tap on every beat!')}
    <div class="beats" id="beats">${[...Array(bp)].map((_,i)=>`<div class="bc ${i?'':'strong'}" data-b="${i}"><i class="ring"></i>${i+1}</div>`).join('')}</div>
+   <div class="barwrap bsc" id="bw">${barSVG(itemsOf(toPattern(song.pat)),{bp:4,syl:true})}</div>
    <div class="ctl"><button class="btn go" id="go">▶ Start</button></div>
    <div class="fb" id="fb">&nbsp;</div><div class="dots" id="dots"></div>
    <button class="pad" id="pad">🥁 TAP!</button></div>`;
+  const ons=onsetsOf(toPattern(song.pat));
   const cur={phase:'idle',taps:[],exp:[]}; R.beatplay.cur=cur; window.__mq&&(window.__mq.cur=cur);
   const circles=$$('.bc',view), fb=$('#fb');
   const pulse=i=>{ circles.forEach(c=>c.classList.remove('on')); if(i>=0) circles[i].classList.add('on'); };
@@ -718,13 +722,10 @@ R.beatplay=(song)=>{
   $('#go').onclick=()=>{
     const a=audio(), b=newBus(), t0=a.currentTime+.7, play=bp*bars, total=4+play;
     cur.phase='count'; cur.taps=[]; cur.exp=[]; cur.spb=spb; cur.t0=t0; cur.combo=0; cur.score=0; $('#dots').innerHTML=''; $('#go').disabled=true; fb.textContent='Get ready…';
-    for(let i=0;i<total;i++){ const t=t0+i*spb;
-      if(i<4){ Synth.drum(a,b,i===3?'go':'cd',t,.8); at(t,()=>{ cdShow(i===3?'GO!':3-i,i===3); pulse(-1); if(i===3) fb.textContent='Tap with the beat!'; }); }
-      else { const j=i-4, k=song.groove[j%bp];
-        Synth.drum(a,b,k,t,.8); Synth.drum(a,b,'soft',t+spb/2,.7); cur.exp.push(t);
-        at(t-spb,()=>{ const r=circles[j%bp].querySelector('.ring'); if(r) r.animate([{transform:'scale(2.7)',opacity:0},{transform:'scale(2.2)',opacity:.9,offset:.15},{transform:'scale(1)',opacity:.9}],{duration:spb*1000,easing:'linear'}); });
-        at(t,()=>pulse(j%bp)); }
-    }
+    for(let i=0;i<4;i++){ const t=t0+i*spb; Synth.drum(a,b,i===3?'go':'cd',t,.8); at(t,()=>{ cdShow(i===3?'GO!':3-i,i===3); pulse(-1); if(i===3) fb.textContent='Tap the notes!'; }); }
+    for(let i=0;i<play;i++){ const t=t0+(4+i)*spb, j=i%bp; Synth.drum(a,b,song.groove[j],t,.55); Synth.drum(a,b,'soft',t+spb/2,.5); at(t,()=>pulse(j)); }
+    for(let bar=0;bar<bars;bar++) ons.forEach(o=>{ const t=t0+(4+bar*bp+o.beat)*spb; cur.exp.push(t); const ci=Math.floor(o.beat);
+      at(t-spb,()=>{ const r=circles[ci].querySelector('.ring'); if(r) r.animate([{transform:'scale(2.7)',opacity:0},{transform:'scale(2.2)',opacity:.9,offset:.15},{transform:'scale(1)',opacity:.9}],{duration:spb*1000,easing:'linear'}); }); });
     at(t0+3.5*spb,()=>{ cur.phase='play'; });
     at(t0+total*spb+.35,()=>{ cur.phase='done'; pulse(-1); });
     later(((t0-a.currentTime)+total*spb+.8)*1000,()=>finish());
