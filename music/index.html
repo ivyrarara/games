@@ -829,15 +829,15 @@ function keyBind(onKey){
 }
 function relabel(){ $$('#pno [data-m]').forEach(k=>{ k.querySelector('span').textContent=nname(+k.dataset.m); }); }
 const SONGS=[
- {id:'twinkle',n:'Twinkle Twinkle',e:'⭐',notes:[60,60,67,67,69,69,67,65,65,64,64,62,62,60,67,67,65,65,64,64,62,67,67,65,65,64,64,62,60,60,67,67,69,69,67,65,65,64,64,62,62,60]},
- {id:'mary',n:'Mary Had a Little Lamb',e:'🐑',notes:[64,62,60,62,64,64,64,62,62,62,64,67,67,64,62,60,62,64,64,64,64,62,62,64,62,60,64,62,60,62,64,64,64,62,62,62,64,67,67]},
- {id:'bun',n:'Hot Cross Buns',e:'🍞',notes:[64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60,64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60,64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60]},
- {id:'ode',n:'Ode to Joy',e:'🎶',notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60,62,62,64,60,62,64,65,64,60,62,64,65,64,62,60]},
- {id:'jingle',n:'Jingle Bells',e:'🔔',notes:[64,64,64,64,64,64,64,67,60,62,64,65,65,65,65,65,64,64,64,64,67,67,65,62,60,64,64,64,64,64,64,64,67,60,62,64]},
+ {id:'twinkle',n:'Twinkle Twinkle',e:'⭐',notes:[60,60,67,67,69,69,67,65,65,64,64,62,62,60,67,67,65,65,64,64,62,67,67,65,65,64,64,62,60,60,67,67,69,69,67,65,65,64,64,62,62,60],d:[0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,1]},
+ {id:'mary',n:'Mary Had a Little Lamb',e:'🐑',notes:[64,62,60,62,64,64,64,62,62,62,64,67,67,64,62,60,62,64,64,64,64,62,62,64,62,60,64,62,60,62,64,64,64,62,62,62,64,67,67],d:[0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,1,0.5,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,1.5,0.5,0.5,0.5,0.5,0.5,0.5,1,0.5,0.5,1,0.5,0.5,1]},
+ {id:'bun',n:'Hot Cross Buns',e:'🍞',notes:[64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60,64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60,64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60],d:[0.5,0.5,1,0.5,0.5,1,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.5,0.5,1.2,0.5,0.5,1,0.5,0.5,1,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.5,0.5,1.2,0.5,0.5,1,0.5,0.5,1,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.5,0.5,1.2]},
+ {id:'ode',n:'Ode to Joy',e:'🎶',notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60,62,62,64,60,62,64,65,64,60,62,64,65,64,62,60],d:[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.75,0.25,1,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.75,0.25,1,0.5,0.5,0.5,0.5,0.5,0.25,0.25,0.5,0.5,0.5,0.25,0.25,0.5,0.5,1]},
+ {id:'jingle',n:'Jingle Bells',e:'🔔',notes:[64,64,64,64,64,64,64,67,60,62,64,65,65,65,65,65,64,64,64,64,67,67,65,62,60,64,64,64,64,64,64,64,67,60,62,64],d:[0.5,0.5,1,0.5,0.5,1,0.5,0.5,0.75,0.25,2,0.5,0.5,0.5,0.25,0.25,0.5,0.5,0.5,0.25,0.25,0.5,0.5,0.5,1.5,0.5,0.5,1,0.5,0.5,1,0.5,0.5,0.75,0.25,2]},
  /* 아래 3곡: MIDI 멜로디(맨 윗 성부)만 뽑아 C장조·C4~C5 한 옥타브 안으로 옮긴 한 손 버전 */
- {id:'azizam',n:'Azizam (hook)',e:'💃',notes:[62,62,60,60,64,60,62,62,62,60,60,67,65,64,64,65,62,62,60,60,64,60,62,60,62,60,62,60,62,62,62,60,60,64,60,62,62,62,60,60,67,65,64,64,65,62,62,60,60,64,60,62,60,62,60,62,60,62,62,62,62,60]},
- {id:'tvverse',n:'TV (melody)',e:'🎬',notes:[64,62,60,60,64,65,65,67,67,65,64,67,69,67,69,67,65,64,64,65,65,67,67,65,64,67,69,67,69,67,65,64,64,65,65,67,67,65,64,72,71,71,69,69,67,67,65,65,64,64,65,65,64,64]},
- {id:'power',n:'POWER (hook)',e:'⚡',notes:[67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60,67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60,67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60]}];
+ {id:'azizam',n:'Azizam (hook)',e:'💃',notes:[62,62,60,60,64,60,62,62,62,60,60,67,65,64,64,65,62,62,60,60,64,60,62,60,62,60,62,60,62,62,62,60,60,64,60,62,62,62,60,60,67,65,64,64,65,62,62,60,60,64,60,62,60,62,60,62,60,62,62,62,62,60],d:[0.37,0.18,0.37,0.18,0.55,0.37,1.92,0.37,0.18,0.37,0.18,0.37,0.37,0.37,0.55,1.48,0.55,0.18,0.37,0.18,0.55,0.37,1.1,0.18,0.92,0.18,1.1,0.55,0.37,1.08,0.18,0.37,0.18,0.55,0.37,1.92,0.37,0.18,0.37,0.18,0.37,0.37,0.37,0.55,1.48,0.55,0.18,0.37,0.18,0.55,0.37,1.1,0.18,0.92,0.18,1.1,0.55,0.37,0.18,0.37,0.37,1.08]},
+ {id:'tvverse',n:'TV (melody)',e:'🎬',notes:[64,62,60,60,64,65,65,67,67,65,64,67,69,67,69,67,65,64,64,65,65,67,67,65,64,67,69,67,69,67,65,64,64,65,65,67,67,65,64,72,71,71,69,69,67,67,65,65,64,64,65,65,64,64],d:[1.92,1.92,1.92,1.92,0.52,0.52,0.52,0.52,0.78,0.78,1.92,0.52,0.52,0.52,0.52,0.78,0.78,1.92,0.52,0.52,0.52,0.52,0.78,0.78,1.92,0.52,0.52,0.52,0.52,0.78,0.78,1.92,0.52,0.52,0.52,0.52,0.78,0.78,1.92,0.52,0.26,0.78,0.26,0.78,0.26,0.78,0.26,0.78,0.26,0.78,0.26,0.78,1.56,1.44]},
+ {id:'power',n:'POWER (hook)',e:'⚡',notes:[67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60,67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60,67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60],d:[0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26,0.4,0.26]}];
 /* 오른손 손가락 번호(1 엄지~5 새끼) 자동 배정: 손 위치를 덜 옮기는 쪽을 고름 */
 const POS={60:0,61:.5,62:1,63:1.5,64:2,65:3,66:3.5,67:4,68:4.5,69:5,70:5.5,71:6,72:7};
 function fingering(ns){
@@ -884,8 +884,13 @@ R.piano=()=>{
   const sprog=()=>{ const el=$('#sprog'); if(!cur.song){ el.style.display='none'; return; } el.style.display=''; el.classList.toggle('many',cur.song.notes.length>24); el.innerHTML=cur.song.notes.map((_,k)=>`<i class="${k<cur.i?'done':k===cur.i?'on':''}"></i>`).join(''); };
   const rowIdle=()=>{ $('#prow').innerHTML=`<button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button>`; wire(); };
   const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
-  function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15; cur.song.notes.forEach((m,k)=>{ Synth.note(a,b,m,t0+k*.5,.9,.5); }); say('Listen to the song, then play the <b style="color:var(--g)">glowing keys</b>!'); }
-  function stop(){ cur.song=null; cur.i=0; glow(); sprog(); stopAll(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); say('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.'); }
+  function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15, ns=cur.song.notes;
+    if(!cur.hearing) cur.resume=cur.i; cur.hearing=true;
+    const dd=cur.song.d||ns.map(()=>.5); let tt=0;
+    ns.forEach((m,k)=>{ const at=tt; tt+=dd[k]; Synth.note(a,b,m,t0+at,Math.min(1.6,Math.max(.4,dd[k]*1.7)),.5); later(150+at*1000,()=>{ cur.i=k; glow(); songStaff(); }); });
+    later(150+tt*1000,()=>{ cur.hearing=false; cur.i=cur.resume||0; glow(); songStaff(); say('Now you play! Press the <b style="color:var(--g)">glowing keys</b>.'); });
+    say('Listen! The <b style="color:var(--g)">green note</b> shows where we are.'); }
+  function stop(){ cur.hearing=false; cur.song=null; cur.i=0; glow(); sprog(); stopAll(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); say('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.'); }
   function start(sg){ cur.song=sg; cur.i=0; cur.fg=fingering(sg.notes); glow(); sprog(); songStaff(); $('#nb').classList.add('songmode'); rowSong(); say(sg.e+' <b>'+sg.n+'</b>: press the <b style="color:var(--g)">glowing key</b>. It shows the next note!'); }
   const allSongs=()=>SONGS.concat((S.mysongs||[]).map(m=>({...m,e:'🎵',mine:1})));
   function parseNotes(txt){ const BASE={C:60,D:62,E:64,F:65,G:67,A:69,B:71}, notes=[], bad=[];
@@ -907,6 +912,7 @@ R.piano=()=>{
   keyBind((m,k)=>{
     show(m); if(!S.keys.includes(m)){ S.keys.push(m); save(); checkBadges().forEach(b=>toast('New badge! '+b.ic+' '+b.t)); }
     if(!cur.song) return;
+    if(cur.hearing){ stopAll(); cur.hearing=false; cur.i=0; playNote(m); glow(); songStaff(); say('Your turn! Press the <b style="color:var(--g)">glowing key</b> from the start.'); return; }
     if(m===cur.song.notes[cur.i]){
       cur.i++; if(cur.i>=cur.song.notes.length){ const sg=cur.song; const first=!(S.songs||[]).includes(sg.id); S.songs=S.songs||[]; if(first) S.songs.push(sg.id); sfxGood(); const nw=[]; if(S.songs.length>=3){ const bd=grantBadge('songs'); if(bd) nw.push({b:bd}); } checkBadges().forEach(b=>nw.push({b})); if(first) addXP(15); save();
         cur.song=null; cur.i=0; glow(); sprog(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); showResult({title:'You played '+sg.n+'!',stars:3,xp:first?15:0,nw,msg:'Wonderful playing, Jayden! 🎹',acts:[{t:'Another song',go:pickSong,cls:'btn go'},{t:'Keep playing',go:()=>{},cls:'btn alt'}]}); }
