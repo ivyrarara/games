@@ -153,7 +153,9 @@ svg.bar{width:100%;max-width:760px;max-height:min(24vh,210px);height:auto;displa
 .bar .cnt{font:700 24px var(--f);fill:#1d8a50;text-anchor:middle}
 .stagebox{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;justify-content:center}
 .row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;flex:none}
-.prog{display:flex;gap:8px;justify-content:center;flex:none}
+#prow{justify-content:flex-end}
+.prog{display:flex;gap:8px;justify-content:center;flex:none;flex-wrap:wrap;max-width:100%}
+.prog.many{gap:4px}.prog.many i{width:8px!important;height:8px!important;border-width:2px!important}
 .prog i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.7);border:3px solid #fff}
 .prog i.on{background:var(--y);border-color:#c99a00}.prog i.done{background:var(--g);border-color:#1d8a50}
 .big{font-size:min(8vmin,48px);text-align:center;flex:none;min-height:1.15em;color:var(--p);line-height:1.15}
@@ -425,11 +427,11 @@ function staffSVG(m){
 
 
 /* 노래 악보: 한 줄(7음)씩 보여주고 다 치면 다음 줄로 */
-const LINE_N=7;
+const lineN=()=>innerWidth>700?12:8;
 function lineSVG(notes,i){
-  const st=Math.floor(i/LINE_N)*LINE_N, seg=notes.slice(st,st+LINE_N), W=118+LINE_N*44, X0=118;
+  const LN=lineN(), st=Math.floor(i/LN)*LN, seg=notes.slice(st,st+LN), W=118+LN*44, X0=118;
   const clef=(staffSVG(60).match(/<g transform="translate\(58 108\)[\s\S]*?<\/g>/)||[''])[0];
-  let o=`<svg class="staff line" viewBox="0 0 ${W} 200" xmlns="http://www.w3.org/2000/svg">`;
+  let o=`<svg class="staff line" viewBox="0 20 ${W} 172" xmlns="http://www.w3.org/2000/svg">`;
   for(let k=0;k<5;k++) o+=`<line class="sl" x1="10" x2="${W-10}" y1="${60+16*k}" y2="${60+16*k}"/>`;
   o+=clef+`<line class="sl" x1="${W-12}" x2="${W-12}" y1="60" y2="124" style="stroke-width:4"/>`;
   seg.forEach((m,k)=>{ const pos=diat(m)-2, y=124-8*pos, nx=X0+k*44, g=st+k, cls=g<i?'done':g===i?'now':'', up=pos<4;
@@ -828,18 +830,18 @@ function keyBind(onKey){
 }
 function relabel(){ $$('#pno [data-m]').forEach(k=>{ k.querySelector('span').textContent=nname(+k.dataset.m); }); }
 const SONGS=[
- {id:'twinkle',n:'Twinkle Twinkle',e:'⭐',notes:[60,60,67,67,69,69,67,65,65,64,64,62,62,60]},
- {id:'mary',n:'Mary Had a Little Lamb',e:'🐑',notes:[64,62,60,62,64,64,64,62,62,62,64,67,67]},
- {id:'bun',n:'Hot Cross Buns',e:'🍞',notes:[64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60]},
- {id:'ode',n:'Ode to Joy',e:'🎶',notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62]},
- {id:'jingle',n:'Jingle Bells',e:'🔔',notes:[64,64,64,64,64,64,64,67,60,62,64]},
+ {id:'twinkle',n:'Twinkle Twinkle',e:'⭐',notes:[60,60,67,67,69,69,67,65,65,64,64,62,62,60,67,67,65,65,64,64,62,67,67,65,65,64,64,62,60,60,67,67,69,69,67,65,65,64,64,62,62,60]},
+ {id:'mary',n:'Mary Had a Little Lamb',e:'🐑',notes:[64,62,60,62,64,64,64,62,62,62,64,67,67,64,62,60,62,64,64,64,64,62,62,64,62,60,64,62,60,62,64,64,64,62,62,62,64,67,67]},
+ {id:'bun',n:'Hot Cross Buns',e:'🍞',notes:[64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60,64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60,64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60]},
+ {id:'ode',n:'Ode to Joy',e:'🎶',notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60,62,62,64,60,62,64,65,64,60,62,64,65,64,62,60]},
+ {id:'jingle',n:'Jingle Bells',e:'🔔',notes:[64,64,64,64,64,64,64,67,60,62,64,65,65,65,65,65,64,64,64,64,67,67,65,62,60,64,64,64,64,64,64,64,67,60,62,64]},
  /* TV: 멜로디가 아니라 코드 진행(G Bm Em C D Em)의 으뜸음만 한 개씩 치는 쉬운 연주 */
- {id:'tv',n:'TV (chords)',e:'📺',notes:[67,71,64,60,62,64,67,71,64,60,62,64]},
+ {id:'tv',n:'TV (chords)',e:'📺',notes:[67,71,64,60,62,64,67,71,64,60,62,64,67,71,64,60,62,64,67,71,64,60,62,64,67,71,64,60,62,64,67,71,64,60,62,64]},
  /* 아래 3곡: MIDI 멜로디(맨 윗 성부)만 뽑아 C장조·C4~C5 한 옥타브 안으로 옮긴 한 손 버전 */
- {id:'azizam',n:'Azizam',e:'💃',notes:[62,62,60,62,64,62,60,64,64,62,64,65,64,62,62,62,60,62,64,62,60]},
- {id:'tvverse',n:'TV (melody)',e:'🎬',notes:[64,62,60,60,64,65,65,67,67,65,64,67,69,67,69,67,65,64]},
- {id:'tvchorus',n:'TV (chorus)',e:'🌙',notes:[72,71,71,69,69,67,67,65,65,64,64,65,65,64]},
- {id:'power',n:'POWER (intro)',e:'⚡',notes:[60,67,64,67,60,67,64,67,60,67,64,67,60,67,64,60,64,67,60,67,60,67,64,67]}];
+ {id:'azizam',n:'Azizam',e:'💃',notes:[62,62,60,62,64,62,60,64,64,62,64,65,64,62,62,62,60,62,64,62,60,60,62,62,62,62,60,60,64,60,62,62,62,60,60,67,65,64,64,65,62,62,60,60,64,60,62,60,62,60,62,60,62,62,65,64,64]},
+ {id:'tvverse',n:'TV (melody)',e:'🎬',notes:[64,62,60,60,64,65,65,67,67,65,64,67,69,67,69,67,65,64,64,65,65,67,67,65,64,67,69,67,69,67,65,64,64,65,65,67,67,65,64,72,71,71,69,69,67,67,65,65,64,64,65,65,64,64]},
+ {id:'tvchorus',n:'TV (chorus)',e:'🌙',notes:[72,71,71,69,69,67,67,65,65,64,64,65,65,64,64,65,65,67,67,65,64,72,71,71,69,69,67,67,65,65,64,64,65,65,64,64,65,65,67,67,65,64]},
+ {id:'power',n:'POWER (hook)',e:'⚡',notes:[67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60,67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60,67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60]}];
 /* 오른손 손가락 번호(1 엄지~5 새끼) 자동 배정: 손 위치를 덜 옮기는 쪽을 고름 */
 const POS={60:0,61:.5,62:1,63:1.5,64:2,65:3,66:3.5,67:4,68:4.5,69:5,70:5.5,71:6,72:7};
 function fingering(ns){
@@ -883,7 +885,7 @@ R.piano=()=>{
     lb.innerHTML=FN[f.f-1]+(f.move?'<em>✋ 손 옮겨요</em>':'');
     const rightSpace=w.width-(left+hw), side=rightSpace>=left?'r':'l';
     lb.classList.toggle('rt',side==='l'); lb.style.left=side==='r'?(left+hw+8)+'px':'auto'; lb.style.right=side==='l'?(w.width-left+8)+'px':'auto'; }
-  const sprog=()=>{ const el=$('#sprog'); if(!cur.song){ el.style.display='none'; return; } el.style.display=''; el.innerHTML=cur.song.notes.map((_,k)=>`<i class="${k<cur.i?'done':k===cur.i?'on':''}"></i>`).join(''); };
+  const sprog=()=>{ const el=$('#sprog'); if(!cur.song){ el.style.display='none'; return; } el.style.display=''; el.classList.toggle('many',cur.song.notes.length>24); el.innerHTML=cur.song.notes.map((_,k)=>`<i class="${k<cur.i?'done':k===cur.i?'on':''}"></i>`).join(''); };
   const rowIdle=()=>{ $('#prow').innerHTML=`<button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button>`; wire(); };
   const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
   function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15; cur.song.notes.forEach((m,k)=>{ Synth.note(a,b,m,t0+k*.5,.9,.5); }); say('Listen to the song, then play the <b style="color:var(--g)">glowing keys</b>!'); }
