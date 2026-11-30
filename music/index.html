@@ -552,11 +552,12 @@ function echoScreen(opts){   /* shared by Mission 2 and the Daily Challenge */
   $('#turn').onclick=()=>{
     const a=audio(), b=newBus(), spb=spbNow(), t0=a.currentTime+.6, ws=t0+4*spb;
     cur.phase='count'; cur.taps=[]; cur.spb=spb; cur.ws=ws; draw(); ctrl(false);
-    cur.onsets=onsetsOf(pat).map(o=>ws+o.beat*spb); cur.onsetIdx=onsetsOf(pat).map(o=>o.i);
-    for(let i=0;i<8;i++){ const t=t0+i*spb; if(i>=4) Synth.drum(a,b,i%4===0?'tick':'soft',t,.45);
-      if(i<4) Synth.drum(a,b,i===3?'go':'cd',t,.8); at(t,()=>{ if(i<4) cdShow(i===3?'GO!':3-i,i===3); if(i===3) fb('Tap the rhythm!'); }); }
-    at(ws-.25,()=>{ cur.phase='play'; }); at(ws+4*spb+.3,()=>{ cur.phase='done'; });
-    later((ws+4*spb+.45-a.currentTime)*1000,judge);
+    const on1=onsetsOf(pat); cur.onsets=[...on1.map(o=>ws+o.beat*spb),...on1.map(o=>ws+(4+o.beat)*spb)]; cur.onsetIdx=[...on1.map(o=>o.i),...on1.map(o=>o.i)];   /* 같은 리듬을 두 번 연속 */
+    for(let i=0;i<12;i++){ const t=t0+i*spb; if(i>=4) Synth.drum(a,b,i%4===0?'tick':'soft',t,.45);
+      if(i===8) at(t,()=>{ fb('Once more! 🔁'); });
+      if(i<4) Synth.drum(a,b,i===3?'go':'cd',t,.8); at(t,()=>{ if(i<4) cdShow(i===3?'GO!':3-i,i===3); if(i===3) fb('Tap the rhythm — twice!'); }); }
+    at(ws-.25,()=>{ cur.phase='play'; }); at(ws+8*spb+.3,()=>{ cur.phase='done'; });
+    later((ws+8*spb+.45-a.currentTime)*1000,judge);
   };
   $('#pad').addEventListener('pointerdown',e=>{
     e.preventDefault(); audio(); const t=tapT(e); sfxTap(); const p=$('#pad'); p.classList.add('hit'); setTimeout(()=>p.classList.remove('hit'),90);
@@ -565,8 +566,8 @@ function echoScreen(opts){   /* shared by Mission 2 and the Daily Challenge */
   function judge(){
     const gaps=cur.onsets.slice(1).map((t,i)=>t-cur.onsets[i]), minGap=gaps.length?Math.min(...gaps):cur.spb, w=Math.min(.25,.42*minGap);
     const used=new Set(), hit=[]; cur.onsets.forEach((o,k)=>{ let bi=-1,bd=9; cur.taps.forEach((t,i)=>{ if(used.has(i)) return; const d=Math.abs(t-o); if(d<bd){ bd=d; bi=i; } }); if(bi>=0&&bd<=w){ used.add(bi); hit[k]=true; } else hit[k]=false; });
-    const matched=hit.filter(Boolean).length, extras=cur.taps.length-matched, ok=matched===cur.onsets.length&&extras<=1;
-    draw(); hit.forEach((h,k)=>{ const g=$(`.bar .it[data-i="${cur.onsetIdx[k]}"]`); if(g) g.classList.add(h?'ok':'bad'); });
+    const matched=hit.filter(Boolean).length, extras=cur.taps.length-matched, ok=matched===cur.onsets.length&&extras<=2;
+    draw(); const half=hit.length/2; hit.slice(0,half).forEach((h,k)=>{ const g=$(`.bar .it[data-i="${cur.onsetIdx[k]}"]`); if(g) g.classList.add(h&&hit[k+half]?'ok':'bad'); });
     cur.last={matched,extras,ok,hit}; cur.phase='idle'; cur.tries++; ctrl(true);
     if(ok){
       if(cur.tries===1) cur.first++; cur.done++; cur.idx++; cur.tries=0; prog(); sfxGood(); fb('🎉 Perfect echo!');
@@ -586,7 +587,7 @@ R.m2=()=>{
   const first=!(S.stars.m2>0), lv=Math.min(3,1+(S.skill.echo||0)), rnd=Math.random;
   const pats=first?FIRST_ECHO.map(p=>p.map(x=>({...x}))):[0,1,2].map(i=>genPattern(Math.min(3,lv+(i?1:0)),rnd));
   const run=()=>echoScreen({
-    patterns:pats, intro:'The <b>beat</b> is steady (1 2 3 4). The <b>rhythm</b> is the pattern on top. Listen to my rhythm, then copy it!',
+    patterns:pats, intro:'The <b>beat</b> is steady (1 2 3 4). The <b>rhythm</b> is the pattern on top. Listen to my rhythm, then copy it <b>two times</b>!',
     easier:()=>toPattern(['h h','q q h','h q q'][Math.floor(Math.random()*3)]),
     onDone:(c)=>{ const st=c.first>=3?3:c.first>=2?2:1; if(st===3&&!first) S.skill.echo=Math.min(2,(S.skill.echo||0)+1);
       finishMission('m2',st,{char:'echo',title:st===3?'Echo master!':'Great echoes!',acts:[{t:'Play again',go:()=>go('m2'),cls:'btn alt'},{t:'Next: Fill the Bar ▶',go:()=>go('m3'),cls:'btn go'}]}); }
