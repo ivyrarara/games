@@ -225,6 +225,20 @@ svg.staff .acc{fill:none;stroke:#2a2a44;stroke-width:2.6;stroke-linecap:round}
 .nbox.songmode .nname{min-width:1.6em;font-size:min(11vmin,72px)}
 svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.now .stm{stroke:#2fbf71}
 @media (max-width:700px){.nbox.songmode{flex-direction:column;gap:2px}.nbox.songmode svg.staff{width:96vw}.nbox.songmode .nname{font-size:36px;min-height:1em}}
+@media (orientation:landscape) and (max-height:540px){
+ #hud{height:52px;padding:4px 12px}.hb{width:40px;height:40px}
+ .scr{gap:6px;padding:6px 14px 10px}.scr.bplay{gap:6px}
+ .tut svg,.mapmelo svg{width:42px;height:46px}.bub{font-size:16px;padding:5px 12px}
+ svg.bar{max-height:23vh}.barwrap{padding:2px 8px}
+ .big{font-size:min(6vmin,28px);min-height:1.1em}
+ .ctl .chip,.ctl .btn,.ctl .tempo,.ctl .btn.sm{min-height:46px;height:46px;font-size:19px;padding:0 16px}
+ .pad{height:clamp(64px,18vh,110px);margin:0 8px 4px;font-size:min(8vmin,40px)}
+ .bplay .bc{width:min(9vmin,44px);height:min(9vmin,44px);font-size:min(4.5vmin,22px)}.bplay .pad{height:clamp(64px,17vh,110px)}.bsc{max-height:17vh}.bsc svg{max-height:15vh}
+ .beats{gap:12px}.prog i{width:12px;height:12px;border-width:2px}
+ .cho svg{height:min(16vw,10vh,70px)}
+ .nbox svg.staff{max-height:22vh}.nbox.songmode svg.staff{max-height:26vh}
+ .pianoWrap{max-height:42vh;min-height:110px}
+}
 </style>
 </head>
 <body>
