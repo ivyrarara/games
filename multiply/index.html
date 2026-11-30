@@ -705,7 +705,7 @@ function wkEnter(v){
   clearTimeout(cur.jt);
   if(cur.blanks.some((b,j)=>cur.vals[j]===undefined)){ say('',''); render(); return; }   /* 빈칸을 다 채울 때까지는 정오 표시 없음 */
   say('',''); render();
-  const q0=cur; cur.jt=setTimeout(()=>{ if(cur===q0&&phase==='ask') wkJudge(); },2000);   /* 다 채운 뒤 2초 생각할 시간 */
+  const q0=cur,short=cur.blanks.some((b,j)=>String(cur.vals[j]).length<String(b).length); cur.jt=setTimeout(()=>{ if(cur===q0&&phase==='ask') wkJudge(); },short?4000:2000);   /* 다 채운 뒤 2초 생각할 시간 */
 }
 function wkJudge(){
   if(cur.blanks.some((b,j)=>cur.vals[j]===undefined)) return;
@@ -729,7 +729,7 @@ function wkTyped(k,ch){   /* 칸에 여러 자리 수: 정답 자릿수만큼 �
   let b=(cur.bufK===k?cur.buf||'':'')+ch; if(b.length>n) b=ch;
   cur.buf=b; cur.bufK=k; cur.sel=k;
   if(b.length>=n){ cur.buf=''; cur.bufK=null; wkEnter(+b); return; }
-  const q=cur; q.bt=setTimeout(()=>{ if(cur===q&&q.buf===b){ q.buf=''; q.bufK=null; q.sel=k; wkEnter(+b); } },1400);
+  const q=cur; q.bt=setTimeout(()=>{ if(cur===q&&q.buf===b){ q.buf=''; q.bufK=null; q.sel=k; wkEnter(+b); } },3000);
   render();
 }
 function recognizeWk(k,strokes){
@@ -745,6 +745,8 @@ function recognizeWk(k,strokes){
     if(d!==want&&r.p[r.top]<0.5) return bad();
     sfx.key(); cur.sel=k; wkEnter(d); return;
   }
+  if(cur.vals[k]!==undefined&&cur.res[k]!=='ok'&&String(cur.vals[k]).length<String(cur.blanks[k]).length){   /* 한 자리만 쓰고 멈췄어도 이어서 쓰면 두 번째 자리로 */
+    cur.buf=String(cur.vals[k]); cur.bufK=k; delete cur.vals[k]; delete cur.res[k]; clearTimeout(cur.jt); }
   const exp=String(cur.blanks[k]),buf=(cur.bufK===k?cur.buf||'':''),e=+exp[buf.length];
   if(!isNaN(e)&&d!==e&&r.p[e]>=0.2) d=e;
   if(d!==e&&r.p[r.top]<0.5) return bad();
