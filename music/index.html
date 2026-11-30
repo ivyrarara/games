@@ -221,6 +221,10 @@ svg.staff .acc{fill:none;stroke:#2a2a44;stroke-width:2.6;stroke-linecap:round}
 .bsong .disc{width:min(14vmin,92px);height:min(14vmin,92px);border-radius:50%;display:grid;place-items:center;font-size:min(7vmin,46px);background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 8px 16px -6px var(--c2),inset 0 0 0 3px rgba(255,255,255,.4)}
 .bsong b{font-size:22px;text-align:center;line-height:1.1}.bsong small{font:700 15px system-ui,sans-serif;color:#6a6280;text-align:center}.bsong em{font-style:normal;font-size:18px}
 @media (max-width:560px){.bsong{width:calc(50% - 10px);min-width:0}.mapdock{gap:2px;padding:5px}.mapdock .btn{font-size:15px;padding:8px 10px}}
+.nbox.songmode svg.staff{width:min(92vw,560px);max-height:30vh}
+.nbox.songmode .nname{min-width:1.6em;font-size:min(11vmin,72px)}
+svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.now .stm{stroke:#2fbf71}
+@media (max-width:700px){.nbox.songmode{flex-direction:column;gap:2px}.nbox.songmode svg.staff{width:96vw}.nbox.songmode .nname{font-size:36px;min-height:1em}}
 </style>
 </head>
 <body>
@@ -369,6 +373,22 @@ function staffSVG(m){
   s+=`<ellipse class="nh" cx="${nx}" cy="${y}" rx="12" ry="8.5" transform="rotate(-20 ${nx} ${y})"/>`;
   s+= stemUp?`<line class="stm" x1="${nx+11}" y1="${y-2}" x2="${nx+11}" y2="${y-46}"/>`:`<line class="stm" x1="${nx-11}" y1="${y+2}" x2="${nx-11}" y2="${y+46}"/>`;
   return s+'</svg>';
+}
+
+
+/* 노래 악보: 한 줄(7음)씩 보여주고 다 치면 다음 줄로 */
+const LINE_N=7;
+function lineSVG(notes,i){
+  const st=Math.floor(i/LINE_N)*LINE_N, seg=notes.slice(st,st+LINE_N), W=118+LINE_N*44, X0=118;
+  const clef=(staffSVG(60).match(/<g transform="translate\(58 108\)[\s\S]*?<\/g>/)||[''])[0];
+  let o=`<svg class="staff line" viewBox="0 0 ${W} 200" xmlns="http://www.w3.org/2000/svg">`;
+  for(let k=0;k<5;k++) o+=`<line class="sl" x1="10" x2="${W-10}" y1="${60+16*k}" y2="${60+16*k}"/>`;
+  o+=clef+`<line class="sl" x1="${W-12}" x2="${W-12}" y1="60" y2="124" style="stroke-width:4"/>`;
+  seg.forEach((m,k)=>{ const pos=diat(m)-2, y=124-8*pos, nx=X0+k*44, g=st+k, cls=g<i?'done':g===i?'now':'', up=pos<4;
+    if(pos<=-2) o+=`<line class="sl" x1="${nx-17}" x2="${nx+17}" y1="${y}" y2="${y}"/>`;
+    if(pos>=10) o+=`<line class="sl" x1="${nx-17}" x2="${nx+17}" y1="${y}" y2="${y}"/>`;
+    o+=`<g class="nt ${cls}"><ellipse class="nh" cx="${nx}" cy="${y}" rx="12" ry="8.5" transform="rotate(-20 ${nx} ${y})"/>`+(up?`<line class="stm" x1="${nx+11}" y1="${y-2}" x2="${nx+11}" y2="${y-46}"/>`:`<line class="stm" x1="${nx-11}" y1="${y+2}" x2="${nx-11}" y2="${y+46}"/>`)+(g===i?`<circle cx="${nx}" cy="${y}" r="22" fill="none" stroke="#2fbf71" stroke-width="3.5" stroke-dasharray="5 5"/>`:'')+'</g>'; });
+  return o+'</svg>';
 }
 
 /* ---------------- characters ---------------- */
@@ -766,15 +786,16 @@ R.piano=()=>{
    <div class="prog" id="sprog" style="display:none"></div>
    <div class="row" id="prow"><button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button></div></div>`;
   const cur={song:null,i:0,pressed:0}; window.__mq&&(window.__mq.cur=cur); R.piano.cur=cur;
-  const show=m=>{ $('#stf').innerHTML=staffSVG(m); $('#nn').textContent=nname(m); };
+  const songStaff=()=>{ $('#stf').innerHTML=lineSVG(cur.song.notes,cur.i); $('#nn').textContent=nname(cur.song.notes[cur.i]); };
+  const show=m=>{ if(cur.song){ songStaff(); $('#nn').textContent=nname(cur.song.notes[cur.i]); return; } $('#stf').innerHTML=staffSVG(m); $('#nn').textContent=nname(m); };
   show(60);
   const glow=()=>{ $$('#pno .glow').forEach(k=>k.classList.remove('glow')); if(cur.song){ const k=$(`#pno [data-m="${cur.song.notes[cur.i]}"]`); if(k) k.classList.add('glow'); } };
   const sprog=()=>{ const el=$('#sprog'); if(!cur.song){ el.style.display='none'; return; } el.style.display=''; el.innerHTML=cur.song.notes.map((_,k)=>`<i class="${k<cur.i?'done':k===cur.i?'on':''}"></i>`).join(''); };
   const rowIdle=()=>{ $('#prow').innerHTML=`<button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button>`; wire(); };
   const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
   function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15; cur.song.notes.forEach((m,k)=>{ Synth.note(a,b,m,t0+k*.5,.9,.5); }); say('Listen to the song, then play the <b style="color:var(--g)">glowing keys</b>!'); }
-  function stop(){ cur.song=null; cur.i=0; glow(); sprog(); stopAll(); rowIdle(); say('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.'); }
-  function start(sg){ cur.song=sg; cur.i=0; glow(); sprog(); rowSong(); say(sg.e+' <b>'+sg.n+'</b>: press the <b style="color:var(--g)">glowing key</b>. It shows the next note!'); }
+  function stop(){ cur.song=null; cur.i=0; glow(); sprog(); stopAll(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); say('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.'); }
+  function start(sg){ cur.song=sg; cur.i=0; glow(); sprog(); songStaff(); $('#nb').classList.add('songmode'); rowSong(); say(sg.e+' <b>'+sg.n+'</b>: press the <b style="color:var(--g)">glowing key</b>. It shows the next note!'); }
   function pickSong(){ showCard('<h2>Pick a song 🎵</h2><p>Play with one finger! The next key will glow.</p><div class="choices" style="margin-top:6px">'+SONGS.map((sg,i)=>`<button class="cho" data-song="${i}" style="min-width:118px;max-width:150px"><span style="font-size:38px">${sg.e}</span><b>${sg.n}</b><small>${S.songs&&S.songs.includes(sg.id)?'⭐ Played!':sg.notes.length+' notes'}</small></button>`).join('')+'</div>',[{t:'Close',cls:'btn alt'}]); $$('[data-song]',ov).forEach(b=>b.onclick=()=>{ ov.classList.remove('on'); sfxTap(); start(SONGS[+b.dataset.song]); }); }
   function wire(){ $('#sol').onclick=()=>{ S.solfege=!S.solfege; save(); relabel(); $('#sol').textContent=S.solfege?'Show A B C':'Show Do Re Mi'; }; $('#song').onclick=()=>{ sfxTap(); pickSong(); }; $('#detb').onclick=()=>{ sfxTap(); go('det'); }; }
   wire();
@@ -783,8 +804,8 @@ R.piano=()=>{
     if(!cur.song) return;
     if(m===cur.song.notes[cur.i]){
       cur.i++; if(cur.i>=cur.song.notes.length){ const sg=cur.song; const first=!(S.songs||[]).includes(sg.id); S.songs=S.songs||[]; if(first) S.songs.push(sg.id); sfxGood(); const nw=[]; if(S.songs.length>=3){ const bd=grantBadge('songs'); if(bd) nw.push({b:bd}); } checkBadges().forEach(b=>nw.push({b})); if(first) addXP(15); save();
-        cur.song=null; cur.i=0; glow(); sprog(); rowIdle(); showResult({title:'You played '+sg.n+'!',stars:3,xp:first?15:0,nw,msg:'Wonderful playing, Jayden! 🎹',acts:[{t:'Another song',go:pickSong,cls:'btn go'},{t:'Keep playing',go:()=>{},cls:'btn alt'}]}); }
-      else { glow(); sprog(); }
+        cur.song=null; cur.i=0; glow(); sprog(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); showResult({title:'You played '+sg.n+'!',stars:3,xp:first?15:0,nw,msg:'Wonderful playing, Jayden! 🎹',acts:[{t:'Another song',go:pickSong,cls:'btn go'},{t:'Keep playing',go:()=>{},cls:'btn alt'}]}); }
+      else { glow(); sprog(); songStaff(); }
     } else { say('Try the <b style="color:var(--g)">green</b> key!'); }
   });
 };
