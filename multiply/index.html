@@ -232,6 +232,8 @@ button,a{font-family:inherit;color:inherit}
 @media (orientation:portrait){.vcol,.t5{font-size:26px}.t8box{font-size:24px;padding:8px 12px;gap:4px 14px}.rgp{padding:4px 5px}}
 #exArea .vf{--cs:min(100px,calc((var(--vh)*100 - 340px)/3.6))}
 @media (orientation:landscape) and (max-height:700px){.xcap{height:92px;font-size:18px;gap:4px;line-height:1.35}.xcap .xb{font-size:19px}.xdots{margin:2px 0 6px}#exArea .rods{height:40px;width:auto}#exArea .rrow,#exArea .rdn{margin:0}#exArea .sent{font-size:30px}#exArea .bx{height:52px}#exArea .ruler{width:240px}#exArea .t8box{font-size:24px;padding:6px 14px}#exArea .vcol,#exArea .t5{font-size:28px}}
+.bx{width:104px;height:76px;font-size:42px}.bx.w2{width:150px}
+@media (orientation:portrait){.bx{width:70px;height:62px;font-size:34px}.bx.w2{width:104px}}
 </style>
 </head>
 <body>
@@ -800,7 +802,7 @@ function renderWk(){
   const st=i=>{ const v=c.vals[i],r=c.res[i]; return (act===i?' act':'')+(v!==undefined?' has':'')+(r==='ok'?' good':'')+(r==='bad'?' bad'+(c.flash?' flash':''):''); };
   const sv=i=>c.vals[i]!==undefined?c.vals[i]:(act===i&&c.buf?c.buf:'');
   const sh=v=>c.type===8&&v!==''?SYM8[v]:v;
-  const bx=i=>'<button class="bx'+st(i)+'" data-i="'+i+'">'+sh(sv(i))+'</button>';
+  const bx=i=>'<button class="bx'+(c.type!==8&&String(c.blanks[i]).length>1?' w2':'')+st(i)+'" data-i="'+i+'">'+sh(sv(i))+'</button>';
   const cl=i=>'<div class="cell'+st(i)+'" data-i="'+i+'">'+(c.vals[i]!==undefined?c.vals[i]:'')+'</div>';
   const fx=x=>'<div class="cell fix">'+x+'</div>',em='<div class="cc"></div>';
   const used=new Set(Object.values(c.vals));
@@ -1028,6 +1030,10 @@ function layoutAct(){
   }
 }
 function zoneAt(p){
+  if(cur&&cur.wk&&cur.sel!==undefined&&cur.sel!==null&&zones[cur.sel]&&cur.res[cur.sel]!=='ok'&&wkMode(cur.type)==='free'){   /* 두 자리 쓰는 중이면 고른 칸 주변은 그 칸이 우선 */
+    const z=zones[cur.sel],mx=z.w*1.0,my=z.h*0.8;
+    if(p.x>=z.x-mx&&p.x<=z.x+z.w+mx&&p.y>=z.y-my&&p.y<=z.y+z.h+my) return String(cur.sel);
+  }
   let best=null,bd=1e9;
   for(const k in zones){
     if(cur.res[k]==='ok') continue;
