@@ -213,6 +213,12 @@ svg.staff .acc{fill:none;stroke:#2a2a44;stroke-width:2.6;stroke-linecap:round}
 @media (max-width:560px){.pad{height:clamp(84px,16vh,140px);border-radius:26px}.big{font-size:min(7vmin,30px)}.tut .bub,.bub{font-size:17px;padding:8px 13px}.tut svg{width:52px;height:58px}.ctl .tempo input{width:min(34vw,150px)}}
 .pianoWrap{width:100%;max-width:min(100%,82vmin);margin:0 auto;max-height:min(420px,62vh)}
 .piano{gap:2px}.wk{border-radius:0 0 10px 10px}
+.bsongs{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
+.bsong{background:#fff;border-radius:26px;padding:16px 14px 12px;width:min(28vw,200px);min-width:140px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 #cdbfa0}
+.bsong:active{transform:translateY(3px);box-shadow:0 3px 0 #cdbfa0}
+.bsong .disc{width:min(14vmin,92px);height:min(14vmin,92px);border-radius:50%;display:grid;place-items:center;font-size:min(7vmin,46px);background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 46%),linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 8px 16px -6px var(--c2),inset 0 0 0 3px rgba(255,255,255,.4)}
+.bsong b{font-size:22px;text-align:center;line-height:1.1}.bsong small{font:700 15px system-ui,sans-serif;color:#6a6280;text-align:center}.bsong em{font-style:normal;font-size:18px}
+@media (max-width:560px){.bsong{width:calc(50% - 10px);min-width:0}.mapdock{gap:2px;padding:5px}.mapdock .btn{font-size:15px;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -422,7 +428,7 @@ const a_keep=a=>!!a.keep;
 
 /* ---------------- navigation ---------------- */
 const R={}; let screen='home', args=null;
-const PARENT={island:'home',m1:'island',m2:'island',m3:'island',piano:'home',det:'home',col:'home',daily:'home'};
+const PARENT={island:'home',m1:'island',m2:'island',m3:'island',piano:'home',beat:'home',beatplay:'beat',det:'home',col:'home',daily:'home'};
 function go(name,a){ stopAll(); ov.classList.remove('on'); screen=name; args=a; view.innerHTML=''; $('#bBack').hidden=(name==='home'); R[name](a); hud(); }
 $('#bBack').onclick=()=>go(PARENT[screen]||'home');
 $('#bSnd').onclick=()=>{ S.muted=!S.muted; save(); audio(); master.gain.value=S.muted?0:.9; hud(); };
@@ -447,7 +453,7 @@ R.home=()=>{
    <svg class="path p" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 77 C55 77 76 73 70 65 S30 61 28 53 S60 49 70 41 S30 35 32 29"/></svg>
    <div class="mapmelo">${melo()}<div class="bub" id="say">${homeMsg()}</div></div>
    ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc">${w.open?`<svg class="ring" viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="46"/><circle class="v" cx="50" cy="50" r="46" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-ts/9)).toFixed(1)}"/></svg>`:''}<span>${w.ic}</span></div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.open?'★ '+ts+' / 9':'Coming soon'}</div></button>`; }).join('')}
-   <div class="mapdock"><button class="btn" data-d="piano">🎹 Piano<span class="xl"> Cove</span></button><button class="btn go" data-d="daily">${dTxt}</button><button class="btn alt" data-d="col">🎒 <span class="xl">My </span>Collection</button></div>
+   <div class="mapdock"><button class="btn" data-d="piano">🎹 Piano<span class="xl"> Cove</span></button><button class="btn" data-d="beat">🎧 Beat<span class="xl"> Challenge</span></button><button class="btn go" data-d="daily">${dTxt}</button><button class="btn alt" data-d="col">🎒 <span class="xl">My </span>Collection</button></div>
   </div>`;
   $$('.isl',view).forEach(b=>b.onclick=()=>{ const w=WORLDS.find(x=>x.id===b.dataset.w); if(w.open){ sfxTap(); go('island'); } else { sfxOops(); say('That kingdom is <b>coming soon</b>! Let\'s play <b>Rhythm Island</b> first.'); } });
   $$('[data-d]',view).forEach(b=>b.onclick=()=>{ sfxTap(); go(b.dataset.d); });
@@ -676,6 +682,63 @@ R.m3=()=>{
   function done(){ const st=cur.first>=Qs.length?3:cur.first>=Qs.length-2?2:1;
     finishMission('m3',st,{char:'bar',title:st===3?'Bar builder!':'Bars complete!',acts:[{t:'Play again',go:()=>go('m3'),cls:'btn alt'},{t:'Back to island',go:()=>go('island'),cls:'btn go'}]}); }
   show();
+};
+
+
+/* ====================== BEAT CHALLENGE (K-pop · tap along) ====================== */
+/* 곡 오디오/가사는 쓰지 않고, 비슷한 템포의 자체 합성 비트에 맞춰 탭한다. tempo = 탭 속도(실제 곡 BPM의 절반 느낌) */
+const BEATS=[
+ {id:'doom',n:'Doom Dada',a:'T.O.P',e:'🥸',c1:'#ffb36b',c2:'#ff6f3c',tempo:78,groove:['kick','soft','bongo','soft']},
+ {id:'menu',n:"God's Menu",a:'Stray Kids',e:'🍽️',c1:'#ffa3cb',c2:'#e8478f',tempo:78,groove:['kick','tick','kick','tick']},
+ {id:'zoo',n:'Zoo',a:'Shakira · Zootopia 2',e:'🦌',c1:'#7be0a0',c2:'#1fa971',tempo:65,groove:['kick','bongo','bongo','bongo']}];
+R.beat=()=>{
+  view.innerHTML=`<div class="scr">${TUT('Pick a song! Tap along with the beat 🎧')}
+   <div class="bsongs">${BEATS.map(b=>`<button class="bsong" data-s="${b.id}" style="--c1:${b.c1};--c2:${b.c2}"><div class="disc"><span>${b.e}</span></div><b>${b.n}</b><small>${b.a}</small><em>${stars3(S.stars['b_'+b.id])}</em></button>`).join('')}</div></div>`;
+  $$('.bsong',view).forEach(b=>b.onclick=()=>{ sfxTap(); go('beatplay',BEATS.find(x=>x.id===b.dataset.s)); });
+};
+R.beatplay=(song)=>{
+  const bp=4, bars=4, spb=60/song.tempo;
+  view.innerHTML=`<div class="scr">${TUT('<b>'+song.n+'</b> — I count <b>3-2-1-GO</b>, then tap on every beat!')}
+   <div class="beats" id="beats">${[...Array(bp)].map((_,i)=>`<div class="bc ${i?'':'strong'}" data-b="${i}"><i class="ring"></i>${i+1}</div>`).join('')}</div>
+   <div class="ctl"><button class="btn go" id="go">▶ Start</button></div>
+   <div class="fb" id="fb">&nbsp;</div><div class="dots" id="dots"></div>
+   <button class="pad" id="pad">🥁 TAP!</button></div>`;
+  const cur={phase:'idle',taps:[],exp:[]}; R.beatplay.cur=cur; window.__mq&&(window.__mq.cur=cur);
+  const circles=$$('.bc',view), fb=$('#fb');
+  const pulse=i=>{ circles.forEach(c=>c.classList.remove('on')); if(i>=0) circles[i].classList.add('on'); };
+  $('#pad').addEventListener('pointerdown',e=>{
+    e.preventDefault(); audio(); const t=tapT(e); sfxTap(); const p=$('#pad'); p.classList.add('hit'); setTimeout(()=>p.classList.remove('hit'),90);
+    if(cur.phase!=='play'){ if(cur.phase==='idle') fb.textContent='Press ▶ Start first, then tap!'; return; }
+    cur.taps.push(t); const d=Math.min(...cur.exp.map(x=>Math.abs(x-t))); const rc=p.getBoundingClientRect(), pr={left:rc.left+rc.width/2-20,top:rc.top,width:40,height:40};
+    if(d<=.11){ cur.combo=(cur.combo||0)+1; cur.score=(cur.score||0)+100+Math.min(cur.combo,10)*10; popTxt('PERFECT!','#ffd24d',pr); sparks({left:rc.left+rc.width/2-20,top:rc.top+rc.height/2-20,width:40,height:40}); }
+    else if(d<=.22){ cur.combo=(cur.combo||0)+1; cur.score=(cur.score||0)+50; popTxt('GOOD!','#7cf5a9',pr); }
+    else { cur.combo=0; popTxt('…','#fff',pr); }
+    fb.innerHTML=(cur.combo>1?'🔥 Combo x'+cur.combo+'  ·  ':'')+'<b style="color:var(--p)">'+(cur.score||0)+'</b> pts';
+  });
+  $('#go').onclick=()=>{
+    const a=audio(), b=newBus(), t0=a.currentTime+.7, play=bp*bars, total=4+play;
+    cur.phase='count'; cur.taps=[]; cur.exp=[]; cur.spb=spb; cur.t0=t0; cur.combo=0; cur.score=0; $('#dots').innerHTML=''; $('#go').disabled=true; fb.textContent='Get ready…';
+    for(let i=0;i<total;i++){ const t=t0+i*spb;
+      if(i<4){ Synth.drum(a,b,i===3?'go':'cd',t,.8); at(t,()=>{ cdShow(i===3?'GO!':3-i,i===3); pulse(-1); if(i===3) fb.textContent='Tap with the beat!'; }); }
+      else { const j=i-4, k=song.groove[j%bp];
+        Synth.drum(a,b,k,t,.8); Synth.drum(a,b,'soft',t+spb/2,.7); cur.exp.push(t);
+        at(t-spb,()=>{ const r=circles[j%bp].querySelector('.ring'); if(r) r.animate([{transform:'scale(2.7)',opacity:0},{transform:'scale(2.2)',opacity:.9,offset:.15},{transform:'scale(1)',opacity:.9}],{duration:spb*1000,easing:'linear'}); });
+        at(t,()=>pulse(j%bp)); }
+    }
+    at(t0+3.5*spb,()=>{ cur.phase='play'; });
+    at(t0+total*spb+.35,()=>{ cur.phase='done'; pulse(-1); });
+    later(((t0-a.currentTime)+total*spb+.8)*1000,()=>finish());
+  };
+  function finish(){
+    const w=.22, used=new Set(); const res=cur.exp.map(e=>{ let bi=-1,bd=9; cur.taps.forEach((t,i)=>{ if(used.has(i)) return; const d=Math.abs(t-e); if(d<bd){ bd=d; bi=i; } });
+      if(bi>=0&&bd<=w){ used.add(bi); return bd<=.11?'perfect':'good'; } return 'miss'; });
+    $('#dots').innerHTML=res.map(r=>`<i class="${r}"></i>`).join('');
+    const hit=res.filter(r=>r!=='miss').length, f=hit/res.length, st=f>=.85?3:f>=.6?2:f>=.35?1:0;
+    cur.result={res,hit,stars:st}; $('#go').disabled=false; cur.phase='idle';
+    if(st===0){ fb.textContent='Nice try! Listen to the kick and tap right on it.'; say('No worries! Tap <b>right when you hear the beat</b>. Try again!'); sfxOops(); return; }
+    fb.innerHTML=hit+' of '+res.length+' beats!';
+    finishMission('b_'+song.id,st,{bonus:Math.floor((cur.score||0)/100),title:st===3?'Beat master!':'Great groove!',acts:[{t:'Again',go:()=>go('beatplay',song),cls:'btn alt'},{t:'Pick a song ▶',go:()=>go('beat'),cls:'btn go'}]});
+  }
 };
 
 /* ====================== PIANO ====================== */
