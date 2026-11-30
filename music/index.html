@@ -154,6 +154,8 @@ svg.bar{width:100%;max-width:760px;max-height:min(24vh,210px);height:auto;displa
 .stagebox{flex:1;display:flex;flex-direction:column;gap:6px;min-height:0;justify-content:center}
 .row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;flex:none}
 #prow{justify-content:flex-end}
+#sprog{display:none!important}
+@media (orientation:landscape) and (min-width:701px){#prow{position:absolute;right:14px;top:24vh;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:10px;width:max-content;z-index:3}#prow .btn,#prow .chip{width:100%;justify-content:center;white-space:nowrap}}
 .prog{display:flex;gap:8px;justify-content:center;flex:none;flex-wrap:wrap;max-width:100%}
 .prog.many{gap:4px}.prog.many i{width:8px!important;height:8px!important;border-width:2px!important}
 .prog i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.7);border:3px solid #fff}
@@ -510,10 +512,7 @@ const TUT=(t)=>`<div class="tut">${melo()}<div class="bub" id="say">${t}</div></
 const stars3=n=>'⭐'.repeat(n||0)+'☆'.repeat(3-(n||0));
 
 /* ====================== HOME MAP ====================== */
-const DEC=[
- {k:'trumpet',s:26,r:-16,lx:5,ly:36,px:84,py:24,d:7.5,dl:0},
- {k:'violin',s:24,r:-10,lx:95,ly:26,px:9,py:41,d:9,dl:-4},
- {k:'cymbal',s:19,r:-6,lx:96,ly:90,px:86,py:82,d:3.4,dl:-1,c:'hit'}];
+const DEC=[];
 const NOTES=[];
 const SPRITE=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-trumpet" viewBox="0 0 100 100"><path d="M30 50V74A10 10 0 0 0 50 74V50" fill="none" stroke="#3d5cff" stroke-width="6" stroke-linecap="round"/><path d="M10 48H64" stroke="#3d5cff" stroke-width="6" stroke-linecap="round"/><path d="M62 48L94 28Q99 48 94 68Z" fill="#fff3d6"/><circle cx="8" cy="48" r="4.5" fill="#ffd23f"/><g fill="#ffd23f"><rect x="31" y="34" width="4.5" height="14" rx="2"/><rect x="39" y="34" width="4.5" height="14" rx="2"/><rect x="47" y="34" width="4.5" height="14" rx="2"/></g></symbol><symbol id="i-sax" viewBox="0 0 100 100"><path d="M34 8H42Q48 8 48 14V62Q48 82 64 82Q80 82 80 62V50" fill="none" stroke="#ff5a3c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 44L94 40L86 58L74 58Z" fill="#ff8a5c"/><path d="M34 8L16 4" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/><g fill="#ffd23f"><circle cx="48" cy="26" r="3.8"/><circle cx="48" cy="40" r="3.8"/><circle cx="48" cy="54" r="3.8"/></g></symbol><symbol id="i-violin" viewBox="0 0 100 100"><rect x="47" y="6" width="6" height="42" rx="2" fill="#2f8f3a"/><circle cx="50" cy="7" r="5" fill="#2f8f3a"/><path d="M50 40C35 40 31 52 39 58C29 62 28 84 50 90C72 84 71 62 61 58C69 52 65 40 50 40Z" fill="#7ddc4a"/><path d="M42 64q-2 8 2 13M58 64q2 8-2 13" stroke="#1e5a20" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M44 80H56" stroke="#1e5a20" stroke-width="2.4" stroke-linecap="round"/><path d="M18 22L86 94" stroke="#ff8fb1" stroke-width="3" stroke-linecap="round"/></symbol><symbol id="i-cymbal" viewBox="0 0 100 100"><path d="M50 40V92M34 94L50 80L66 94" stroke="#ffd23f" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="50" cy="36" rx="44" ry="11" fill="#ffd23f"/><ellipse cx="50" cy="35" rx="18" ry="4.5" fill="#ff6fae"/></symbol><symbol id="i-keys" viewBox="0 0 100 100"><rect x="6" y="30" width="88" height="40" rx="6" fill="#ff6fae"/><g fill="#fff3d6"><rect x="12" y="38" width="9" height="26" rx="2"/><rect x="25" y="38" width="9" height="26" rx="2"/><rect x="38" y="38" width="9" height="26" rx="2"/><rect x="51" y="38" width="9" height="26" rx="2"/><rect x="64" y="38" width="9" height="26" rx="2"/><rect x="77" y="38" width="9" height="26" rx="2"/></g></symbol><symbol id="i-burst" viewBox="-50 -50 100 100"><polygon points="0.0,-48.0 6.2,-19.0 28.2,-38.8 16.2,-11.8 45.7,-14.8 20.0,0.0 45.7,14.8 16.2,11.8 28.2,38.8 6.2,19.0 0.0,48.0 -6.2,19.0 -28.2,38.8 -16.2,11.8 -45.7,14.8 -20.0,0.0 -45.7,-14.8 -16.2,-11.8 -28.2,-38.8 -6.2,-19.0" fill="currentColor"/></symbol><filter id="wobp" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter></defs></svg>`;
 const decor=SPRITE+DEC.map(d=>`<svg class="dec ${d.c||''}" style="--s:${d.s};--r:${d.r}deg;--lx:${d.lx}%;--ly:${d.ly}%;--px:${d.px}%;--py:${d.py}%;--d:${d.d}s;--dl:${d.dl}s;${d.col?'color:'+d.col:''}"><use href="#i-${d.k}" width="100%" height="100%"/></svg>`).join('')+NOTES.map(n=>`<span class="nt" style="color:${n.col};--lx:${n.lx}%;--ly:${n.ly}%;--px:${n.px}%;--py:${n.py}%;--dl:${n.dl}s">${n.t}</span>`).join('');
@@ -835,12 +834,9 @@ const SONGS=[
  {id:'bun',n:'Hot Cross Buns',e:'🍞',notes:[64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60,64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60,64,62,60,64,62,60,60,60,60,60,62,62,62,62,64,62,60]},
  {id:'ode',n:'Ode to Joy',e:'🎶',notes:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62,64,64,65,67,67,65,64,62,60,60,62,64,62,60,60,62,62,64,60,62,64,65,64,60,62,64,65,64,62,60]},
  {id:'jingle',n:'Jingle Bells',e:'🔔',notes:[64,64,64,64,64,64,64,67,60,62,64,65,65,65,65,65,64,64,64,64,67,67,65,62,60,64,64,64,64,64,64,64,67,60,62,64]},
- /* TV: 멜로디가 아니라 코드 진행(G Bm Em C D Em)의 으뜸음만 한 개씩 치는 쉬운 연주 */
- {id:'tv',n:'TV (chords)',e:'📺',notes:[67,71,64,60,62,64,67,71,64,60,62,64,67,71,64,60,62,64,67,71,64,60,62,64,67,71,64,60,62,64,67,71,64,60,62,64]},
  /* 아래 3곡: MIDI 멜로디(맨 윗 성부)만 뽑아 C장조·C4~C5 한 옥타브 안으로 옮긴 한 손 버전 */
- {id:'azizam',n:'Azizam',e:'💃',notes:[62,62,60,62,64,62,60,64,64,62,64,65,64,62,62,62,60,62,64,62,60,60,62,62,62,62,60,60,64,60,62,62,62,60,60,67,65,64,64,65,62,62,60,60,64,60,62,60,62,60,62,60,62,62,65,64,64]},
+ {id:'azizam',n:'Azizam (hook)',e:'💃',notes:[62,62,60,60,64,60,62,62,62,60,60,67,65,64,64,65,62,62,60,60,64,60,62,60,62,60,62,60,62,62,62,60,60,64,60,62,62,62,60,60,67,65,64,64,65,62,62,60,60,64,60,62,60,62,60,62,60,62,62,62,62,60]},
  {id:'tvverse',n:'TV (melody)',e:'🎬',notes:[64,62,60,60,64,65,65,67,67,65,64,67,69,67,69,67,65,64,64,65,65,67,67,65,64,67,69,67,69,67,65,64,64,65,65,67,67,65,64,72,71,71,69,69,67,67,65,65,64,64,65,65,64,64]},
- {id:'tvchorus',n:'TV (chorus)',e:'🌙',notes:[72,71,71,69,69,67,67,65,65,64,64,65,65,64,64,65,65,67,67,65,64,72,71,71,69,69,67,67,65,65,64,64,65,65,64,64,65,65,67,67,65,64]},
  {id:'power',n:'POWER (hook)',e:'⚡',notes:[67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60,67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60,67,67,60,67,60,64,60,64,67,64,60,64,67,60,64,60]}];
 /* 오른손 손가락 번호(1 엄지~5 새끼) 자동 배정: 손 위치를 덜 옮기는 쪽을 고름 */
 const POS={60:0,61:.5,62:1,63:1.5,64:2,65:3,66:3.5,67:4,68:4.5,69:5,70:5.5,71:6,72:7};
