@@ -64,6 +64,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0}
 .isl .nm{font-size:max(17px,3.2vmin);line-height:1.05;white-space:nowrap;background:#fff7e0;border:.45vmin solid var(--ink);border-radius:1.6vmin;padding:.6vmin 1.8vmin;transform:rotate(-2.2deg);box-shadow:.7vmin .8vmin 0 var(--ink)}
 .isl:nth-of-type(even) .nm{transform:rotate(1.8deg)}
 .isl .st{font-size:max(12px,2.1vmin);min-height:1.2em;color:var(--ink);letter-spacing:.04em;background:rgba(255,255,255,.7);border-radius:99px;padding:.1vmin 1.4vmin;margin-top:.4vmin}
+.isl .st:empty{display:none}
 .isl.lock .disc span{opacity:.88;filter:grayscale(.4) drop-shadow(.3vmin 0 0 var(--ink)) drop-shadow(-.3vmin 0 0 var(--ink)) drop-shadow(0 .3vmin 0 var(--ink)) drop-shadow(0 -.3vmin 0 var(--ink)) drop-shadow(.9vmin .7vmin 0 #2a45ff)}
 .isl.lock .nm{background:#efe6d0}
 .isl.lock .st{display:none}
@@ -298,6 +299,8 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .cb.hit .cf{animation:cbounce .24s ease-out}
 @keyframes cbounce{40%{transform:translateY(-9px) scale(1.1)}}
 @media (orientation:portrait){.mg{flex-direction:column}.cgrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr)}}
+.homebtn{position:absolute;right:16px;bottom:16px;width:max(64px,9vmin);height:max(64px,9vmin);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:max(32px,4.8vmin);text-decoration:none;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink),3px 3px 0 #2a45ff;z-index:5}
+.homebtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
 </style>
 </head>
 <body>
@@ -556,9 +559,9 @@ const SPRITE=`<svg width="0" height="0" style="position:absolute" aria-hidden="t
 const decor=SPRITE+DEC.map(d=>`<svg class="dec ${d.c||''}" style="--s:${d.s};--r:${d.r}deg;--lx:${d.lx}%;--ly:${d.ly}%;--px:${d.px}%;--py:${d.py}%;--d:${d.d}s;--dl:${d.dl}s;${d.col?'color:'+d.col:''}"><use href="#i-${d.k}" width="100%" height="100%"/></svg>`).join('')+NOTES.map(n=>`<span class="nt" style="color:${n.col};--lx:${n.lx}%;--ly:${n.ly}%;--px:${n.px}%;--py:${n.py}%;--dl:${n.dl}s">${n.t}</span>`).join('');
 const WORLDS=[
  {id:'rhythm',n:'1 · Rhythm Island',ic:'🥁',c1:'#ffb36b',c2:'#ff6f3c',lx:'17%',ly:'62%',px:'30%',py:'77%',open:true},
- {id:'note',n:'2 · Note Valley',ic:'🎵',c1:'#7be0a0',c2:'#1fa971',lx:'35%',ly:'30%',px:'70%',py:'65%'},
- {id:'mel',n:'3 · Melody Mountain',ic:'⛰️',c1:'#b3a6ff',c2:'#6c4bff',lx:'55%',ly:'58%',px:'28%',py:'53%'},
- {id:'harm',n:'4 · Harmony Castle',ic:'🏰',c1:'#ffa3cb',c2:'#e8478f',lx:'73%',ly:'30%',px:'70%',py:'41%'},
+ {id:'note',n:'2 · Beat Valley',ic:'🎧',c1:'#7be0a0',c2:'#1fa971',lx:'35%',ly:'30%',px:'70%',py:'65%',open:true},
+ {id:'mel',n:'3 · Melody Mountain',ic:'⛰️',c1:'#b3a6ff',c2:'#6c4bff',lx:'55%',ly:'58%',px:'28%',py:'53%',open:true},
+ {id:'harm',n:'4 · Perfect Pitch Castle',ic:'🏰',c1:'#ffa3cb',c2:'#e8478f',lx:'73%',ly:'30%',px:'70%',py:'41%',open:true},
  {id:'comp',n:'5 · Composer Studio',ic:'🎼',c1:'#ffe28a',c2:'#f0a81a',lx:'88%',ly:'62%',px:'32%',py:'29%',open:true}];
 R.home=()=>{
   const dTxt=dailyReady()?'🎁 Daily<span class="xl"> Challenge</span>':'🎁 Daily<span class="xl"> done!</span>';
@@ -568,10 +571,10 @@ R.home=()=>{
    <svg class="path l" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M17 62 C25 40 28 34 35 30 S48 52 55 58 S66 36 73 30 S84 52 88 62"/></svg>
    <svg class="path p" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 77 C55 77 76 73 70 65 S30 61 28 53 S60 49 70 41 S30 35 32 29"/></svg>
    <div class="mapmelo">${melo()}<div class="bub" id="say">${homeMsg()}</div></div>
-   ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc"><span>${w.ic}</span>${w.open?`<svg class="go" viewBox="-50 -50 100 100"><use href="#i-burst" x="-50" y="-50" width="100" height="100" style="color:#ffd23f"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#15102e" font-family="inherit">GO!</text></svg>`:''}</div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.open?'★ '+ts+' / 9':'Coming soon'}</div></button>`; }).join('')}
-   <div class="mapdock"><button class="btn" data-d="piano">🎹 Piano<span class="xl"> Cove</span></button><button class="btn" data-d="beat">🎧 Beat<span class="xl"> Challenge</span></button><button class="btn go" data-d="daily">${dTxt}</button><button class="btn alt" data-d="col">🎒 <span class="xl">My </span>Collection</button></div>
+   ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc"><span>${w.ic}</span>${w.open?`<svg class="go" viewBox="-50 -50 100 100"><use href="#i-burst" x="-50" y="-50" width="100" height="100" style="color:#ffd23f"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#15102e" font-family="inherit">GO!</text></svg>`:''}</div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.id==='rhythm'?'★ '+ts+' / 9':w.id==='comp'?'★ '+(S.stars.comp||0)+' / 3':w.open?'':'Coming soon'}</div></button>`; }).join('')}
+   <a class="homebtn" href="../" aria-label="Back to games">🏠</a>
   </div>`;
-  $$('.isl',view).forEach(b=>b.onclick=()=>{ const w=WORLDS.find(x=>x.id===b.dataset.w); if(w.open){ sfxTap(); go(w.id==='comp'?'comp':'island'); } else { sfxOops(); say('That kingdom is <b>coming soon</b>! Let\'s play <b>Rhythm Island</b> first.'); } });
+  $$('.isl',view).forEach(b=>b.onclick=()=>{ const w=WORLDS.find(x=>x.id===b.dataset.w); if(w.open){ sfxTap(); go(w.id==='comp'?'comp':w.id==='mel'?'piano':w.id==='note'?'beat':w.id==='harm'?'det':'island'); } else { sfxOops(); say('That kingdom is <b>coming soon</b>! Let\'s play <b>Rhythm Island</b> first.'); } });
   $$('[data-d]',view).forEach(b=>b.onclick=()=>{ sfxTap(); go(b.dataset.d); });
 };
 /* ====================== COMPOSER STUDIO — write a tune, then stack instruments ====================== */
