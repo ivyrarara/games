@@ -300,6 +300,7 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 @keyframes cbounce{40%{transform:translateY(-9px) scale(1.1)}}
 @media (orientation:portrait){.mg{flex-direction:column}.cgrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr)}}
 .homebtn{position:absolute;right:16px;bottom:16px;width:max(64px,9vmin);height:max(64px,9vmin);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:max(32px,4.8vmin);text-decoration:none;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink),3px 3px 0 #2a45ff;z-index:5}
+.colbtn{right:auto;left:16px;border:3px solid var(--ink);cursor:pointer}
 .homebtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
 </style>
 </head>
@@ -490,12 +491,11 @@ const CHARS=[
  {id:'boom',name:'Boom the Drum Bear',how:'Finish Heartbeat Drum',col:'#ff8a3d',kind:'bear'},
  {id:'echo',name:'Echo the Parrot',how:'Finish Echo Drum',col:'#2fbf71',kind:'bird'},
  {id:'bar',name:'Bar the Builder Beaver',how:'Finish Fill the Bar',col:'#a86a3c',kind:'beaver'},
- {id:'keys',name:'Keys the Cat',how:'Finish Note Detective',col:'#6c8cff',kind:'cat'},
- {id:'sunny',name:'Sunny the Chick',how:'Finish a Daily Challenge',col:'#ffc83d',kind:'chick'}];
+ {id:'keys',name:'Keys the Cat',how:'Finish Note Detective',col:'#6c8cff',kind:'cat'}];
 const BADGES=[
  {id:'first',t:'First Beat',d:'Finish your first mission',ic:'🥁'},{id:'steady',t:'Steady Heart',d:'3 stars in Heartbeat Drum',ic:'💓'},
  {id:'echo3',t:'Echo Master',d:'3 stars in Echo Drum',ic:'🦜'},{id:'builder',t:'Bar Builder',d:'3 stars in Fill the Bar',ic:'🧩'},
- {id:'ears',t:'Sharp Ears',d:'3 stars in Note Detective',ic:'👂'},{id:'daily',t:'Daily Hero',d:'Finish a Daily Challenge',ic:'🎁'},
+ {id:'ears',t:'Sharp Ears',d:'3 stars in Note Detective',ic:'👂'},
  {id:'pianist',t:'Little Pianist',d:'Play 8 different piano keys',ic:'🎹'},{id:'songs',t:'Song Player',d:'Play 3 different songs',ic:'🎼'}];
 function creature(k,c){
   const light='#ffffff55'; let ears='',face='';
@@ -518,7 +518,7 @@ function grantBadge(id){ if(S.badges.includes(id)) return null; S.badges.push(id
 function checkBadges(){
   const out=[]; const g=(c,id)=>{ if(c){ const b=grantBadge(id); if(b) out.push(b); } };
   g(Object.values(S.stars).some(v=>v>0),'first'); g(S.stars.m1>=3,'steady'); g(S.stars.m2>=3,'echo3'); g(S.stars.m3>=3,'builder'); g(S.stars.det>=3,'ears');
-  g(!!S.dailyDone,'daily'); g(S.keys.length>=8,'pianist'); return out;
+  g(S.keys.length>=8,'pianist'); return out;
 }
 function finishMission(id,stars,o={}){
   const first=!(S.stars[id]>0), prev=S.stars[id]||0; S.stars[id]=Math.max(prev,stars);
@@ -543,7 +543,7 @@ const a_keep=a=>!!a.keep;
 
 /* ---------------- navigation ---------------- */
 const R={}; let screen='home', args=null;
-const PARENT={island:'home',m1:'island',m2:'island',m3:'island',piano:'home',beat:'home',beatplay:'beat',det:'home',col:'home',daily:'home'};
+const PARENT={island:'home',m1:'island',m2:'island',m3:'island',piano:'home',beat:'home',beatplay:'beat',det:'home',col:'home'};
 function go(name,a){ stopAll(); ov.classList.remove('on'); screen=name; args=a; view.innerHTML=''; $('#bBack').hidden=(name==='home'); R[name](a); hud(); }
 $('#bBack').onclick=()=>go(PARENT[screen]||'home');
 $('#bSnd').onclick=()=>{ S.muted=!S.muted; save(); audio(); master.gain.value=S.muted?0:.9; hud(); };
@@ -564,7 +564,6 @@ const WORLDS=[
  {id:'harm',n:'4 · Perfect Pitch Castle',ic:'🏰',c1:'#ffa3cb',c2:'#e8478f',lx:'73%',ly:'30%',px:'70%',py:'41%',open:true},
  {id:'comp',n:'5 · Composer Studio',ic:'🎼',c1:'#ffe28a',c2:'#f0a81a',lx:'88%',ly:'62%',px:'32%',py:'29%',open:true}];
 R.home=()=>{
-  const dTxt=dailyReady()?'🎁 Daily<span class="xl"> Challenge</span>':'🎁 Daily<span class="xl"> done!</span>';
   view.innerHTML=`<div class="map">
    <i class="blob"></i><i class="ht a"></i><i class="ht b"></i><i class="paper"></i>
    ${decor}
@@ -573,6 +572,7 @@ R.home=()=>{
    <div class="mapmelo">${melo()}<div class="bub" id="say">${homeMsg()}</div></div>
    ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc"><span>${w.ic}</span>${w.open?`<svg class="go" viewBox="-50 -50 100 100"><use href="#i-burst" x="-50" y="-50" width="100" height="100" style="color:#ffd23f"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#15102e" font-family="inherit">GO!</text></svg>`:''}</div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.id==='rhythm'?'★ '+ts+' / 9':w.id==='comp'?'★ '+(S.stars.comp||0)+' / 3':w.open?'':'Coming soon'}</div></button>`; }).join('')}
    <a class="homebtn" href="../" aria-label="Back to games">🏠</a>
+   <button class="homebtn colbtn" data-d="col" aria-label="My badges">🏅</button>
   </div>`;
   $$('.isl',view).forEach(b=>b.onclick=()=>{ const w=WORLDS.find(x=>x.id===b.dataset.w); if(w.open){ sfxTap(); go(w.id==='comp'?'comp':w.id==='mel'?'piano':w.id==='note'?'beat':w.id==='harm'?'det':'island'); } else { sfxOops(); say('That kingdom is <b>coming soon</b>! Let\'s play <b>Rhythm Island</b> first.'); } });
   $$('[data-d]',view).forEach(b=>b.onclick=()=>{ sfxTap(); go(b.dataset.d); });
@@ -625,7 +625,6 @@ R.comp=()=>{
 };
 function homeMsg(){
   if(!totStars()) return 'Hi <b>Jayden</b>! I\'m <b>Melo</b>. Tap <b>Rhythm Island</b> to start our music adventure!';
-  if(dailyReady()) return 'Welcome back, Jayden! There is a <b>Daily Challenge</b> waiting for you 🎁';
   return 'Great to see you again, Jayden! Pick an island or visit <b>Piano Cove</b>.';
 }
 
@@ -1046,22 +1045,7 @@ PARENT.det='piano';
 
 /* ====================== DAILY CHALLENGE ====================== */
 const today=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-function dailyReady(){ return S.daily!==today(); }
-function seeded(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h+=0x6D2B79F5; let t=h; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return((t^(t>>>14))>>>0)/4294967296; }; }
-R.daily=()=>{
-  const rnd=seeded('jayden-'+today()), lv=Math.min(3,1+(S.skill.echo||0)), pats=[genPattern(lv,rnd)];
-  if(!dailyReady()){ view.innerHTML=`<div class="scr">${TUT('You finished today\'s <b>Daily Challenge</b>! Come back tomorrow for a new rhythm.')}<div class="row"><button class="btn go" id="again">Practice this rhythm again</button></div></div>`; $('#again').onclick=()=>{ S.dailyPractice=true; go('dailyGo'); }; return; }
-  R.dailyGo();
-};
-R.dailyGo=()=>{
-  const rnd=seeded('jayden-'+today()), lv=Math.min(3,1+(S.skill.echo||0)), pats=[genPattern(lv,rnd)];
-  echoScreen({patterns:pats,intro:'🎁 <b>Daily Challenge!</b> Listen to today\'s rhythm and copy it.',easier:()=>toPattern(['h h','q q h','h q q'][Math.floor(Math.random()*3)]),
-    onDone:()=>{ const fresh=dailyReady(); S.daily=today(); S.dailyDone=true; let nw=[]; const c=grantChar('sunny'); if(c) nw.push({c}); checkBadges().forEach(b=>nw.push({b})); if(fresh) addXP(20); save();
-      showResult({title:'Daily Challenge done!',stars:undefined,xp:fresh?20:0,nw,msg:fresh?'You did it, Jayden!':'Nice practice!',acts:[{t:'Back to map',go:()=>go('home'),cls:'btn go'}]}); }});
-};
-PARENT.dailyGo='home';
 
-/* ====================== COLLECTION ====================== */
 R.col=()=>{
   view.innerHTML=`<div class="scr"><div class="stat"><div>⭐ ${totStars()} stars</div><div>🎯 Level ${level()}</div><div>✨ ${S.xp} XP</div><div>🎹 ${S.keys.length} keys played</div></div>
    <div class="hd2">My music friends</div><div class="colg" style="flex:none;overflow:visible;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${CHARS.map(c=>{ const h=S.chars.includes(c.id); return `<div class="col ${h?'':'lock'}">${creature(c.kind,c.col)}<b>${h?c.name:'???'}</b><small>${h?'My friend!':c.how}</small></div>`; }).join('')}</div>
