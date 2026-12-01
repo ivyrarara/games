@@ -175,9 +175,9 @@ svg.bar{width:100%;max-width:760px;max-height:min(24vh,210px);height:auto;displa
 /* ---- piano ---- */
 .fing{position:relative;flex:none;margin-top:2px;height:52px}
 .fing:empty{display:none}
-.hand{position:absolute;top:0;transition:left .38s cubic-bezier(.3,1.35,.5,1);filter:drop-shadow(0 3px 0 rgba(21,16,46,.25))}
+.hand{position:absolute;top:0;transition:left .12s ease-out;filter:drop-shadow(0 3px 0 rgba(21,16,46,.25))}
 .hand svg{display:block;overflow:hidden}
-.hand .fg{fill:#ffd9b8;transition:transform .18s,fill .18s}
+.hand .fg{fill:#ffd9b8;transition:transform .08s,fill .08s}
 .hand .fg.on{fill:var(--fc);transform:translateY(-7px)}
 .hand .pm{fill:#ffd9b8}
 .hand text{display:none;fill:#fff;font-size:46px;font-weight:800;text-anchor:middle;font-family:inherit}
@@ -977,8 +977,8 @@ R.piano=()=>{
   function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15, ns=cur.song.notes;
     if(!cur.hearing) cur.resume=cur.i; cur.hearing=true;
     const dd=cur.song.d||ns.map(()=>.5); let tt=0;
-    ns.forEach((m,k)=>{ const at=tt; tt+=dd[k]; Synth.note(a,b,m,t0+at,Math.min(1.6,Math.max(.4,dd[k]*1.7)),.5); later(150+at*1000,()=>{ cur.i=k; glow(); songStaff(); }); });
-    later(150+tt*1000,()=>{ cur.hearing=false; cur.i=cur.resume||0; glow(); songStaff(); say('Now you play! Press the <b style="color:var(--g)">glowing keys</b>.'); });
+    ns.forEach((m,k)=>{ const ts=tt; tt+=dd[k]; Synth.note(a,b,m,t0+ts,Math.min(1.6,Math.max(.4,dd[k]*1.7)),.5); at(t0+ts-.03,()=>{ cur.i=k; glow(); songStaff(); }); });
+    at(t0+tt,()=>{ cur.hearing=false; cur.i=cur.resume||0; glow(); songStaff(); say('Now you play! Press the <b style="color:var(--g)">glowing keys</b>.'); });
     say('Listen! The <b style="color:var(--g)">green note</b> shows where we are.'); }
   function stop(){ cur.hearing=false; cur.song=null; cur.i=0; glow(); sprog(); stopAll(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); say('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.'); }
   function start(sg){ cur.song=sg; cur.i=0; cur.fg=fingering(sg.notes); glow(); sprog(); songStaff(); $('#nb').classList.add('songmode'); rowSong(); say(sg.e+' <b>'+sg.n+'</b>: press the <b style="color:var(--g)">glowing key</b>. It shows the next note!'); }
