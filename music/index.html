@@ -195,6 +195,8 @@ svg.bar{width:100%;max-width:760px;max-height:min(24vh,210px);height:auto;displa
 @keyframes glow{to{background:linear-gradient(#b8f3d0,#59d98d)}}
 .bk{position:absolute;top:0;height:60%;width:calc(12.5% * .6);margin-left:calc(12.5% * -.3);background:linear-gradient(#4a4560,#17142a);border-radius:0 0 10px 10px;color:#cfc9ea;font-size:min(2.8vmin,16px);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;touch-action:none;box-shadow:0 4px 0 #0b0916;z-index:2}
 .bk.on{background:linear-gradient(#ff9ec9,#ff6fae);transform:translateY(3px)}
+.wk.glow.hg{animation:none;background:linear-gradient(#b8f3d0,#59d98d);transform:translateY(3px)}
+.bk.glow.hg{animation:none;background:linear-gradient(#59d98d,#1d9b57);transform:translateY(3px)}
 .bk.glow{animation:glowb .7s ease-in-out infinite alternate}
 @keyframes glowb{to{background:linear-gradient(#59d98d,#1d9b57)}}
 .nbox{display:flex;gap:14px;align-items:center;justify-content:center;flex:none;min-height:0}
@@ -958,7 +960,7 @@ R.piano=()=>{
   const songStaff=()=>{ $('#stf').innerHTML=lineSVG(cur.song.notes,cur.i); $('#nn').textContent=nname(cur.song.notes[cur.i]); };
   const show=m=>{ if(cur.song){ songStaff(); $('#nn').textContent=nname(cur.song.notes[cur.i]); return; } $('#stf').innerHTML=staffSVG(m); $('#nn').textContent=nname(m); };
   show(60);
-  const glow=()=>{ $$('#pno .glow').forEach(k=>k.classList.remove('glow')); if(cur.song){ const k=$(`#pno [data-m="${cur.song.notes[cur.i]}"]`); if(k) k.classList.add('glow'); } fingShow(); };
+  const glow=()=>{ $$('#pno .glow').forEach(k=>k.classList.remove('glow')); if(cur.song){ const k=$(`#pno [data-m="${cur.song.notes[cur.i]}"]`); if(k){ k.classList.add('glow'); k.classList.toggle('hg',!!cur.hearing); } } fingShow(); };
   function fingShow(){ const el=$('#fing'); if(!el) return; if(!cur.song||!cur.fg){ el.innerHTML=''; el.style.height=''; return; }
     const f=cur.fg[cur.i], note=cur.song.notes[cur.i], wk=[...document.querySelectorAll('#pno .wk')]; if(!f||!wk.length) return;
     const a=Math.max(0,Math.min(wk.length-5,Math.round(POS[note]-(f.f-1))));
@@ -977,7 +979,7 @@ R.piano=()=>{
   function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15, ns=cur.song.notes;
     if(!cur.hearing) cur.resume=cur.i; cur.hearing=true;
     const dd=cur.song.d||ns.map(()=>.5); let tt=0;
-    ns.forEach((m,k)=>{ const ts=tt; tt+=dd[k]; Synth.note(a,b,m,t0+ts,Math.min(1.6,Math.max(.4,dd[k]*1.7)),.5); at(t0+ts-.03,()=>{ cur.i=k; glow(); songStaff(); }); });
+    ns.forEach((m,k)=>{ const ts=tt; tt+=dd[k]; Synth.note(a,b,m,t0+ts,Math.min(1.6,Math.max(.4,dd[k]*1.7)),.5); at(t0+ts+(a.outputLatency||0)-.02,()=>{ cur.i=k; glow(); songStaff(); }); });
     at(t0+tt,()=>{ cur.hearing=false; cur.i=cur.resume||0; glow(); songStaff(); say('Now you play! Press the <b style="color:var(--g)">glowing keys</b>.'); });
     say('Listen! The <b style="color:var(--g)">green note</b> shows where we are.'); }
   function stop(){ cur.hearing=false; cur.song=null; cur.i=0; glow(); sprog(); stopAll(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); say('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.'); }
