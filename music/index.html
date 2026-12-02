@@ -979,7 +979,7 @@ R.piano=()=>{
     lb.classList.toggle('rt',side==='l'); lb.style.left=side==='r'?(left+hw+8)+'px':'auto'; lb.style.right=side==='l'?(w.width-left+8)+'px':'auto'; }
   const sprog=()=>{ const el=$('#sprog'); if(!cur.song){ el.style.display='none'; return; } el.style.display=''; el.classList.toggle('many',cur.song.notes.length>24); el.innerHTML=cur.song.notes.map((_,k)=>`<i class="${k<cur.i?'done':k===cur.i?'on':''}"></i>`).join(''); };
   const rowIdle=()=>{ $('#prow').innerHTML=`<button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button>`; wire(); };
-  const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
+  const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn go sm" id="songS">🎵 Songs</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#songS').onclick=()=>{ sfxTap(); pickSong(); }; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
   function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15, ns=cur.song.notes;
     if(!cur.hearing) cur.resume=cur.i; cur.hearing=true;
     const dd=cur.song.d||ns.map(()=>.5); let tt=0;
@@ -987,7 +987,7 @@ R.piano=()=>{
     at(t0+tt,()=>{ cur.hearing=false; cur.i=cur.resume||0; glow(); songStaff(); say('Now you play! Press the <b style="color:var(--g)">glowing keys</b>.'); });
     say('Listen! The <b style="color:var(--g)">green note</b> shows where we are.'); }
   function stop(){ cur.hearing=false; cur.song=null; cur.i=0; glow(); sprog(); stopAll(); $('#nb').classList.remove('songmode'); show(60); rowIdle(); say('Tap the keys! <b>Low</b> notes are on the left, <b>high</b> on the right.'); }
-  function start(sg){ cur.song=sg; cur.i=0; cur.fg=fingering(sg.notes); glow(); sprog(); songStaff(); $('#nb').classList.add('songmode'); rowSong(); say(sg.e+' <b>'+sg.n+'</b>: press the <b style="color:var(--g)">glowing key</b>. It shows the next note!'); }
+  function start(sg){ stopAll(); cur.hearing=false; cur.song=sg; cur.i=0; cur.fg=fingering(sg.notes); glow(); sprog(); songStaff(); $('#nb').classList.add('songmode'); rowSong(); say(sg.e+' <b>'+sg.n+'</b>: press the <b style="color:var(--g)">glowing key</b>. It shows the next note!'); }
   const allSongs=()=>SONGS.concat((S.mysongs||[]).map(m=>({...m,e:'🎵',mine:1})));
   function parseNotes(txt){ const BASE={C:60,D:62,E:64,F:65,G:67,A:69,B:71}, notes=[], bad=[];
     txt.split(/[\s,]+/).filter(Boolean).forEach(t=>{ const m=/^([A-Ga-g])([#♯]?)(2?)$/.exec(t); if(!m){ bad.push(t); return; }
