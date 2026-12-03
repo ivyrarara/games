@@ -718,6 +718,10 @@ R.comp=()=>{
       if(sl&&i!==S.comp.link&&armed!==i){ armed=i; const sm=b.querySelector('small'); sm.textContent='Tap again to replace'; sm.style.color='#e5484d'; return; }
       const nm=($('#sname').value||'').trim()||('Song '+(i+1)); S.comp.songs[i]={name:nm,...JSON.parse(JSON.stringify(snap()))}; S.comp.link=i; save(); ov.classList.remove('on'); sfxGood(); toast('Saved! 💾'); }); };
   $('#copen').onclick=songList; $('#csave').onclick=saveCard;
+  const smpLab=()=>{ const el=view.querySelector('.smp'); if(!el) return; el.classList.toggle('empty',!SMP[0]); el.querySelector('.cf').textContent=SMP[0]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[0]?'My sound · tap to play · hold to re-record':'Hold to record your voice'; };
+  $$('.fxp[data-f]',view).forEach(e=>{ e.style.setProperty('--a',AMT[e.dataset.f]); if(fxl[e.dataset.f]) e.classList.add('on'); });
+  if(Object.values(fxl).some(Boolean)){ audio(); ensureFX(); FX&&Object.keys(fxl).forEach(id=>{ if(fxl[id]) FX.set(id,true); }); }
+  SMP[0]=null; smpLab(); if(smpURL){ fetch(smpURL).then(r=>r.blob()).then(blobToBuf).then(b=>{ if(b){ SMP[0]=b; smpLab(); } }).catch(()=>{}); }
   paint();
 };
 function homeMsg(){
