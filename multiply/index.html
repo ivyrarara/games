@@ -525,7 +525,7 @@ function render(){
     +'<div class="cc"></div><div class="cc"><div class="cell carry" data-k="c"></div></div><div class="cc"></div>'
     +'<div class="cell fix"></div><div class="cell fix">'+cur.t+'</div><div class="cell fix">'+cur.o+'</div>'
     +'<div class="cell fix">X</div><div class="cell fix"></div><div class="cell fix">'+cur.b+'</div>'
-    +'<div class="ln"></div>'+cell('h')+cell('t')+cell('o')+'</div>';
+    +'<div class="sl"></div>'+cell('h')+cell('t')+cell('o')+'</div>';
   $('prob').innerHTML=f+'<div class="side"><div id="msg" class="'+msgC+'">'+msgT+'</div></div>';
   const hb=$('pad').querySelector('.hint'); if(hb) hb.classList.toggle('hl',phase==='ask'&&cur.wrong>0&&!cur.hinted);
   $('bSound').innerHTML=(muted?'🔇':'🔊')+'<span>'+(muted?'소리 꺼짐':'소리')+'</span>';
@@ -797,7 +797,7 @@ function wkBody(c,X){
   if(c.type===3) return T('rul',rulerSVG(c.K,c.n))+'<div class="sent"><span>'+c.K+'×</span>'+bx(0)+'<span>=</span>'+bx(1)+'<span>(cm)</span></div>';
   if(c.type===4){
     const P=String(c.a*c.m);
-    return '<div class="vf">'+em+fx(Math.floor(c.a/10),'a1')+fx(c.a%10,'a2')+fx('×')+em+fx(c.m,'m')+'<div class="ln"></div>'+cl(0,'r0')+cl(1,'r1')+cl(2,'r2')+'</div>';
+    return '<div class="vf">'+em+fx(Math.floor(c.a/10),'a1')+fx(c.a%10,'a2')+fx('×')+em+fx(c.m,'m')+'<div class="sl"></div>'+cl(0,'r0')+cl(1,'r1')+cl(2,'r2')+'</div>';
   }
   if(c.type===5){
     const L=(txt,i,tok)=>T(tok,'<div class="t5r"><span>'+txt+'</span>'+bx(i)+'</div>');
@@ -1199,7 +1199,7 @@ $('bPad').addEventListener('click',()=>{ padOn=!padOn; LS.set('mult.pad',padOn);
 /* boot */
 renderPad(); renderHead(); renderDragons(); setMood('idle'); sizePen(); applyPad(); showMenu();
 
-/* ---------- 문제 풀이 (식 세우기) : 시간 제한 없음 · ①밑줄 ②식 ③계산 ---------- */
+/* ---------- 문제 풀이 (식 세우기) : 시간 제한 없음 · ①밑줄 ②식 ③계산 ④풀이 쓰기(서술형) ---------- */
 (function(){
 const css=document.createElement('style'); css.textContent=`
 .lv.prac.sv{background:#e3ecff;border-color:var(--blue)}.lv.prac.sv small{display:block;font-size:14px;opacity:.7;margin-top:2px}
@@ -1218,49 +1218,102 @@ const css=document.createElement('style'); css.textContent=`
 .sv .pad button{border:3px solid var(--edge);border-radius:12px;background:#fff;font-size:22px;height:46px;cursor:pointer}
 .sv .pad .ok{grid-column:span 2;background:var(--good);color:#fff;border-color:#20703a}
 .sv .hint{background:#fff7d6;border:2px dashed #e0a100;border-radius:12px;padding:6px 10px;font-size:17px;margin:6px 0}
-@media (max-height:540px){.sv .txt{font-size:19px;line-height:1.7;padding:4px 10px;margin:4px 0}.sv .opt{font-size:20px;padding:8px 4px}.sv .pad button{height:38px;font-size:19px}.sv .eq{font-size:25px;margin:2px 0}.sv .ins{margin:2px 0;font-size:16px}}
+.sv .nb{background:#fffef2;border:2px solid var(--edge);border-radius:14px;padding:4px 12px;margin:6px 0}
+.sv .nb .sl{font-size:21px;line-height:2.1;border-bottom:2px solid #cfd8f0;white-space:nowrap;overflow:hidden}
+.sv .nb .sl i{font-style:normal;color:#9a7b4f;font-size:15px;margin-right:6px}
+.sv .bl{display:inline-block;min-width:44px;text-align:center;border-bottom:3px solid var(--ink);color:var(--blue);font-weight:700;line-height:1.2}
+.sv .bl.cur{background:#fff0c9;border-radius:6px}
+.sv .bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.sv .bank button{border:3px solid var(--edge);border-radius:12px;background:#fff;font-size:22px;min-width:64px;height:46px;cursor:pointer}.sv .bank button.sh{animation:svsh .35s}
+.sv .stp{display:grid;gap:8px;margin:8px 0}.sv .stp button{text-align:left;font-size:20px;padding:12px 14px}.sv .stp small{display:block;font-size:14px;opacity:.7}
+@media (max-height:540px){.sv .txt{font-size:19px;line-height:1.7;padding:4px 10px;margin:4px 0}.sv .opt{font-size:20px;padding:8px 4px}.sv .pad button{height:38px;font-size:19px}.sv .eq{font-size:25px;margin:2px 0}.sv .ins{margin:2px 0;font-size:16px}.sv .nb .sl{font-size:18px;line-height:1.9}.sv .bank button{height:38px;font-size:19px;min-width:54px}.sv .stp{gap:5px}.sv .stp button{padding:7px 12px;font-size:18px}}
 `; document.head.appendChild(css);
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+/* k: 1=곱셈 한 번 · m=곱셈 후 빼기 · p=곱셈 후 더하기 · l=줄마다 쓰는 말 */
 const T=[
- {t:"[[상자 한 개에 사과가 {a}개씩]] [[{b}상자]] 들어 있어요. ⟨⟨사과는 모두 빨간색이에요.⟩⟩ {{사과는 모두 몇 개일까요?}}",u:'개',mk(){const a=ri(12,49),b=ri(2,9);return{v:{a,b},st:[[a,'×',b]]}}},
- {t:"[[한 줄에 학생이 {a}명씩]] [[{b}줄]]로 섰어요. ⟨⟨오늘은 맑은 날이에요.⟩⟩ {{학생은 모두 몇 명일까요?}}",u:'명',mk(){const a=ri(11,39),b=ri(2,9);return{v:{a,b},st:[[a,'×',b]]}}},
- {t:"[[색연필을 한 통에 {a}자루씩]] [[{b}통]] 샀어요. {{색연필은 모두 몇 자루일까요?}}",u:'자루',mk(){const a=ri(12,29),b=ri(3,9);return{v:{a,b},st:[[a,'×',b]]}}},
- {t:"[[한 봉지에 구슬이 {a}개씩]] [[{b}봉지]] 있었어요. 그중 [[{c}개를 친구에게 주었어요]]. {{남은 구슬은 몇 개일까요?}}",u:'개',mk(){const a=ri(12,39),b=ri(2,6),c=ri(5,a*b-10);return{v:{a,b,c},st:[[a,'×',b],['p','−',c]]}}},
- {t:"[[한 상자에 귤이 {a}개씩]] [[{b}상자]] 샀고, [[귤 {c}개를 더 샀어요]]. ⟨⟨귤은 제주도에서 왔어요.⟩⟩ {{귤은 모두 몇 개일까요?}}",u:'개',mk(){const a=ri(12,39),b=ri(2,6),c=ri(5,40);return{v:{a,b,c},st:[[a,'×',b],['p','+',c]]}}},
- {t:"[[한 반에 {a}명씩]] [[{b}개 반]]이 있어요. 그중 [[{c}명이 결석했어요]]. {{학교에 온 학생은 몇 명일까요?}}",u:'명',mk(){const a=ri(15,35),b=ri(2,5),c=ri(3,12);return{v:{a,b,c},st:[[a,'×',b],['p','−',c]]}}},
- {t:"[[도넛이 한 상자에 {a}개씩]] [[{b}상자]] 있어요. [[{c}개를 더 구웠어요]]. {{도넛은 모두 몇 개일까요?}}",u:'개',mk(){const a=ri(12,29),b=ri(3,8),c=ri(6,30);return{v:{a,b,c},st:[[a,'×',b],['p','+',c]]}}}
+ {k:1,t:"[[상자 한 개에 사과가 {a}개씩]] [[{b}상자]] 들어 있어요. ⟨⟨사과는 모두 빨간색이에요.⟩⟩ {{사과는 모두 몇 개일까요?}}",u:'개',l:['사과의 수']},
+ {k:1,t:"[[한 줄에 학생이 {a}명씩]] [[{b}줄]]로 섰어요. ⟨⟨오늘은 맑은 날이에요.⟩⟩ {{학생은 모두 몇 명일까요?}}",u:'명',l:['학생 수']},
+ {k:1,t:"[[색연필을 한 통에 {a}자루씩]] [[{b}통]] 샀어요. {{색연필은 모두 몇 자루일까요?}}",u:'자루',l:['색연필 수']},
+ {k:'m',t:"[[한 봉지에 구슬이 {a}개씩]] [[{b}봉지]] 있었어요. 그중 [[{c}개를 친구에게 주었어요]]. {{남은 구슬은 몇 개일까요?}}",u:'개',l:['처음 구슬 수','남은 구슬 수']},
+ {k:'p',t:"[[한 상자에 귤이 {a}개씩]] [[{b}상자]] 샀고, [[귤 {c}개를 더 샀어요]]. ⟨⟨귤은 제주도에서 왔어요.⟩⟩ {{귤은 모두 몇 개일까요?}}",u:'개',l:['산 귤 수','귤 모두']},
+ {k:'m',t:"[[한 반에 {a}명씩]] [[{b}개 반]]이 있어요. 그중 [[{c}명이 결석했어요]]. {{학교에 온 학생은 몇 명일까요?}}",u:'명',l:['전체 학생 수','온 학생 수']},
+ {k:'p',t:"[[도넛이 한 상자에 {a}개씩]] [[{b}상자]] 있어요. [[{c}개를 더 구웠어요]]. {{도넛은 모두 몇 개일까요?}}",u:'개',l:['구운 도넛 수','도넛 모두']},
+ {k:'s',t:"[[문구점에서 연필은 한 자루에 {a}원]], [[지우개는 한 개에 {b}원]]이에요. ⟨⟨가게는 학교 앞에 있어요.⟩⟩ {{연필 한 자루와 지우개 한 개를 사면 모두 얼마일까요?}}",u:'원',l:['내야 할 돈'],mk(){const a=ri(2,9)*100,b=ri(1,8)*50;return{v:{a,b},st:[[a,'+',b]]}}},
+ {k:'s',t:"[[저금통에 {a}원]]이 있었는데 [[{b}원]]을 썼어요. {{저금통에 남은 돈은 얼마일까요?}}",u:'원',l:['남은 돈'],mk(){const a=ri(5,9)*100,b=ri(1,4)*100+ri(0,4)*10;return{v:{a,b},st:[[a,'−',b]]}}},
+ {k:'s',t:"[[빨간 테이프는 {a}cm]], [[노란 테이프는 {b}cm]]예요. ⟨⟨테이프는 문구점에서 샀어요.⟩⟩ {{두 테이프의 길이의 합은 몇 cm일까요?}}",u:'cm',l:['두 테이프의 길이'],mk(){const a=ri(21,60)*5,b=ri(11,50)*5;return{v:{a,b},st:[[a,'+',b]]}}},
+ {k:'s',t:"[[나무의 키는 {a}cm]], [[동생의 키는 {b}cm]]예요. {{나무는 동생보다 몇 cm 더 클까요?}}",u:'cm',l:['키의 차'],mk(){const b=ri(8,15)*10,a=b+ri(12,40)*5;return{v:{a,b},st:[[a,'−',b]]}}},
+ {k:'q',t:"[[나는 100원짜리 동전 {a}개]], [[동생은 100원짜리 동전 {b}개]]를 가지고 있어요. ⟨⟨우리는 저금통을 샀어요.⟩⟩ {{둘이 가진 돈은 모두 얼마일까요?}}",u:'원',l:['동전의 수','가진 돈'],w:[null,'100원짜리 동전 한 개는 100원이니까 개수에 100을 곱해요'],mk(){const a=ri(2,6),b=ri(2,7);return{v:{a,b},st:[[a,'+',b],['p','×',100]]}}}
 ];
+const LV=[null,{n:'STEP 1 기본',d:'식 한 번 · 빈칸에 답만 쓰기'},{n:'STEP 2 응용',d:'식 두 번 · 식 숫자도 직접 쓰기'},{n:'STEP 3 심화',d:'두 자리 × 두 자리 · 식 두 번'}];
 const OH={'×':'같은 수가 여러 묶음 있을 때는 ×예요','+':'더 생기거나 합칠 때는 +예요','−':'주거나 덜어 내서 남은 걸 구할 때는 −예요'};
 let S=null;
-function build(n){ const one=T.slice(0,3),two=T.slice(3),pool=n<2?one:two; const tp=pool[ri(0,pool.length-1)]; const m=tp.mk(); let prev=0; const steps=m.st.map(([x,o,y])=>{ const X=x==='p'?prev:x; const r=o==='×'?X*y:o==='+'?X+y:X-y; prev=r; return{x:X,o,y,r,p:x==='p'}; });
-  const parts=tp.t.replace(/\{(\w)\}/g,(_,k)=>m.v[k]).split(/(\[\[.*?\]\]|\{\{.*?\}\}|⟨⟨.*?⟩⟩)/).filter(Boolean).map(z=>z.startsWith('[[')?{k:'c',s:z.slice(2,-2)}:z.startsWith('{{')?{k:'q',s:z.slice(2,-2)}:z.startsWith('⟨⟨')?{k:'x',s:z.slice(2,-2)}:{k:'',s:z});
-  return{parts,steps,u:tp.u,phase:'ul',si:0,fail:0,done:[],hint:'',note:''}; }
-function start(){ S={i:0,mist:0,solved:0,P:build(0),opts:null,val:''}; draw(); }
+function build(lv){
+  const pool=T.filter(x=>lv===1?(x.k===1||x.k==='s'):lv===2?(x.k==='m'||x.k==='p'||x.k==='q'):(x.k===1||x.k==='m'||x.k==='p')); const tp=pool[ri(0,pool.length-1)];
+  let a,b,c,st,v; const big=lv===3;
+  if(tp.mk){ const m=tp.mk(); v=m.v; st=m.st; }
+  else if(tp.k===1){ a=big?ri(12,29):ri(12,49); b=big?ri(11,19):ri(2,9); st=[[a,'×',b]]; v={a,b}; }
+  else{ a=big?ri(12,29):ri(12,39); b=big?ri(11,15):ri(2,6); c=tp.k==='m'?ri(5,Math.min(a*b-10,big?60:40)):ri(5,big?80:40); st=[[a,'×',b],['p',tp.k==='m'?'−':'+',c]]; v={a,b,c}; }
+  let prev=0;
+  const steps=st.map(([x,o,y],i)=>{ const X=x==='p'?prev:x; const r=o==='×'?X*y:o==='+'?X+y:X-y; prev=r; return{x:X,o,y,r,p:x==='p',l:tp.l[i],w:tp.w&&tp.w[i]}; });
+  const parts=tp.t.replace(/\{(\w)\}/g,(_,k)=>v[k]).split(/(\[\[.*?\]\]|\{\{.*?\}\}|⟨⟨.*?⟩⟩)/).filter(Boolean).map(z=>z.startsWith('[[')?{k:'c',s:z.slice(2,-2)}:z.startsWith('{{')?{k:'q',s:z.slice(2,-2)}:z.startsWith('⟨⟨')?{k:'x',s:z.slice(2,-2)}:{k:'',s:z});
+  /* 서술형 풀이 칸: 줄마다 [말] x o y = r(단위) / 마지막에 '그래서 답은 R입니다' */
+  const blanks=[]; const full=lv>=2;
+  steps.forEach((s2,i)=>{ if(full){ blanks.push({li:i,f:'x',v:s2.x}); blanks.push({li:i,f:'y',v:s2.y}); } blanks.push({li:i,f:'r',v:s2.r}); });
+  blanks.push({li:steps.length,f:'r',v:steps[steps.length-1].r});
+  const bank=[...new Set([...steps.flatMap(s2=>[s2.x,s2.y,s2.r]),steps[0].x+10,steps[0].y+1,steps[steps.length-1].r+10])].sort((p,q)=>p-q);
+  return{parts,steps,u:tp.u,phase:'ul',si:0,fail:0,done:[],hint:'',note:'',blanks,bank,bi:0};
+}
+/* ⑤ 왜 그렇게 풀었는지 설명하기: 이유 문장 카드 고르기 */
+function whyTxt(st,o,u){ if(o==='×') return (st.w||(st.x+'씩 '+st.y+'묶음이라서 같은 수를 여러 번 더하는 것과 같아요'))+' → ×'; if(st.w&&o===st.o) return st.w+' → '+o; return o==='+'?(st.x+'에 '+st.y+u+'가 더해지거나 합쳐져서 → +'):(st.x+'에서 '+st.y+u+'를 덜어 내거나 비교해 차를 구해서 → −'); }
+function whyOpts(P,st){ return shuf(['×','+','−'].map(o=>({o,t:o===st.o&&st.w&&o!=='×'?st.w+' → '+o:whyTxt({x:st.x,y:st.y,w:o===st.o?st.w:null},o,P.u)}))); }
+function picker(){
+  let h='<div class="sv"><div class="hd"><span>🧩 문제 풀이</span><button class="lv" style="padding:4px 12px;font-size:16px" data-sv="menu">메뉴</button></div><div class="ins">단계를 골라요 · 시간 제한 없어요</div><div class="stp">';
+  [1,2,3].forEach(k=>{ const stars=(getStars()['sv'+k]||0); h+='<button class="lv" data-sv="lv" data-l="'+k+'"><b>'+LV[k].n+'</b> <span style="color:#ffb400">'+(stars?starStr(stars):'')+'</span><small>'+LV[k].d+'</small></button>'; });
+  h+='</div></div>'; openOverlay(h,'sv');
+}
+function start(lv){ S={lv,i:0,mist:0,solved:0,P:build(lv),opts:null,val:''}; draw(); }
 function shuf(a){ for(let i=a.length-1;i>0;i--){ const j=ri(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function eqTxt(st){ return st.x+' '+st.o+' '+st.y; }
-function optsFor(st){ const os=['×','+','−'].map(o=>st.x+' '+o+' '+st.y); return shuf(os); }
+function optsFor(st){ return shuf(['×','+','−'].map(o=>st.x+' '+o+' '+st.y)); }
+function nbHTML(P,filledAll){
+  let h='<div class="nb">';
+  const val=(li,f)=>{ const idx=P.blanks.findIndex(b=>b.li===li&&b.f===f); const b=P.blanks[idx]; if(!b) return null; const on=filledAll||idx<P.bi; return '<span class="bl'+(!on&&idx===P.bi?' cur':'')+'">'+(on?b.v:'&nbsp;&nbsp;')+'</span>'; };
+  P.steps.forEach((s,i)=>{
+    const x=val(i,'x'),y=val(i,'y'),r=val(i,'r');
+    h+='<div class="sl"><i>풀이 '+(i+1)+'</i>'+s.l+': '+(x||s.x)+' '+s.o+' '+(y||s.y)+' = '+r+P.u+'</div>';
+  });
+  const R=val(P.steps.length,'r');
+  h+='<div class="sl"><i>답</i>그래서 답은 '+R+P.u+'입니다.</div></div>';
+  return h;
+}
 function draw(){
   const P=S.P,st=P.steps[P.si];
   const dots=[0,1,2,3,4].map(k=>k<S.i?'●':k===S.i?'◉':'○').join('');
-  let h='<div class="sv"><div class="hd"><span>🧩 문제 풀이 <span class="dots">'+dots+'</span></span><button class="lv" style="padding:4px 12px;font-size:16px" data-sv="menu">메뉴</button></div>';
+  let h='<div class="sv"><div class="hd"><span>🧩 '+LV[S.lv].n+' <span class="dots">'+dots+'</span></span><button class="lv" style="padding:4px 12px;font-size:16px" data-sv="menu">메뉴</button></div>';
   h+='<div class="txt">'+P.parts.map((c,i)=>c.k?'<span class="ch '+c.k+(c.u?' u on':'')+'" data-sv="ul" data-i="'+i+'">'+c.s+'</span>':c.s).join('')+'</div>';
   if(P.phase==='ul') h+='<div class="ins">① 알고 있는 것(밑줄)과 구하는 것(겹줄)을 눌러 보세요</div>';
   else{
-    P.steps.forEach((s,k)=>{ if(k<P.si||P.phase==='fin') h+='<div class="eq">'+eqTxt(s)+' = <b>'+s.r+'</b>'+(k<P.steps.length-1?'':' '+P.u)+'</div>'; });
-    if(P.phase==='eq'){ h+='<div class="ins">② 식 '+(P.steps.length>1?(P.si+1)+'  ':'')+'세우기'+(st.p?' · 앞에서 구한 <b>'+st.x+'</b> 이용':'')+'</div><div class="opts">'+S.opts.map((o,i)=>'<button class="opt'+(P.bad&&P.bad.includes(o)?' bad':'')+(P.show===o?' right':'')+'" data-sv="eq" data-o="'+o+'">'+o+'</button>').join('')+'</div>'; }
+    if(P.phase!=='write'&&P.phase!=='fin') P.steps.forEach((s,k)=>{ if(k<P.si) h+='<div class="eq">'+eqTxt(s)+' = <b>'+s.r+'</b></div>'; });
+    if(P.phase==='eq'){ h+='<div class="ins">② 식 '+(P.steps.length>1?(P.si+1)+'  ':'')+'세우기'+(st.p?' · 앞에서 구한 <b>'+st.x+'</b> 이용':'')+'</div><div class="opts">'+S.opts.map(o=>'<button class="opt'+(P.bad&&P.bad.includes(o)?' bad':'')+(P.show===o?' right':'')+'" data-sv="eq" data-o="'+o+'">'+o+'</button>').join('')+'</div>'; }
     if(P.phase==='ans'){ h+='<div class="ins">③ 계산하기</div><div class="eq">'+eqTxt(st)+' = <b>'+(S.val||'&nbsp;')+'</b></div><div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-sv="k" data-n="'+n+'">'+n+'</button>').join('')+'<button data-sv="bs">⌫</button><button class="ok" data-sv="chk">확인</button></div>'; }
-    if(P.phase==='fin'){ h+='<div class="done">답: <b>'+P.steps[P.steps.length-1].r+P.u+'</b> 🎉</div><button class="go" data-sv="next">'+(S.i>=4?'결과 보기':'다음 문제')+'</button>'; }
+    if(P.phase==='write'){ h+='<div class="ins">④ 풀이 쓰기 · 빈칸에 알맞은 수를 눌러요</div>'+nbHTML(P,false)+'<div class="bank">'+P.bank.map(n=>'<button data-sv="bk" data-n="'+n+'">'+n+'</button>').join('')+'</div>'; }
+    if(P.phase==='why'){ const ws=P.steps[P.wi]; h+='<div class="ins">⑤ 왜 이 식을 썼을까요?'+(P.steps.length>1?' ('+(P.wi+1)+'번째 식 '+eqTxt(ws)+')':' ('+eqTxt(ws)+')')+'</div><div class="stp">'+P.wopts.map(w=>'<button class="lv'+(P.wbad&&P.wbad.includes(w.o)?' opt bad':'')+'" data-sv="why" data-o="'+w.o+'" style="font-size:18px;padding:9px 12px;text-align:left">'+w.t+'</button>').join('')+'</div>'; }
+    if(P.phase==='fin'){ h+='<div class="done">풀이 완성! 🎉</div>'+nbHTML(P,true)+'<div class="hint" style="background:#e8f7ec;border-color:#2f8f4e">🗣 설명할 수 있어요: '+P.steps.map(x=>whyTxt(x,x.o,P.u)).join(' / ')+'</div>'+'<button class="go" data-sv="next">'+(S.i>=4?'결과 보기':'다음 문제')+'</button>'; }
   }
   if(P.hint) h+='<div class="hint">💡 '+P.hint+'</div>';
   h+='<div class="note">'+(P.note||'')+'</div></div>';
   openOverlay(h,'sv');
 }
-function mulHint(st){ if(st.o!=='×'||st.y>9||st.x<10) return ''; const t=Math.floor(st.x/10)*10,o=st.x%10; return st.x+' × '+st.y+' → '+t+' × '+st.y+' = '+t*st.y+', '+o+' × '+st.y+' = '+o*st.y+', '+t*st.y+' + '+o*st.y+' = '+st.r; }
+function mulHint(st){ if(st.o!=='×'&&st.x>=100) return st.x+' '+st.o+' '+st.y+' → 백, 십, 일 자리끼리 계산해요'; if(st.o!=='×'||st.x<10) return ''; const t=Math.floor(st.x/10)*10,o=st.x%10;
+  if(st.y>=10){ const ty=Math.floor(st.y/10)*10,oy=st.y%10; return st.x+' × '+st.y+' → '+st.x+' × '+ty+' = '+st.x*ty+', '+st.x+' × '+oy+' = '+st.x*oy+', 더하면 '+st.r; }
+  return st.x+' × '+st.y+' → '+t+' × '+st.y+' = '+t*st.y+', '+o+' × '+st.y+' = '+o*st.y+', '+t*st.y+' + '+o*st.y+' = '+st.r; }
 function onClick(e){
-  const t=e.target.closest('[data-sv]'); if(!t||!S&&t.dataset.sv!=='start'&&t.dataset.sv!=='menu') return;
-  const a=t.dataset.sv; unlock();
-  if(a==='start'){ start(); return; }
+  const t=e.target.closest('[data-sv]'); if(!t) return; const a=t.dataset.sv;
+  if(a==='start'){ unlock(); picker(); return; }
   if(a==='menu'){ S=null; showMenu(); return; }
+  if(a==='lv'){ unlock(); start(+t.dataset.l); return; }
+  if(a==='again'){ unlock(); start(S?S.lv:1); return; }
+  if(!S) return; unlock();
   const P=S.P,st=P.steps[P.si];
   if(a==='ul'&&P.phase==='ul'){
     const c=P.parts[+t.dataset.i]; if(c.u) return;
@@ -1277,19 +1330,34 @@ function onClick(e){
   if(a==='bs'&&P.phase==='ans'){ S.val=S.val.slice(0,-1); draw(); return; }
   if(a==='chk'&&P.phase==='ans'){
     if(+S.val===st.r){ sfx.ok(); P.done.push(st.r); P.hint=''; P.note=''; S.val=''; P.fail=0;
-      if(P.si>=P.steps.length-1){ P.phase='fin'; S.solved++; const m=LS.get('mult.sv',null)||{n:0}; m.n=(m.n||0)+1; LS.set('mult.sv',m); burst(10); }
+      if(P.si>=P.steps.length-1){ P.phase='write'; sfx.step(); }
       else{ P.si++; P.phase='eq'; S.opts=optsFor(P.steps[P.si]); }
       draw(); return; }
     S.mist++; P.fail++; sfx.no(); S.val='';
-    P.hint=P.fail>=2?(mulHint(st)||'다시 천천히 계산해 봐요'):'다시 한 번 계산해 봐요'; 
+    P.hint=P.fail>=2?(mulHint(st)||'다시 천천히 계산해 봐요'):'다시 한 번 계산해 봐요';
     if(P.fail>=3){ P.hint='정답은 '+st.r+' 이에요. '+mulHint(st); S.val=String(st.r); }
     draw(); return; }
-  if(a==='next'){ S.i++; if(S.i>=5){ finish(); return; } S.P=build(S.i); S.val=''; draw(); return; }
+  if(a==='bk'&&P.phase==='write'){
+    const bl=P.blanks[P.bi];
+    if(+t.dataset.n===bl.v){ sfx.key(); P.bi++; P.note=''; P.hint='';
+      if(P.bi>=P.blanks.length){ P.phase='why'; P.wi=0; P.wbad=null; P.wopts=whyOpts(P,P.steps[0]); sfx.step(); }
+      draw(); return; }
+    S.mist++; sfx.no(); t.classList.add('sh'); setTimeout(()=>t.classList.remove('sh'),400);
+    const ln=P.steps[Math.min(bl.li,P.steps.length-1)]; P.note='이 칸에는 다른 수가 들어가요'+(bl.li<P.steps.length?' · '+ln.l+'을(를) 구하는 줄이에요':'');
+    $('overlay').querySelector('.note').textContent=P.note; return; }
+  if(a==='why'&&P.phase==='why'){
+    const ws=P.steps[P.wi];
+    if(t.dataset.o===ws.o){ sfx.ok(); P.wi++; P.wbad=null; P.note=''; P.hint='';
+      if(P.wi>=P.steps.length){ P.phase='fin'; S.solved++; const m=LS.get('mult.sv',null)||{n:0}; m.n=(m.n||0)+1; LS.set('mult.sv',m); burst(10); }
+      else P.wopts=whyOpts(P,P.steps[P.wi]);
+      draw(); return; }
+    S.mist++; sfx.no(); (P.wbad=P.wbad||[]).push(t.dataset.o); P.hint='문제에서 "모두", "더", "남은", "주었어요" 같은 말을 다시 찾아봐요'; draw(); return; }
+  if(a==='next'){ S.i++; if(S.i>=5){ finish(); return; } S.P=build(S.lv); S.val=''; draw(); return; }
 }
 function finish(){
-  const stars=S.mist<=2?3:S.mist<=6?2:1; const all=getStars(); if(stars>(all.sv||0)){ all.sv=stars; LS.set('mult.stars',all); }
+  const stars=S.mist<=2?3:S.mist<=6?2:1; const all=getStars(); const key='sv'+S.lv; if(stars>(all[key]||0)){ all[key]=stars; LS.set('mult.stars',all); }
   sfx.win();
-  openOverlay('<div class="big">🧩</div><div class="bigstars">'+starStr(stars)+'</div><h2>식 세우기 5문제 끝!</h2><div class="sub">헷갈렸던 횟수 '+S.mist+'번 · 시간은 얼마든지 괜찮아요</div><button class="go" data-sv="start">한 번 더</button><button class="go alt" data-sv="menu">메뉴로</button>','end');
+  openOverlay('<div class="big">🧩</div><div class="bigstars">'+starStr(stars)+'</div><h2>'+LV[S.lv].n+' 5문제 끝!</h2><div class="sub">헷갈렸던 횟수 '+S.mist+'번 · 시간은 얼마든지 괜찮아요</div><button class="go" data-sv="again">한 번 더</button><button class="go alt" data-sv="start">다른 단계 고르기</button><button class="go alt" data-sv="menu">메뉴로</button>','end');
 }
 $('overlay').addEventListener('click',onClick);
 })();
