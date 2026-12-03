@@ -442,6 +442,10 @@ function stopAll(){
   if(bus&&ac){ const b=bus; try{ b.gain.cancelScheduledValues(0); b.gain.setValueAtTime(0,ac.currentTime); }catch(e){} setTimeout(()=>{ try{b.disconnect();}catch(e){} },80); }
   bus=null;
 }
+/* 창을 내리거나 화면이 꺼지면 소리 정지 */
+let hideHook=null;
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) return; stopAll(); if(hideHook) hideHook(); if(ac&&ac.state==='running') ac.suspend(); });
+window.addEventListener('pagehide',()=>{ stopAll(); if(hideHook) hideHook(); if(ac&&ac.state==='running') ac.suspend(); });
 function newBus(){ const a=audio(); stopAll(); bus=a.createGain(); bus.connect(master); return bus; }
 const tapT=e=>ac.currentTime-Math.max(0,Math.min(300,performance.now()-e.timeStamp))/1000;
 function sfxTap(){ const a=audio(); Synth.drum(a,master,'bongo',a.currentTime); }
@@ -587,7 +591,7 @@ const a_keep=a=>!!a.keep;
 /* ---------------- navigation ---------------- */
 const R={}; let screen='home', args=null;
 const PARENT={island:'home',m1:'island',m2:'island',m3:'island',piano:'home',beat:'home',beatplay:'beat',det:'home',col:'home'};
-function go(name,a){ stopAll(); fxOff(); ov.classList.remove('on'); screen=name; args=a; view.innerHTML=''; $('#bBack').hidden=(name==='home'); R[name](a); hud(); }
+function go(name,a){ stopAll(); fxOff(); hideHook=null; ov.classList.remove('on'); screen=name; args=a; view.innerHTML=''; $('#bBack').hidden=(name==='home'); R[name](a); hud(); }
 $('#bBack').onclick=()=>go(PARENT[screen]||'home');
 $('#bSnd').onclick=()=>{ S.muted=!S.muted; save(); audio(); master.gain.value=S.muted?0:.9; hud(); };
 document.addEventListener('pointerdown',()=>{ audio(); },{once:false,passive:true});
@@ -669,6 +673,7 @@ R.comp=()=>{
   function tick(){ const a=audio(); while(nextT<a.currentTime+.25){ playStep(step,nextT); nextT+=STEP; step=(step+1)%N; } }
   function start(){ if(run) return; const a=audio(); newBus(); run=true; step=0; nextT=a.currentTime+.12; tick(); tid=setInterval(tick,40); timers.push(tid); $('#cplay').textContent='⏸ Stop'; }
   function stop(){ run=false; clearInterval(tid); stopAll(); $('#cplay').textContent='▶ Play'; colHL(-1); }
+  hideHook=()=>{ if(run) stop(); };
   $('#cplay').onclick=()=>{ run?stop():start(); };
   $$('.ctabs [data-t]',view).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $$('.ctabs [data-t]',view).forEach(x=>x.classList.toggle('on',x===b)); $('#mg').hidden=tab!=='mel'; $('#cgrid').hidden=tab!=='ins';
     say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap to <b>switch on</b>, <b>hold</b> for a moment. On effects, <b>slide down</b> for less! 🎤 hold to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); if(!run) start(); } });
