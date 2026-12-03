@@ -1104,7 +1104,7 @@ R.piano=()=>{
     lb.classList.toggle('rt',side==='l'); lb.style.left=side==='r'?(left+hw+8)+'px':'auto'; lb.style.right=side==='l'?(w.width-left+8)+'px':'auto'; }
   const sprog=()=>{ const el=$('#sprog'); if(!cur.song){ el.style.display='none'; return; } el.style.display=''; el.classList.toggle('many',cur.song.notes.length>24); el.innerHTML=cur.song.notes.map((_,k)=>`<i class="${k<cur.i?'done':k===cur.i?'on':''}"></i>`).join(''); };
   const rowIdle=()=>{ $('#prow').innerHTML=`<button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button>`; wire(); };
-  const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn go sm" id="songS">🎵 Songs</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#songS').onclick=()=>{ sfxTap(); pickSong(); }; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
+  const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn go sm" id="songS">🎵 Songs</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#songS').onclick=()=>{ sfxTap(); if(cur.hearing){ stopAll(); cur.hearing=false; cur.i=cur.resume||0; glow(); songStaff(); } pickSong(); }; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
   function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15, ns=cur.song.notes;
     if(!cur.hearing) cur.resume=cur.i; cur.hearing=true;
     const dd=cur.song.d||ns.map(()=>.5); let tt=0;
