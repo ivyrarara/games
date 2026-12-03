@@ -952,6 +952,7 @@ function showMenu(){
   for(const k of [1,2,3,4,5]) h+=wd[k]?'<button class="lv hw done" data-undo="'+k+'">'+k+'일차<div class="stars">✔ 완료</div></button>':'<button class="lv hw" data-wk="'+k+'">'+k+'일차<div class="stars">시작!</div></button>';
   h+='</div>';
   h+='<button class="lv prac wp" data-wp="1">✏️ 연습문제 (이번 주 유형)</button>';
+  h+='<button class="lv prac sv" data-sv="start">🧩 문제 풀이 (식 세우기)'+(()=>{const n=(LS.get('mult.sv',null)||{}).n||0;return n?'<small>지금까지 '+n+'문제 풀었어요</small>':'';})()+'</button>';
   h+=hwAllDone()?'<button class="lv prac hl" data-lv="4">✖️ 세로셈 연습</button>':'<button class="lv prac gray" data-lv="4">✖️ 세로셈 연습 🔒</button>';
   if(R&&phase==='ask') h+='<button class="go" data-act="close">계속하던 문제로</button>';
   Guard.extras();
@@ -1197,6 +1198,101 @@ $('bPad').addEventListener('click',()=>{ padOn=!padOn; LS.set('mult.pad',padOn);
 
 /* boot */
 renderPad(); renderHead(); renderDragons(); setMood('idle'); sizePen(); applyPad(); showMenu();
+
+/* ---------- 문제 풀이 (식 세우기) : 시간 제한 없음 · ①밑줄 ②식 ③계산 ---------- */
+(function(){
+const css=document.createElement('style'); css.textContent=`
+.lv.prac.sv{background:#e3ecff;border-color:var(--blue)}.lv.prac.sv small{display:block;font-size:14px;opacity:.7;margin-top:2px}
+.sv{text-align:left}.sv .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px}.sv .dots{letter-spacing:3px}
+.sv .txt{font-size:23px;line-height:1.9;margin:8px 0;background:#fff;border:2px solid var(--edge);border-radius:16px;padding:8px 14px}
+.sv .ch{border-radius:8px;padding:1px 2px;cursor:pointer;border-bottom:3px solid transparent}.sv .ch.on{cursor:default}
+.sv .ch.u{border-bottom-color:#e4572e;background:#fff0c9}.sv .ch.q.u{border-bottom:3px double #3b6fd8;background:#e3ecff}
+.sv .ch.sh{animation:svsh .35s}@keyframes svsh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.sv .ins{font-size:18px;font-weight:700;margin:6px 0}.sv .note{font-size:16px;color:#b45309;min-height:22px;margin:2px 0}
+.sv .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sv .opt{border:3px solid var(--edge);border-radius:16px;background:#fff;font-size:24px;padding:12px 4px;cursor:pointer}.sv .opt:active{transform:translateY(3px)}
+.sv .opt.bad{background:#ececf0;color:#9a9aa8;border-style:dashed}.sv .opt.right{background:#e8f7ec;border-color:var(--good);font-weight:700}
+.sv .eq{font-size:30px;text-align:center;margin:6px 0}.sv .eq b{display:inline-block;min-width:64px;border-bottom:3px solid var(--ink);color:var(--blue)}
+.sv .done{font-size:18px;text-align:center;color:var(--good)}
+.sv .pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:6px}
+.sv .pad button{border:3px solid var(--edge);border-radius:12px;background:#fff;font-size:22px;height:46px;cursor:pointer}
+.sv .pad .ok{grid-column:span 2;background:var(--good);color:#fff;border-color:#20703a}
+.sv .hint{background:#fff7d6;border:2px dashed #e0a100;border-radius:12px;padding:6px 10px;font-size:17px;margin:6px 0}
+@media (max-height:540px){.sv .txt{font-size:19px;line-height:1.7;padding:4px 10px;margin:4px 0}.sv .opt{font-size:20px;padding:8px 4px}.sv .pad button{height:38px;font-size:19px}.sv .eq{font-size:25px;margin:2px 0}.sv .ins{margin:2px 0;font-size:16px}}
+`; document.head.appendChild(css);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const T=[
+ {t:"[[상자 한 개에 사과가 {a}개씩]] [[{b}상자]] 들어 있어요. ⟨⟨사과는 모두 빨간색이에요.⟩⟩ {{사과는 모두 몇 개일까요?}}",u:'개',mk(){const a=ri(12,49),b=ri(2,9);return{v:{a,b},st:[[a,'×',b]]}}},
+ {t:"[[한 줄에 학생이 {a}명씩]] [[{b}줄]]로 섰어요. ⟨⟨오늘은 맑은 날이에요.⟩⟩ {{학생은 모두 몇 명일까요?}}",u:'명',mk(){const a=ri(11,39),b=ri(2,9);return{v:{a,b},st:[[a,'×',b]]}}},
+ {t:"[[색연필을 한 통에 {a}자루씩]] [[{b}통]] 샀어요. {{색연필은 모두 몇 자루일까요?}}",u:'자루',mk(){const a=ri(12,29),b=ri(3,9);return{v:{a,b},st:[[a,'×',b]]}}},
+ {t:"[[한 봉지에 구슬이 {a}개씩]] [[{b}봉지]] 있었어요. 그중 [[{c}개를 친구에게 주었어요]]. {{남은 구슬은 몇 개일까요?}}",u:'개',mk(){const a=ri(12,39),b=ri(2,6),c=ri(5,a*b-10);return{v:{a,b,c},st:[[a,'×',b],['p','−',c]]}}},
+ {t:"[[한 상자에 귤이 {a}개씩]] [[{b}상자]] 샀고, [[귤 {c}개를 더 샀어요]]. ⟨⟨귤은 제주도에서 왔어요.⟩⟩ {{귤은 모두 몇 개일까요?}}",u:'개',mk(){const a=ri(12,39),b=ri(2,6),c=ri(5,40);return{v:{a,b,c},st:[[a,'×',b],['p','+',c]]}}},
+ {t:"[[한 반에 {a}명씩]] [[{b}개 반]]이 있어요. 그중 [[{c}명이 결석했어요]]. {{학교에 온 학생은 몇 명일까요?}}",u:'명',mk(){const a=ri(15,35),b=ri(2,5),c=ri(3,12);return{v:{a,b,c},st:[[a,'×',b],['p','−',c]]}}},
+ {t:"[[도넛이 한 상자에 {a}개씩]] [[{b}상자]] 있어요. [[{c}개를 더 구웠어요]]. {{도넛은 모두 몇 개일까요?}}",u:'개',mk(){const a=ri(12,29),b=ri(3,8),c=ri(6,30);return{v:{a,b,c},st:[[a,'×',b],['p','+',c]]}}}
+];
+const OH={'×':'같은 수가 여러 묶음 있을 때는 ×예요','+':'더 생기거나 합칠 때는 +예요','−':'주거나 덜어 내서 남은 걸 구할 때는 −예요'};
+let S=null;
+function build(n){ const one=T.slice(0,3),two=T.slice(3),pool=n<2?one:two; const tp=pool[ri(0,pool.length-1)]; const m=tp.mk(); let prev=0; const steps=m.st.map(([x,o,y])=>{ const X=x==='p'?prev:x; const r=o==='×'?X*y:o==='+'?X+y:X-y; prev=r; return{x:X,o,y,r,p:x==='p'}; });
+  const parts=tp.t.replace(/\{(\w)\}/g,(_,k)=>m.v[k]).split(/(\[\[.*?\]\]|\{\{.*?\}\}|⟨⟨.*?⟩⟩)/).filter(Boolean).map(z=>z.startsWith('[[')?{k:'c',s:z.slice(2,-2)}:z.startsWith('{{')?{k:'q',s:z.slice(2,-2)}:z.startsWith('⟨⟨')?{k:'x',s:z.slice(2,-2)}:{k:'',s:z});
+  return{parts,steps,u:tp.u,phase:'ul',si:0,fail:0,done:[],hint:'',note:''}; }
+function start(){ S={i:0,mist:0,solved:0,P:build(0),opts:null,val:''}; draw(); }
+function shuf(a){ for(let i=a.length-1;i>0;i--){ const j=ri(0,i); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function eqTxt(st){ return st.x+' '+st.o+' '+st.y; }
+function optsFor(st){ const os=['×','+','−'].map(o=>st.x+' '+o+' '+st.y); return shuf(os); }
+function draw(){
+  const P=S.P,st=P.steps[P.si];
+  const dots=[0,1,2,3,4].map(k=>k<S.i?'●':k===S.i?'◉':'○').join('');
+  let h='<div class="sv"><div class="hd"><span>🧩 문제 풀이 <span class="dots">'+dots+'</span></span><button class="lv" style="padding:4px 12px;font-size:16px" data-sv="menu">메뉴</button></div>';
+  h+='<div class="txt">'+P.parts.map((c,i)=>c.k?'<span class="ch '+c.k+(c.u?' u on':'')+'" data-sv="ul" data-i="'+i+'">'+c.s+'</span>':c.s).join('')+'</div>';
+  if(P.phase==='ul') h+='<div class="ins">① 알고 있는 것(밑줄)과 구하는 것(겹줄)을 눌러 보세요</div>';
+  else{
+    P.steps.forEach((s,k)=>{ if(k<P.si||P.phase==='fin') h+='<div class="eq">'+eqTxt(s)+' = <b>'+s.r+'</b>'+(k<P.steps.length-1?'':' '+P.u)+'</div>'; });
+    if(P.phase==='eq'){ h+='<div class="ins">② 식 '+(P.steps.length>1?(P.si+1)+'  ':'')+'세우기'+(st.p?' · 앞에서 구한 <b>'+st.x+'</b> 이용':'')+'</div><div class="opts">'+S.opts.map((o,i)=>'<button class="opt'+(P.bad&&P.bad.includes(o)?' bad':'')+(P.show===o?' right':'')+'" data-sv="eq" data-o="'+o+'">'+o+'</button>').join('')+'</div>'; }
+    if(P.phase==='ans'){ h+='<div class="ins">③ 계산하기</div><div class="eq">'+eqTxt(st)+' = <b>'+(S.val||'&nbsp;')+'</b></div><div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-sv="k" data-n="'+n+'">'+n+'</button>').join('')+'<button data-sv="bs">⌫</button><button class="ok" data-sv="chk">확인</button></div>'; }
+    if(P.phase==='fin'){ h+='<div class="done">답: <b>'+P.steps[P.steps.length-1].r+P.u+'</b> 🎉</div><button class="go" data-sv="next">'+(S.i>=4?'결과 보기':'다음 문제')+'</button>'; }
+  }
+  if(P.hint) h+='<div class="hint">💡 '+P.hint+'</div>';
+  h+='<div class="note">'+(P.note||'')+'</div></div>';
+  openOverlay(h,'sv');
+}
+function mulHint(st){ if(st.o!=='×'||st.y>9||st.x<10) return ''; const t=Math.floor(st.x/10)*10,o=st.x%10; return st.x+' × '+st.y+' → '+t+' × '+st.y+' = '+t*st.y+', '+o+' × '+st.y+' = '+o*st.y+', '+t*st.y+' + '+o*st.y+' = '+st.r; }
+function onClick(e){
+  const t=e.target.closest('[data-sv]'); if(!t||!S&&t.dataset.sv!=='start'&&t.dataset.sv!=='menu') return;
+  const a=t.dataset.sv; unlock();
+  if(a==='start'){ start(); return; }
+  if(a==='menu'){ S=null; showMenu(); return; }
+  const P=S.P,st=P.steps[P.si];
+  if(a==='ul'&&P.phase==='ul'){
+    const c=P.parts[+t.dataset.i]; if(c.u) return;
+    if(c.k==='x'){ S.mist++; P.note='이 문장은 문제를 푸는 데 필요 없어요'; sfx.no(); t.classList.add('sh'); setTimeout(()=>t.classList.remove('sh'),400); $('overlay').querySelector('.note').textContent=P.note; return; }
+    c.u=true; P.note=''; sfx.key();
+    if(P.parts.every(z=>!/^[cq]$/.test(z.k)||z.u)){ sfx.step(); P.phase='eq'; S.opts=optsFor(P.steps[0]); }
+    draw(); return; }
+  if(a==='eq'&&P.phase==='eq'){
+    const o=t.dataset.o,good=eqTxt(st);
+    if(o===good){ sfx.ok(); P.phase='ans'; P.fail=0; P.hint=''; P.note=''; P.bad=null; P.show=null; S.val=''; draw(); return; }
+    S.mist++; P.fail++; sfx.no(); (P.bad=P.bad||[]).push(o); P.hint=OH[st.o]; P.note='';
+    if(P.fail>=2) P.show=good; draw(); return; }
+  if(a==='k'&&P.phase==='ans'){ if(S.val.length<4){ S.val+=t.dataset.n; sfx.key(); draw(); } return; }
+  if(a==='bs'&&P.phase==='ans'){ S.val=S.val.slice(0,-1); draw(); return; }
+  if(a==='chk'&&P.phase==='ans'){
+    if(+S.val===st.r){ sfx.ok(); P.done.push(st.r); P.hint=''; P.note=''; S.val=''; P.fail=0;
+      if(P.si>=P.steps.length-1){ P.phase='fin'; S.solved++; const m=LS.get('mult.sv',null)||{n:0}; m.n=(m.n||0)+1; LS.set('mult.sv',m); burst(10); }
+      else{ P.si++; P.phase='eq'; S.opts=optsFor(P.steps[P.si]); }
+      draw(); return; }
+    S.mist++; P.fail++; sfx.no(); S.val='';
+    P.hint=P.fail>=2?(mulHint(st)||'다시 천천히 계산해 봐요'):'다시 한 번 계산해 봐요'; 
+    if(P.fail>=3){ P.hint='정답은 '+st.r+' 이에요. '+mulHint(st); S.val=String(st.r); }
+    draw(); return; }
+  if(a==='next'){ S.i++; if(S.i>=5){ finish(); return; } S.P=build(S.i); S.val=''; draw(); return; }
+}
+function finish(){
+  const stars=S.mist<=2?3:S.mist<=6?2:1; const all=getStars(); if(stars>(all.sv||0)){ all.sv=stars; LS.set('mult.stars',all); }
+  sfx.win();
+  openOverlay('<div class="big">🧩</div><div class="bigstars">'+starStr(stars)+'</div><h2>식 세우기 5문제 끝!</h2><div class="sub">헷갈렸던 횟수 '+S.mist+'번 · 시간은 얼마든지 괜찮아요</div><button class="go" data-sv="start">한 번 더</button><button class="go alt" data-sv="menu">메뉴로</button>','end');
+}
+$('overlay').addEventListener('click',onClick);
+})();
 Guard.start({free:true,noLimit:true,onReset:renderHead});
 window.__mult={openExample,wkTyped,recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX};
 })();
