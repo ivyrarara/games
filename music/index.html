@@ -306,6 +306,7 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .fxp .cn{font-size:min(3vh,19px)}
 .fxp.rec{background:#ffe0e0;animation:recp .5s infinite alternate}.fxp.rec .cf{background:#ff3b3b}
 .fxp.empty .cf{background:#e9e4f2}
+.cb.fxp[data-f]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--a,1)*100%);background:color-mix(in srgb,var(--c) 30%,transparent);border-radius:inherit;opacity:0;pointer-events:none;transition:opacity .15s}.cb.fxp[data-f].on::after{opacity:1}
 @keyframes recp{to{box-shadow:0 6px 0 #ff3b3b}}
 .chip.lk.on{background:#ff9a2e;color:#fff;box-shadow:0 3px 0 #b86a10}
 @media (orientation:portrait){.mg{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:6px}.mr{gap:2px}.mc{border-radius:7px;box-shadow:0 2px 0 #cdbfa0}.ctabs{gap:6px}.ctabs .chip,.ctabs .btn{padding-left:12px!important;padding-right:12px!important;font-size:min(4.2vw,20px)}.cgrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr)}}
@@ -401,22 +402,24 @@ function audio(){
   return ac;
 }
 /* ---- Perform FX (Koala-style live effects on the whole mix) ---- */
-let FX=null;
+let FX=null; const AMT={};   /* AMT[id] = 0..1 strength per effect (default 1 = full) */
 function ensureFX(){ if(FX||!ac) return FX; const a=ac, inp=a.createGain(); let node=inp; const ctl={};
-  const lfo=(type,hz,amt,target)=>{ const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.value=hz; g.gain.value=amt; o.connect(g); g.connect(target); o.start(); };
-  const stage=(id,proc,send,boost=1)=>{ const out=a.createGain(), dry=a.createGain(), wet=a.createGain(); wet.gain.value=0; node.connect(dry); dry.connect(out);
-    const p=proc(node); p.connect(wet); wet.connect(out); node=out;
-    ctl[id]=v=>{ const t=a.currentTime; wet.gain.setTargetAtTime(v?boost:0,t,.015); if(!send) dry.gain.setTargetAtTime(v?0:1,t,.015); }; };
-  stage('crush',i=>{ const w=a.createWaveShaper(), c=new Float32Array(2048); for(let k=0;k<2048;k++){ const x=k/1023.5-1; c[k]=Math.round(x*3)/3; } w.curve=c; i.connect(w); return w; });
-  stage('muffle',i=>{ const f=a.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420; f.Q.value=1.2; i.connect(f); return f; },false,1.3);
-  stage('tiny',i=>{ const f=a.createBiquadFilter(); f.type='highpass'; f.frequency.value=1500; i.connect(f); return f; },false,1.4);
-  stage('robot',i=>{ const g=a.createGain(); g.gain.value=0; lfo('sine',55,1,g.gain); i.connect(g); return g; },false,1.8);
-  stage('chop',i=>{ const g=a.createGain(); g.gain.value=.5; lfo('square',8,.5,g.gain); i.connect(g); return g; });
-  stage('wobble',i=>{ const d=a.createDelay(.1); d.delayTime.value=.02; lfo('sine',5.5,.007,d.delayTime); i.connect(d); return d; });
-  stage('echo',i=>{ const d=a.createDelay(1), fb=a.createGain(); d.delayTime.value=.405; fb.gain.value=.45; i.connect(d); d.connect(fb); fb.connect(d); return d; },true,.75);
-  stage('cave',i=>{ const c=a.createConvolver(), n=Math.floor(a.sampleRate*2.2), b=a.createBuffer(2,n,a.sampleRate); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); for(let k=0;k<n;k++) d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3); } c.buffer=b; i.connect(c); return c; },true,1.1);
+  const lfo=(type,hz,amt,target)=>{ const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.value=hz; g.gain.value=amt; o.connect(g); g.connect(target); o.start(); return {o,g}; };
+  const T=(prm,v)=>prm.setTargetAtTime(v,a.currentTime,.02);
+  const stage=(id,send,build)=>{ const out=a.createGain(), dry=a.createGain(), wet=a.createGain(); wet.gain.value=0; node.connect(dry); dry.connect(out);
+    const x=build(node); x.o.connect(wet); wet.connect(out); node=out; const S={on:false,a:AMT[id]==null?1:AMT[id]};
+    const apply=()=>{ x.par&&x.par(S.a); const m=x.mix?x.mix(S.a):1; T(wet.gain,S.on?(x.boost?x.boost(S.a):1)*m:0); if(!send) T(dry.gain,S.on?1-m:1); };
+    ctl[id]={set:v=>{ S.on=v; apply(); },amt:v=>{ S.a=v; if(S.on) apply(); else x.par&&x.par(S.a); }}; x.par&&x.par(S.a); };
+  stage('crush',false,i=>{ const w=a.createWaveShaper(), c=new Float32Array(2048); for(let k=0;k<2048;k++){ const x=k/1023.5-1; c[k]=Math.round(x*3)/3; } w.curve=c; i.connect(w); return {o:w,mix:v=>v}; });
+  stage('muffle',false,i=>{ const f=a.createBiquadFilter(); f.type='lowpass'; f.Q.value=1.2; i.connect(f); return {o:f,par:v=>T(f.frequency,420*Math.pow(10,1-v)),boost:()=>1.3}; });
+  stage('tiny',false,i=>{ const f=a.createBiquadFilter(); f.type='highpass'; i.connect(f); return {o:f,par:v=>T(f.frequency,1500*Math.pow(.1,1-v)),boost:()=>1.4}; });
+  stage('robot',false,i=>{ const g=a.createGain(); g.gain.value=0; const l=lfo('sine',55,1,g.gain); i.connect(g); return {o:g,mix:v=>v,boost:()=>1.8}; });
+  stage('chop',false,i=>{ const g=a.createGain(); g.gain.value=.5; const l=lfo('square',8,.5,g.gain); i.connect(g); return {o:g,par:v=>{ T(g.gain,1-.5*v); T(l.g.gain,.5*v); }}; });
+  stage('wobble',false,i=>{ const d=a.createDelay(.1); d.delayTime.value=.02; const l=lfo('sine',5.5,.007,d.delayTime); i.connect(d); return {o:d,par:v=>T(l.g.gain,.007*v)}; });
+  stage('echo',true,i=>{ const d=a.createDelay(1), fb=a.createGain(); d.delayTime.value=.405; i.connect(d); d.connect(fb); fb.connect(d); return {o:d,par:v=>T(fb.gain,.15+.3*v),boost:v=>.75*v}; });
+  stage('cave',true,i=>{ const c=a.createConvolver(), n=Math.floor(a.sampleRate*2.2), b=a.createBuffer(2,n,a.sampleRate); for(let ch=0;ch<2;ch++){ const d=b.getChannelData(ch); for(let k=0;k<n;k++) d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3); } c.buffer=b; i.connect(c); return {o:c,boost:v=>1.1*v}; });
   master.disconnect(); master.connect(inp); node.connect(mcomp);
-  FX={ids:Object.keys(ctl),set:(id,v)=>{ if(ctl[id]) ctl[id](v); }}; return FX; }
+  FX={ids:Object.keys(ctl),set:(id,v)=>{ if(ctl[id]) ctl[id].set(v); },amt:(id,v)=>{ AMT[id]=v; if(ctl[id]) ctl[id].amt(v); }}; return FX; }
 function fxOff(){ if(FX) FX.ids.forEach(i=>FX.set(i,false)); }
 /* ---- Sampler pads: hold to record your own sound ---- */
 const SMP=[null,null,null,null]; let micStream=null;
@@ -654,11 +657,13 @@ R.comp=()=>{
   function stop(){ run=false; clearInterval(tid); stopAll(); $('#cplay').textContent='▶ Play'; colHL(-1); }
   $('#cplay').onclick=()=>{ run?stop():start(); };
   $$('.ctabs [data-t]',view).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $$('.ctabs [data-t]',view).forEach(x=>x.classList.toggle('on',x===b)); $('#mg').hidden=tab!=='mel'; $('#cgrid').hidden=tab!=='ins';
-    say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap instruments to <b>add them</b>. <b>Hold</b> a pad to twist the sound! Hold 🎤 to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); if(!run) start(); } });
+    say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap to <b>switch on</b>, <b>hold</b> for a moment. On effects, <b>slide down</b> for less! 🎤 hold to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); if(!run) start(); } });
   const fxSet=(el,v)=>{ ensureFX(); FX&&FX.set(el.dataset.f,v); el.classList.toggle('on',v); };
-  $$('.fxp[data-f]',view).forEach(el=>{ let was=false,held=false,tm=null;   /* tap = latch on/off, hold = only while pressed */
-    el.onpointerdown=e=>{ e.preventDefault(); was=el.classList.contains('on'); held=false; if(!was) fxSet(el,true); tm=setTimeout(()=>{ held=true; },260); if(!run) start(); };
-    const up=()=>{ if(tm===null) return; clearTimeout(tm); tm=null; fxSet(el,held?was:!was); };
+  $$('.fxp[data-f]',view).forEach(el=>{ const id=el.dataset.f; let was=false,held=false,tm=null,y0=0,base=1,drag=false;   /* tap = latch, hold = while pressed, slide up/down = strength */
+    el.style.setProperty('--a',AMT[id]==null?1:AMT[id]);
+    el.onpointerdown=e=>{ e.preventDefault(); try{ el.setPointerCapture(e.pointerId); }catch(_){} ensureFX(); was=el.classList.contains('on'); held=false; drag=false; y0=e.clientY; base=AMT[id]==null?1:AMT[id]; if(!was) fxSet(el,true); tm=setTimeout(()=>{ held=true; },260); if(!run) start(); };
+    el.onpointermove=e=>{ if(tm===null) return; const dy=y0-e.clientY; if(!drag&&Math.abs(dy)>10) drag=true; if(drag){ const v=Math.max(.05,Math.min(1,base+dy/150)); FX&&FX.amt(id,v); el.style.setProperty('--a',v); } };
+    const up=()=>{ if(tm===null) return; clearTimeout(tm); tm=null; fxSet(el,(held||drag)?was:!was); };
     el.onpointerup=up; el.onpointercancel=up; el.oncontextmenu=e=>e.preventDefault(); });
   $$('.smp',view).forEach(el=>{ const i=+el.dataset.s; let tm=null,rec=null,wantStop=false,recording=false;
     const label=()=>{ el.classList.toggle('empty',!SMP[i]); el.querySelector('.cf').textContent=SMP[i]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[i]?'My sound · tap to play · hold to re-record':'Hold to record your voice'; };
@@ -679,7 +684,7 @@ R.comp=()=>{
     el.onpointerdown=e=>{ e.preventDefault(); was=!!on[el.dataset.b]; held=false; if(!was) setInst(el,true); tm=setTimeout(()=>{ held=true; },260); };
     const up=()=>{ if(tm===null) return; clearTimeout(tm); tm=null; setInst(el,held?was:!was); };
     el.onpointerup=up; el.onpointercancel=up; el.oncontextmenu=e=>e.preventDefault(); });
-  $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record your voice'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
+  $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>{ e.classList.remove('on'); e.style.setProperty('--a',1); if(FX) FX.amt(e.dataset.f,1); }); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record your voice'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
   paint();
 };
 function homeMsg(){
