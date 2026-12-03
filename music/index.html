@@ -212,7 +212,7 @@ svg.staff .acc{fill:none;stroke:#2a2a44;stroke-width:2.6;stroke-linecap:round}
 .card{background:var(--card);border-radius:30px;padding:20px 24px;max-width:min(560px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;gap:10px;align-items:center;animation:pop .35s}
 @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
 .card h2{margin:0;font-size:34px}
-.slist{display:flex;flex-direction:column;gap:6px;width:min(340px,82vw)}.srow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 3px 0 #cdbfa0;text-align:left;font-size:18px}.srow .se{font-size:28px}.srow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow small{font-size:14px;color:#8a8298}.srow em{font-style:normal;font-size:12px;background:var(--p);color:#fff;border-radius:10px;padding:2px 8px}
+.slist{display:flex;flex-direction:column;gap:6px;width:min(340px,82vw)}.srow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 3px 0 #cdbfa0;text-align:left;font-size:18px}.srow .se{font-size:28px}.srow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow small{font-size:14px;color:#8a8298}.srow.emp{opacity:.55}.srow .sdel{font:700 18px system-ui;color:#b0a8c0;padding:4px 6px}.srow em{font-style:normal;font-size:12px;background:var(--p);color:#fff;border-radius:10px;padding:2px 8px}
 .card p{margin:0;font:600 19px/1.35 system-ui,sans-serif;color:#4a4468}
 .card .stars{font-size:54px;letter-spacing:4px}
 .card .stars i{display:inline-block;font-style:normal;animation:pop .5s backwards}
@@ -703,8 +703,8 @@ R.comp=()=>{
   const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
   const dirty=()=>{ const o=snap(); if(!hasAny(o)) return false; const L=S.comp.songs[S.comp.link]; return !L||!same(o,{cells:L.cells,inst:L.inst||[],fx:L.fx||[],amt:L.amt||{},smp:L.smp||null}); };
   const loadSong=i=>{ const L=i>=0?S.comp.songs[i]:null; S.comp.draft=L?JSON.parse(JSON.stringify({cells:L.cells,inst:L.inst||[],fx:L.fx||[],amt:L.amt||{},smp:L.smp||null})):null; S.comp.link=i; save(); go('comp'); };
-  const songList=()=>{ sfxTap(); const L=[0,1,2,3,4].map(i=>{ const sl=S.comp.songs[i], n=sl?sl.cells.filter(x=>x.n).length:0; return `<button class="cho" data-sl="${i}" style="min-width:104px;max-width:132px;position:relative;${i===S.comp.link?'outline:4px solid var(--p);outline-offset:2px':''}"><span style="font-size:36px">${SEM[i]}</span><b style="max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sl?esc(sl.name):'Empty'}</b><small>${sl?n+' notes':'—'}</small>${sl?`<i data-del="${i}" style="position:absolute;right:6px;top:4px;font:700 18px system-ui;color:#b0a8c0">✕</i>`:''}</button>`; }).join('');
-    showCard(`<h2>My songs 📂</h2><p>Tap a song to open it.</p><div class="choices" style="margin-top:6px">${L}</div>`,[{t:'➕ New song',cls:'btn go',keep:1,go:()=>openThen(-1)},{t:'Close',cls:'btn alt'}]);
+  const songList=()=>{ sfxTap(); const L=[0,1,2,3,4].map(i=>{ const sl=S.comp.songs[i], n=sl?sl.cells.filter(x=>x.n).length:0; return `<button class="srow${sl?'':' emp'}" data-sl="${i}"><span class="se">${SEM[i]}</span><b>${sl?esc(sl.name):'Empty slot'}</b><small>${sl?n+' notes':'—'}</small>${i===S.comp.link?'<em>editing</em>':''}${sl?`<i class="sdel" data-del="${i}">✕</i>`:''}</button>`; }).join('');
+    showCard(`<h2>My songs 📂</h2><div class="slist">${L}</div>`,[{t:'➕ New song',cls:'btn go',keep:1,go:()=>openThen(-1)},{t:'Close',cls:'btn alt'}]);
     $$('[data-sl]',ov).forEach(b=>b.onclick=ev=>{ const i=+b.dataset.sl, d=ev.target.closest('[data-del]');
       if(d){ ev.stopPropagation(); if(d.dataset.arm){ S.comp.songs[i]=null; if(S.comp.link===i) S.comp.link=-1; save(); songList(); } else { d.dataset.arm=1; d.textContent='Delete?'; d.style.color='#e5484d'; } return; }
       if(!S.comp.songs[i]) return; openThen(i); }); };
@@ -718,6 +718,10 @@ R.comp=()=>{
       if(sl&&i!==S.comp.link&&armed!==i){ armed=i; const sm=b.querySelector('small'); sm.textContent='Tap again to replace'; sm.style.color='#e5484d'; return; }
       const nm=($('#sname').value||'').trim()||('Song '+(i+1)); S.comp.songs[i]={name:nm,...JSON.parse(JSON.stringify(snap()))}; S.comp.link=i; save(); ov.classList.remove('on'); sfxGood(); toast('Saved! 💾'); }); };
   $('#copen').onclick=songList; $('#csave').onclick=saveCard;
+  const smpLab=()=>{ const el=view.querySelector('.smp'); if(!el) return; el.classList.toggle('empty',!SMP[0]); el.querySelector('.cf').textContent=SMP[0]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[0]?'My sound · tap to play · hold to re-record':'Hold to record your voice'; };
+  $$('.fxp[data-f]',view).forEach(e=>{ e.style.setProperty('--a',AMT[e.dataset.f]); if(fxl[e.dataset.f]) e.classList.add('on'); });
+  if(Object.values(fxl).some(Boolean)){ audio(); ensureFX(); FX&&Object.keys(fxl).forEach(id=>{ if(fxl[id]) FX.set(id,true); }); }
+  SMP[0]=null; smpLab(); if(smpURL){ fetch(smpURL).then(r=>r.blob()).then(blobToBuf).then(b=>{ if(b){ SMP[0]=b; smpLab(); } }).catch(()=>{}); }
   paint();
 };
 function homeMsg(){
