@@ -616,7 +616,6 @@ R.home=()=>{
    ${decor}
    <svg class="path l" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M17 62 C25 40 28 34 35 30 S48 52 55 58 S66 36 73 30 S84 52 88 62"/></svg>
    <svg class="path p" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 77 C55 77 76 73 70 65 S30 61 28 53 S60 49 70 41 S30 35 32 29"/></svg>
-   <div class="mapmelo">${melo()}<div class="bub" id="say">${homeMsg()}</div></div>
    ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc"><span>${w.ic}</span></div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.id==='rhythm'?'★ '+ts+' / 9':w.id==='comp'?'★ '+(S.stars.comp||0)+' / 3':w.open?'':'Coming soon'}</div></button>`; }).join('')}
    <a class="homebtn" href="../" aria-label="Back to games">🏠</a>
    <button class="homebtn colbtn" data-d="col" aria-label="My badges">🏅</button>
