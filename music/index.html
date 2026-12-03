@@ -301,7 +301,7 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .cb.on .cf{background:var(--c);box-shadow:0 0 0 5px #fff,0 0 18px var(--c)}
 .cb.hit .cf{animation:cbounce .24s ease-out}
 @keyframes cbounce{40%{transform:translateY(-9px) scale(1.1)}}
-.cb.fxp{touch-action:none;user-select:none;-webkit-user-select:none}.cb.fxp.smp{filter:none;opacity:1}
+.cb[data-b],.cb.fxp{touch-action:none;user-select:none;-webkit-user-select:none}.cb.fxp.smp{filter:none;opacity:1}
 .fxp .cf{width:min(10vh,64px);height:min(10vh,64px);font-size:min(6vh,38px)}
 .fxp .cn{font-size:min(3vh,19px)}
 .fxp.rec{background:#ffe0e0;animation:recp .5s infinite alternate}.fxp.rec .cf{background:#ff3b3b}
@@ -674,7 +674,11 @@ R.comp=()=>{
     const x=cells[c]; let prev=cells[c].n;
     if(x.n===m){ if(x.l===1&&c%8<7){ x.l=2; cells[c+1]={n:0,l:1}; } else { x.n=0; x.l=1; } } else { x.n=m; x.l=1; }
     if(x.n){ const a=audio(); Synth.note(a,master,m,a.currentTime,.7,.45); } paint(); });
-  $$('.cb[data-b]',view).forEach(el=>el.onclick=()=>{ const id=el.dataset.b; on[id]=!on[id]; el.classList.toggle('on',!!on[id]); if(on[id]&&!run) start(); info(); });
+  const setInst=(el,v)=>{ const id=el.dataset.b; on[id]=v; el.classList.toggle('on',v); if(v&&!run) start(); info(); };
+  $$('.cb[data-b]',view).forEach(el=>{ let was=false,held=false,tm=null;   /* tap = latch on/off, hold = only while pressed */
+    el.onpointerdown=e=>{ e.preventDefault(); was=!!on[el.dataset.b]; held=false; if(!was) setInst(el,true); tm=setTimeout(()=>{ held=true; },260); };
+    const up=()=>{ if(tm===null) return; clearTimeout(tm); tm=null; setInst(el,held?was:!was); };
+    el.onpointerup=up; el.onpointercancel=up; el.oncontextmenu=e=>e.preventDefault(); });
   $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record your voice'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
   paint();
 };
