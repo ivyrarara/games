@@ -167,6 +167,7 @@ svg.bar{width:100%;max-width:760px;max-height:min(24vh,210px);height:auto;displa
 .cho{background:#fff;border-radius:22px;padding:8px 10px 6px;box-shadow:0 5px 0 #cdbfa0;display:flex;flex-direction:column;align-items:center;min-width:min(26vw,170px);gap:2px}
 .cho svg{width:min(18vw,100px);height:min(16vw,12vh,86px)}
 .cho small{font:700 17px system-ui,sans-serif;color:#5a5240}
+.spk{gap:7px 8px;margin-top:2px}.spk .cho{width:clamp(76px,21vw,118px);min-width:0;padding:5px 4px 5px;border-radius:16px;box-shadow:0 3px 0 #cdbfa0;gap:1px}.spk .cho span{font-size:26px;line-height:1.1}.spk .cho b{font-size:12px;line-height:1.15}.ov .card:has(.spk){padding:12px 14px;gap:6px;max-width:min(600px,100%)}.ov .card:has(.spk) h2{font-size:22px;margin:0}
 .cho:active{transform:translateY(3px);box-shadow:0 2px 0 #cdbfa0}
 .cho.ok{background:#c8f7d9}.cho.no{background:#ffe1c9;animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -253,7 +254,8 @@ svg.staff .acc{fill:none;stroke:#2a2a44;stroke-width:2.6;stroke-linecap:round}
 .pad{height:clamp(96px,28vh,250px);margin:2px 8px 6px;border-radius:32px}
 @media (max-width:560px){.ctl .chip,.ctl .btn,.ctl .tempo,.ctl .btn.sm{min-height:52px;height:52px;font-size:19px;padding:0 14px}.ctl{gap:10px}.scr{padding:8px 12px 14px}.pad{margin:2px 0 4px}}
 @media (max-width:560px){.pad{height:clamp(84px,16vh,140px);border-radius:26px}.big{font-size:min(7vmin,30px)}.tut .bub,.bub{font-size:17px;padding:8px 13px}.tut svg{width:52px;height:58px}.ctl .tempo input{width:min(34vw,150px)}}
-.pianoWrap{width:100%;max-width:min(100%,82vmin);margin:0 auto;max-height:min(420px,62vh)}
+.pianoWrap{width:100%;max-width:100%;margin:0 auto;max-height:min(420px,62vh)}
+@media (orientation:landscape) and (min-width:700px){.pianoWrap{max-width:calc(100% - 215px);margin:0 auto 0 10px}}
 .piano{gap:2px}.wk{border-radius:0 0 10px 10px}
 .bplay .bc{width:min(10vmin,60px);height:min(10vmin,60px);font-size:min(5vmin,28px)}.bplay .pad{height:clamp(84px,20vh,170px)}.bplay{gap:10px}
 .bsc{max-height:19vh}.bsc svg{max-height:17vh;width:auto;max-width:100%}
@@ -596,7 +598,7 @@ $('#bBack').onclick=()=>go(PARENT[screen]||'home');
 $('#bSnd').onclick=()=>{ S.muted=!S.muted; save(); audio(); master.gain.value=S.muted?0:.9; hud(); };
 document.addEventListener('pointerdown',()=>{ audio(); },{once:false,passive:true});
 const say=(t)=>{ const e=$('#say'); if(e) e.innerHTML=t; };
-const TUT=(t)=>`<div class="tut">${melo()}<div class="bub" id="say">${t}</div></div>`;
+const TUT=()=>"";   /* Melo + 안내 말풍선 제거 (say()는 대상이 없으면 무시) */
 const stars3=n=>'⭐'.repeat(n||0)+'☆'.repeat(3-(n||0));
 
 /* ====================== HOME MAP ====================== */
@@ -616,8 +618,7 @@ R.home=()=>{
    ${decor}
    <svg class="path l" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M17 62 C25 40 28 34 35 30 S48 52 55 58 S66 36 73 30 S84 52 88 62"/></svg>
    <svg class="path p" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 77 C55 77 76 73 70 65 S30 61 28 53 S60 49 70 41 S30 35 32 29"/></svg>
-   <div class="mapmelo">${melo()}<div class="bub" id="say">${homeMsg()}</div></div>
-   ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc"><span>${w.ic}</span>${w.open?`<svg class="go" viewBox="-50 -50 100 100"><use href="#i-burst" x="-50" y="-50" width="100" height="100" style="color:#ffd23f"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#15102e" font-family="inherit">GO!</text></svg>`:''}</div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.id==='rhythm'?'★ '+ts+' / 9':w.id==='comp'?'★ '+(S.stars.comp||0)+' / 3':w.open?'':'Coming soon'}</div></button>`; }).join('')}
+   ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc"><span>${w.ic}</span></div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.id==='rhythm'?'★ '+ts+' / 9':w.id==='comp'?'★ '+(S.stars.comp||0)+' / 3':w.open?'':'Coming soon'}</div></button>`; }).join('')}
    <a class="homebtn" href="../" aria-label="Back to games">🏠</a>
    <button class="homebtn colbtn" data-d="col" aria-label="My badges">🏅</button>
   </div>`;
@@ -693,12 +694,13 @@ R.comp=()=>{
     if(on.bell&&(i===3||i===7)){ { const mc=cells[s>>1]; Synth.inst(a,gb('bell'),'bell',(mc&&mc.n?mc.n:ch.t[(bar+i)%3])+24,t,1,.28); } at(t,()=>pulse('bell')); }
     if(on.ooh&&i===0){ Synth.inst(a,gb('ooh'),'ooh',ch.t[0],t,STEP*7.6,.4); at(t,()=>pulse('ooh')); } }
   function tick(){ const a=audio(); while(nextT<a.currentTime+.25){ playStep(step,nextT); nextT+=STEP; step=(step+1)%N; } }
-  function start(){ if(run) return; const a=audio(); newBus(); run=true; step=0; nextT=a.currentTime+.12; tick(); tid=setInterval(tick,40); timers.push(tid); $('#cplay').textContent='⏸ Stop'; }
+  const fxApply=()=>{ if(!Object.values(fxl).some(Boolean)) return; audio(); ensureFX(); FX&&Object.keys(fxl).forEach(id=>FX.set(id,!!fxl[id])); };   /* 저장된 이펙트는 재생/Mix 탭에서만 켠다 (입장할 때 소리가 울리지 않게) */
+  function start(){ if(run) return; const a=audio(); fxApply(); newBus(); run=true; step=0; nextT=a.currentTime+.12; tick(); tid=setInterval(tick,40); timers.push(tid); $('#cplay').textContent='⏸ Stop'; }
   function stop(){ run=false; clearInterval(tid); stopAll(); $('#cplay').textContent='▶ Play'; colHL(-1); }
   hideHook=()=>{ if(run) stop(); };
   $('#cplay').onclick=()=>{ run?stop():start(); };
   $$('.ctabs [data-t]',view).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $$('.ctabs [data-t]',view).forEach(x=>x.classList.toggle('on',x===b)); $('#mg').hidden=tab!=='mel'; $('#cgrid').hidden=tab!=='ins';
-    say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap to <b>switch on</b>, <b>hold</b> for a moment. <b>Slide down</b> on a pad for less! 🎤 hold to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); if(!run) start(); } });
+    say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap to <b>switch on</b>, <b>hold</b> for a moment. <b>Slide down</b> on a pad for less! 🎤 hold to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); fxApply(); if(!run) start(); } });
   const fxSet=(el,v)=>{ ensureFX(); FX&&FX.set(el.dataset.f,v); el.classList.toggle('on',v); };
   $$('.fxp[data-f]',view).forEach(el=>{ const id=el.dataset.f; let was=false,held=false,tm=null,y0=0,base=1,drag=false;   /* tap = latch, hold = while pressed, slide up/down = strength */
     el.style.setProperty('--a',AMT[id]==null?1:AMT[id]);
@@ -749,7 +751,6 @@ R.comp=()=>{
   $('#copen').onclick=songList; $('#csave').onclick=saveCard;
   const smpLab=()=>{ const el=view.querySelector('.smp'); if(!el) return; el.classList.toggle('empty',!SMP[0]); el.querySelector('.cf').textContent=SMP[0]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[0]?'My sound · tap to play · hold to re-record':'Hold to record your voice'; };
   $$('.fxp[data-f]',view).forEach(e=>{ e.style.setProperty('--a',AMT[e.dataset.f]); if(fxl[e.dataset.f]) e.classList.add('on'); });
-  if(Object.values(fxl).some(Boolean)){ audio(); ensureFX(); FX&&Object.keys(fxl).forEach(id=>{ if(fxl[id]) FX.set(id,true); }); }
   SMP[0]=null; smpLab(); if(smpURL){ fetch(smpURL).then(r=>r.blob()).then(blobToBuf).then(b=>{ if(b){ SMP[0]=b; smpLab(); } }).catch(()=>{}); }
   paint();
 };
@@ -1105,7 +1106,7 @@ R.piano=()=>{
     lb.classList.toggle('rt',side==='l'); lb.style.left=side==='r'?(left+hw+8)+'px':'auto'; lb.style.right=side==='l'?(w.width-left+8)+'px':'auto'; }
   const sprog=()=>{ const el=$('#sprog'); if(!cur.song){ el.style.display='none'; return; } el.style.display=''; el.classList.toggle('many',cur.song.notes.length>24); el.innerHTML=cur.song.notes.map((_,k)=>`<i class="${k<cur.i?'done':k===cur.i?'on':''}"></i>`).join(''); };
   const rowIdle=()=>{ $('#prow').innerHTML=`<button class="chip" id="sol">${S.solfege?'Show A B C':'Show Do Re Mi'}</button><button class="btn go sm" id="song">🎵 Songs</button><button class="btn sm" id="detb">🕵️ Detective ${S.stars.det?stars3(S.stars.det):''}</button>`; wire(); };
-  const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn go sm" id="songS">🎵 Songs</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#songS').onclick=()=>{ sfxTap(); pickSong(); }; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
+  const rowSong=()=>{ $('#prow').innerHTML=`<button class="btn alt sm" id="hearS">🔊 Hear the song</button><button class="btn go sm" id="songS">🎵 Songs</button><button class="btn sm" id="stopS">■ Stop</button>`; $('#songS').onclick=()=>{ sfxTap(); if(cur.hearing){ stopAll(); cur.hearing=false; cur.i=cur.resume||0; glow(); songStaff(); } pickSong(); }; $('#hearS').onclick=hear; $('#stopS').onclick=()=>stop(); };
   function hear(){ const a=audio(),b=newBus(); const t0=a.currentTime+.15, ns=cur.song.notes;
     if(!cur.hearing) cur.resume=cur.i; cur.hearing=true;
     const dd=cur.song.d||ns.map(()=>.5); let tt=0;
@@ -1125,7 +1126,7 @@ R.piano=()=>{
          if(!nm){ $('#me').textContent='Please type a song name.'; return; } if(r.bad.length){ $('#me').textContent='Can\'t read: '+r.bad.join(' ')+' (C~C only)'; return; } if(r.notes.length<2){ $('#me').textContent='Type at least 2 notes.'; return; }
          S.mysongs=S.mysongs||[]; S.mysongs.push({id:'my'+Date.now(),n:nm,notes:r.notes}); save(); sfxGood(); pickSong(); }},{t:'Cancel',cls:'btn alt',go:()=>pickSong()}]);
     ov.classList.add('on'); }
-  function pickSong(){ const L=allSongs(); showCard('<h2>Pick a song 🎵</h2><p>Play with one finger! The next key will glow.</p><div class="choices" style="margin-top:6px">'+L.map((sg,i)=>`<button class="cho" data-song="${i}" style="min-width:118px;max-width:150px;position:relative"><span style="font-size:38px">${sg.e}</span><b>${sg.n}</b><small>${S.songs&&S.songs.includes(sg.id)?'⭐ Played!':sg.notes.length+' notes'}</small>${sg.mine?`<i class="mydel" data-del="${sg.id}" style="position:absolute;right:6px;top:4px;font:700 18px system-ui;color:#b0a8c0">✕</i>`:''}</button>`).join('')+'<button class="cho" id="addsong" style="min-width:118px;max-width:150px;border:3px dashed #b9aef0;background:#f6f3ff"><span style="font-size:38px">➕</span><b>My song</b><small>add notes</small></button></div>',[{t:'Close',cls:'btn alt'}]);
+  function pickSong(){ const L=allSongs(); showCard('<h2>Pick a song 🎵</h2><div class="choices spk">'+L.map((sg,i)=>`<button class="cho" data-song="${i}" style="position:relative"><span>${sg.e}</span><b>${sg.n}</b>${sg.mine?`<i class="mydel" data-del="${sg.id}" style="position:absolute;right:6px;top:4px;font:700 18px system-ui;color:#b0a8c0">✕</i>`:''}</button>`).join('')+'<button class="cho" id="addsong" style="border:3px dashed #b9aef0;background:#f6f3ff"><span>➕</span><b>My song</b></button></div>',[{t:'Close',cls:'btn alt'}]);
     $$('[data-song]',ov).forEach(b=>b.onclick=ev=>{ const d=ev.target.closest('[data-del]'); if(d){ ev.stopPropagation(); S.mysongs=(S.mysongs||[]).filter(x=>x.id!==d.dataset.del); save(); pickSong(); return; } ov.classList.remove('on'); sfxTap(); start(L[+b.dataset.song]); });
     $('#addsong').onclick=()=>{ sfxTap(); songEditor(); }; }
   function wire(){ $('#sol').onclick=()=>{ S.solfege=!S.solfege; save(); relabel(); $('#sol').textContent=S.solfege?'Show A B C':'Show Do Re Mi'; }; $('#song').onclick=()=>{ sfxTap(); pickSong(); }; $('#detb').onclick=()=>{ sfxTap(); go('det'); }; }
