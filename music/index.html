@@ -283,9 +283,9 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .cmp{gap:10px}
 .ctabs{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:nowrap;min-width:0;max-width:100%}.ctabs>*{min-width:0}.ctabs .sp{flex:1}.ctabs .chip.on{background:var(--p);color:#fff;box-shadow:0 3px 0 #4a30c9}
 .cst{font-weight:800;color:#40385c;font-size:20px}
-.mg{flex:1;min-height:0;display:flex;gap:12px}.mg[hidden],.cgrid[hidden]{display:none}
+.mg{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px 14px}.mg[hidden],.cgrid[hidden]{display:none}
 .mb{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
-.mr{flex:1;display:grid;grid-template-columns:34px repeat(8,1fr);gap:4px;min-height:0}
+.mr{flex:1;display:grid;grid-template-columns:22px repeat(8,1fr);gap:3px;min-height:0}
 .ml{align-self:center;font-size:15px;text-align:center}
 .mc{background:#fff;border-radius:10px;box-shadow:0 3px 0 #cdbfa0;min-height:0;padding:0;position:relative}
 .mc.on{background:var(--c);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 70%,#000 25%)}
@@ -293,7 +293,7 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .mc.tl{background:var(--c);border-top-left-radius:0;border-bottom-left-radius:0;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 70%,#000 25%);opacity:.85}
 .mc.now{outline:3px solid #40385c;outline-offset:-3px}
 .cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(3,1fr);gap:8px}.cgrid .smp{grid-column:1/-1;flex-direction:row;gap:16px}.cgrid .cb{border-radius:22px}.cgrid .cb .cf{width:min(9vh,56px);height:min(9vh,56px);font-size:min(5.4vh,34px)}.cgrid .cb .cn{font-size:min(2.6vh,16px)}
-.mg[data-pg="0"] .mb:nth-child(n+3),.mg[data-pg="1"] .mb:nth-child(-n+2){display:none}.pgs{display:flex;gap:6px}.pgs[hidden]{display:none}
+
 .cb{position:relative;border-radius:30px;background:#fff;box-shadow:0 6px 0 #cdbfa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;filter:grayscale(1);opacity:.62;transition:filter .2s,opacity .2s,background .2s;min-height:0}
 .cb .cf{display:grid;place-items:center;width:min(15vh,98px);height:min(15vh,98px);border-radius:50%;background:#e9e4f2;font-size:min(9vh,58px);line-height:1}
 .cb .cn{font-size:min(3.4vh,22px);color:#40385c}
@@ -308,7 +308,7 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .fxp.empty .cf{background:#e9e4f2}
 @keyframes recp{to{box-shadow:0 6px 0 #ff3b3b}}
 .chip.lk.on{background:#ff9a2e;color:#fff;box-shadow:0 3px 0 #b86a10}
-@media (orientation:portrait){.ctabs{gap:6px}.ctabs .chip,.ctabs .btn{padding-left:12px!important;padding-right:12px!important;font-size:min(4.2vw,20px)}.ctabs .btn.sm{padding-top:8px;padding-bottom:8px}.mg{flex-direction:column}.cgrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr)}}
+@media (orientation:portrait){.mg{grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:6px}.mr{gap:2px}.mc{border-radius:7px;box-shadow:0 2px 0 #cdbfa0}.ctabs{gap:6px}.ctabs .chip,.ctabs .btn{padding-left:12px!important;padding-right:12px!important;font-size:min(4.2vw,20px)}.ctabs .btn.sm{padding-top:8px;padding-bottom:8px}.cgrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr)}}
 .homebtn{position:absolute;right:16px;bottom:16px;width:max(64px,9vmin);height:max(64px,9vmin);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:max(32px,4.8vmin);text-decoration:none;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink),3px 3px 0 #2a45ff;z-index:5}
 .colbtn{right:auto;left:16px;border:3px solid var(--ink);cursor:pointer}
 .homebtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
@@ -627,8 +627,8 @@ R.comp=()=>{
   S.comp=S.comp||{}; let cells=Array.isArray(S.comp.cells)&&S.comp.cells.length>=16?S.comp.cells.slice(0,NC):[]; while(cells.length<NC) cells.push({n:0,l:1});
   const mgHTML=()=>[0,1,2,3].map(h=>`<div class="mb">${CMP_ROWS.map(m=>`<div class="mr"><b class="ml" style="color:${CMP_RC[m]}">${nname(m)}</b>${Array.from({length:8},(_,k)=>{ const c=h*8+k; return `<button class="mc" data-c="${c}" data-m="${m}" style="--c:${CMP_RC[m]}"></button>`; }).join('')}</div>`).join('')}</div>`).join('');
   view.innerHTML=`<div class="scr cmp">${TUT('Write your own tune! Tap the squares. Tap again to make it <b>long</b>.')}
-   <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><span class="pgs" id="pgs"><button class="chip on" data-pg="0">1</button><button class="chip" data-pg="1">2</button></span><span class="cst" id="cst"></span><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
-   <div class="mg" id="mg" data-pg="0">${mgHTML()}</div>
+   <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><span class="cst" id="cst"></span><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
+   <div class="mg" id="mg">${mgHTML()}</div>
    <div class="cgrid" id="cgrid" hidden>${CMP_INST.map(b=>`<button class="cb" data-b="${b.id}" style="--c:${b.c}"><span class="cf">${b.e}</span><b class="cn">${b.n}</b></button>`).join('')}${FXP.map(f=>`<button class="cb fxp" data-f="${f.id}" style="--c:${f.c}"><span class="cf">${f.e}</span><b class="cn">${f.n}</b></button>`).join('')}${[0].map(i=>`<button class="cb fxp smp empty" data-s="${i}" style="--c:${['#ff5a5f','#2a7bff','#2fbf71','#8a55e6'][i]}"><span class="cf">🎤</span><b class="cn">Hold to record</b></button>`).join('')}</div></div>`;
   const cellEl=(c,m)=>view.querySelector(`.mc[data-c="${c}"][data-m="${m}"]`);
   const paint=()=>{ $$('.mc',view).forEach(e=>{ e.classList.remove('on','lg','tl'); });
@@ -637,7 +637,7 @@ R.comp=()=>{
   const pulse=id=>{ const e=view.querySelector(`[data-b="${id}"]`); if(e){ e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } };
   const cnt=()=>Object.values(on).filter(Boolean).length;
   const info=()=>{ const n=cnt(), st=n>=8?3:n>=5?2:n>=3?1:0; $('#cst').textContent=n?`${n}/8 ${'⭐'.repeat(st)}`:''; if(st>(S.stars.comp||0)){ S.stars.comp=st; save(); toast('New star! ⭐'); sfxGood(); } };
-  const colHL=c=>{ if(tab==='mel'&&+$('#mg').dataset.pg!==(c>>4)) setPg(c>>4); $$('.mc.now',view).forEach(e=>e.classList.remove('now')); $$(`.mc[data-c="${c}"]`,view).forEach(e=>e.classList.add('now')); };
+  const colHL=c=>{ $$('.mc.now',view).forEach(e=>e.classList.remove('now')); $$(`.mc[data-c="${c}"]`,view).forEach(e=>e.classList.add('now')); };
   const chordFor=bar=>{ let best=CMP_CH[bar%4],bs=0; for(const c of CMP_CHS){ let sc=0; for(let k=0;k<4;k++){ const x=cells[bar*4+k]; if(x&&x.n&&c.t.some(m=>m%12===x.n%12)) sc+=(k===0||x.l===2?1.5:1); } if(c.r===CMP_CH[bar%4].r) sc+=.2; if(sc>bs+1e-6){ bs=sc; best=c; } } return best; };
   function playStep(s,t){ const a=audio(), b=bus, bar=s>>3, i=s&7, ch=chordFor(bar);
     if(s%2===0){ const c=s/2, x=cells[c]; if(x.n) Synth.note(a,b,x.n,t,x.l===2?1.05:.55,.45); at(t,()=>colHL(c)); }
@@ -653,10 +653,8 @@ R.comp=()=>{
   function start(){ if(run) return; const a=audio(); newBus(); run=true; step=0; nextT=a.currentTime+.12; tick(); tid=setInterval(tick,40); timers.push(tid); $('#cplay').textContent='⏸ Stop'; }
   function stop(){ run=false; clearInterval(tid); stopAll(); $('#cplay').textContent='▶ Play'; colHL(-1); }
   $('#cplay').onclick=()=>{ run?stop():start(); };
-  $$('.ctabs [data-t]',view).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $$('.ctabs [data-t]',view).forEach(x=>x.classList.toggle('on',x===b)); $('#mg').hidden=tab!=='mel'; $('#cgrid').hidden=tab!=='ins'; $('#pgs').hidden=tab!=='mel';
+  $$('.ctabs [data-t]',view).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $$('.ctabs [data-t]',view).forEach(x=>x.classList.toggle('on',x===b)); $('#mg').hidden=tab!=='mel'; $('#cgrid').hidden=tab!=='ins';
     say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap instruments to <b>add them</b>. <b>Hold</b> a pad to twist the sound! Hold 🎤 to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); if(!run) start(); } });
-  const setPg=p=>{ $('#mg').dataset.pg=p; $$('#pgs [data-pg]',view).forEach(b=>b.classList.toggle('on',+b.dataset.pg===p)); };
-  $$('#pgs [data-pg]',view).forEach(b=>b.onclick=()=>setPg(+b.dataset.pg));
   const fxSet=(el,v)=>{ ensureFX(); FX&&FX.set(el.dataset.f,v); el.classList.toggle('on',v); };
   $$('.fxp[data-f]',view).forEach(el=>{ let was=false,held=false,tm=null;   /* tap = latch on/off, hold = only while pressed */
     el.onpointerdown=e=>{ e.preventDefault(); was=el.classList.contains('on'); held=false; if(!was) fxSet(el,true); tm=setTimeout(()=>{ held=true; },260); if(!run) start(); };
@@ -674,7 +672,7 @@ R.comp=()=>{
     el.onpointerup=up; el.onpointercancel=up; el.oncontextmenu=e=>e.preventDefault(); label(); });
   $$('.mc',view).forEach(el=>el.onclick=()=>{ let c=+el.dataset.c; const m=+el.dataset.m; if(c>0&&cells[c-1].l===2&&cells[c-1].n===m) c--;   /* tail → its note */
     const x=cells[c]; let prev=cells[c].n;
-    if(x.n===m){ if(x.l===1&&c%16<15){ x.l=2; cells[c+1]={n:0,l:1}; } else { x.n=0; x.l=1; } } else { x.n=m; x.l=1; }
+    if(x.n===m){ if(x.l===1&&c%8<7){ x.l=2; cells[c+1]={n:0,l:1}; } else { x.n=0; x.l=1; } } else { x.n=m; x.l=1; }
     if(x.n){ const a=audio(); Synth.note(a,master,m,a.currentTime,.7,.45); } paint(); });
   $$('.cb[data-b]',view).forEach(el=>el.onclick=()=>{ const id=el.dataset.b; on[id]=!on[id]; el.classList.toggle('on',!!on[id]); if(on[id]&&!run) start(); info(); });
   $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record your voice'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
