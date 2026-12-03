@@ -628,7 +628,7 @@ R.comp=()=>{
   S.comp=S.comp||{}; let cells=Array.isArray(S.comp.cells)&&S.comp.cells.length>=16?S.comp.cells.slice(0,NC):[]; while(cells.length<NC) cells.push({n:0,l:1});
   const mgHTML=()=>[0,1,2,3].map(h=>`<div class="mb">${CMP_ROWS.map(m=>`<div class="mr"><b class="ml" style="color:${CMP_RC[m]}">${nname(m)}</b>${Array.from({length:8},(_,k)=>{ const c=h*8+k; return `<button class="mc" data-c="${c}" data-m="${m}" style="--c:${CMP_RC[m]}"></button>`; }).join('')}</div>`).join('')}</div>`).join('');
   view.innerHTML=`<div class="scr cmp">${TUT('Write your own tune! Tap the squares. Tap again to make it <b>long</b>.')}
-   <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><span class="pgs" id="pgs"><button class="chip on" data-pg="0">1</button><button class="chip" data-pg="1">2</button></span><span class="cst" id="cst"></span><button class="chip lk" id="fxlock" hidden>🔒 Lock</button><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
+   <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><span class="pgs" id="pgs"><button class="chip on" data-pg="0">1</button><button class="chip" data-pg="1">2</button></span><span class="cst" id="cst"></span><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
    <div class="mg" id="mg" data-pg="0">${mgHTML()}</div>
    <div class="cgrid" id="cgrid" hidden>${CMP_INST.map(b=>`<button class="cb" data-b="${b.id}" style="--c:${b.c}"><span class="cf">${b.e}</span><b class="cn">${b.n}</b></button>`).join('')}${FXP.map(f=>`<button class="cb fxp" data-f="${f.id}" style="--c:${f.c}"><span class="cf">${f.e}</span><b class="cn">${f.n}</b></button>`).join('')}${[0,1,2,3].map(i=>`<button class="cb fxp smp empty" data-s="${i}" style="--c:${['#ff5a5f','#2a7bff','#2fbf71','#8a55e6'][i]}"><span class="cf">🎤</span><b class="cn">Hold to record</b></button>`).join('')}</div></div>`;
   const cellEl=(c,m)=>view.querySelector(`.mc[data-c="${c}"][data-m="${m}"]`);
@@ -654,14 +654,15 @@ R.comp=()=>{
   function start(){ if(run) return; const a=audio(); newBus(); run=true; step=0; nextT=a.currentTime+.12; tick(); tid=setInterval(tick,40); timers.push(tid); $('#cplay').textContent='⏸ Stop'; }
   function stop(){ run=false; clearInterval(tid); stopAll(); $('#cplay').textContent='▶ Play'; colHL(-1); }
   $('#cplay').onclick=()=>{ run?stop():start(); };
-  $$('.ctabs [data-t]',view).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $$('.ctabs [data-t]',view).forEach(x=>x.classList.toggle('on',x===b)); $('#mg').hidden=tab!=='mel'; $('#cgrid').hidden=tab!=='ins'; $('#fxlock').hidden=tab!=='ins'; $('#pgs').hidden=tab!=='mel';
+  $$('.ctabs [data-t]',view).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $$('.ctabs [data-t]',view).forEach(x=>x.classList.toggle('on',x===b)); $('#mg').hidden=tab!=='mel'; $('#cgrid').hidden=tab!=='ins'; $('#pgs').hidden=tab!=='mel';
     say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap instruments to <b>add them</b>. <b>Hold</b> a pad to twist the sound! Hold 🎤 to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); if(!run) start(); } });
   const setPg=p=>{ $('#mg').dataset.pg=p; $$('#pgs [data-pg]',view).forEach(b=>b.classList.toggle('on',+b.dataset.pg===p)); };
   $$('#pgs [data-pg]',view).forEach(b=>b.onclick=()=>setPg(+b.dataset.pg));
-  let lock=true; $('#fxlock').classList.add('on'); $('#fxlock').onclick=()=>{ lock=!lock; $('#fxlock').classList.toggle('on',lock); if(!lock){ fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); } };
   const fxSet=(el,v)=>{ ensureFX(); FX&&FX.set(el.dataset.f,v); el.classList.toggle('on',v); };
-  $$('.fxp[data-f]',view).forEach(el=>{ el.onpointerdown=e=>{ e.preventDefault(); if(lock) fxSet(el,!el.classList.contains('on')); else fxSet(el,true); if(!run) start(); };
-    const up=()=>{ if(!lock) fxSet(el,false); }; el.onpointerup=up; el.onpointercancel=up; el.onpointerleave=up; el.oncontextmenu=e=>e.preventDefault(); });
+  $$('.fxp[data-f]',view).forEach(el=>{ let was=false,held=false,tm=null;   /* tap = latch on/off, hold = only while pressed */
+    el.onpointerdown=e=>{ e.preventDefault(); was=el.classList.contains('on'); held=false; if(!was) fxSet(el,true); tm=setTimeout(()=>{ held=true; },260); if(!run) start(); };
+    const up=()=>{ if(tm===null) return; clearTimeout(tm); tm=null; fxSet(el,held?was:!was); };
+    el.onpointerup=up; el.onpointercancel=up; el.oncontextmenu=e=>e.preventDefault(); });
   $$('.smp',view).forEach(el=>{ const i=+el.dataset.s; let tm=null,rec=null,wantStop=false,recording=false;
     const label=()=>{ el.classList.toggle('empty',!SMP[i]); el.querySelector('.cf').textContent=SMP[i]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[i]?'Sound '+(i+1):'Hold to record'; };
     const finish=async()=>{ el.classList.remove('rec'); recording=false; try{ rec.mr.stop(); const blob=await rec.done; const b=await blobToBuf(blob); if(b){ SMP[i]=b; smpPlay(i); } else say('Too quiet! Try again 🎤'); }catch(e){} rec=null; label(); };
