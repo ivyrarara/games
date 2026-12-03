@@ -598,7 +598,7 @@ $('#bBack').onclick=()=>go(PARENT[screen]||'home');
 $('#bSnd').onclick=()=>{ S.muted=!S.muted; save(); audio(); master.gain.value=S.muted?0:.9; hud(); };
 document.addEventListener('pointerdown',()=>{ audio(); },{once:false,passive:true});
 const say=(t)=>{ const e=$('#say'); if(e) e.innerHTML=t; };
-const TUT=(t)=>`<div class="tut">${melo()}<div class="bub" id="say">${t}</div></div>`;
+const TUT=()=>"";   /* Melo + 안내 말풍선 제거 (say()는 대상이 없으면 무시) */
 const stars3=n=>'⭐'.repeat(n||0)+'☆'.repeat(3-(n||0));
 
 /* ====================== HOME MAP ====================== */
