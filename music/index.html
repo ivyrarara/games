@@ -617,7 +617,7 @@ R.home=()=>{
    <svg class="path l" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M17 62 C25 40 28 34 35 30 S48 52 55 58 S66 36 73 30 S84 52 88 62"/></svg>
    <svg class="path p" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30 77 C55 77 76 73 70 65 S30 61 28 53 S60 49 70 41 S30 35 32 29"/></svg>
    <div class="mapmelo">${melo()}<div class="bub" id="say">${homeMsg()}</div></div>
-   ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc"><span>${w.ic}</span>${w.open?`<svg class="go" viewBox="-50 -50 100 100"><use href="#i-burst" x="-50" y="-50" width="100" height="100" style="color:#ffd23f"/><text y="10" text-anchor="middle" font-size="30" font-weight="900" fill="#15102e" font-family="inherit">GO!</text></svg>`:''}</div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.id==='rhythm'?'★ '+ts+' / 9':w.id==='comp'?'★ '+(S.stars.comp||0)+' / 3':w.open?'':'Coming soon'}</div></button>`; }).join('')}
+   ${WORLDS.map((w,wi)=>{ const ts=(S.stars.m1||0)+(S.stars.m2||0)+(S.stars.m3||0); const C=2*Math.PI*46; return `<button class="isl ${w.open?'':'lock'}" data-w="${w.id}" style="--lx:${w.lx};--ly:${w.ly};--px:${w.px};--py:${w.py};--c1:${w.c1};--c2:${w.c2}"><div class="disc"><span>${w.ic}</span></div><div class="no">World ${wi+1}</div><div class="nm">${w.n.replace(/^\d · /,'')}</div><div class="st">${w.id==='rhythm'?'★ '+ts+' / 9':w.id==='comp'?'★ '+(S.stars.comp||0)+' / 3':w.open?'':'Coming soon'}</div></button>`; }).join('')}
    <a class="homebtn" href="../" aria-label="Back to games">🏠</a>
    <button class="homebtn colbtn" data-d="col" aria-label="My badges">🏅</button>
   </div>`;
@@ -693,12 +693,13 @@ R.comp=()=>{
     if(on.bell&&(i===3||i===7)){ { const mc=cells[s>>1]; Synth.inst(a,gb('bell'),'bell',(mc&&mc.n?mc.n:ch.t[(bar+i)%3])+24,t,1,.28); } at(t,()=>pulse('bell')); }
     if(on.ooh&&i===0){ Synth.inst(a,gb('ooh'),'ooh',ch.t[0],t,STEP*7.6,.4); at(t,()=>pulse('ooh')); } }
   function tick(){ const a=audio(); while(nextT<a.currentTime+.25){ playStep(step,nextT); nextT+=STEP; step=(step+1)%N; } }
-  function start(){ if(run) return; const a=audio(); newBus(); run=true; step=0; nextT=a.currentTime+.12; tick(); tid=setInterval(tick,40); timers.push(tid); $('#cplay').textContent='⏸ Stop'; }
+  const fxApply=()=>{ if(!Object.values(fxl).some(Boolean)) return; audio(); ensureFX(); FX&&Object.keys(fxl).forEach(id=>FX.set(id,!!fxl[id])); };   /* 저장된 이펙트는 재생/Mix 탭에서만 켠다 (입장할 때 소리가 울리지 않게) */
+  function start(){ if(run) return; const a=audio(); fxApply(); newBus(); run=true; step=0; nextT=a.currentTime+.12; tick(); tid=setInterval(tick,40); timers.push(tid); $('#cplay').textContent='⏸ Stop'; }
   function stop(){ run=false; clearInterval(tid); stopAll(); $('#cplay').textContent='▶ Play'; colHL(-1); }
   hideHook=()=>{ if(run) stop(); };
   $('#cplay').onclick=()=>{ run?stop():start(); };
   $$('.ctabs [data-t]',view).forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $$('.ctabs [data-t]',view).forEach(x=>x.classList.toggle('on',x===b)); $('#mg').hidden=tab!=='mel'; $('#cgrid').hidden=tab!=='ins';
-    say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap to <b>switch on</b>, <b>hold</b> for a moment. <b>Slide down</b> on a pad for less! 🎤 hold to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); if(!run) start(); } });
+    say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap to <b>switch on</b>, <b>hold</b> for a moment. <b>Slide down</b> on a pad for less! 🎤 hold to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); fxApply(); if(!run) start(); } });
   const fxSet=(el,v)=>{ ensureFX(); FX&&FX.set(el.dataset.f,v); el.classList.toggle('on',v); };
   $$('.fxp[data-f]',view).forEach(el=>{ const id=el.dataset.f; let was=false,held=false,tm=null,y0=0,base=1,drag=false;   /* tap = latch, hold = while pressed, slide up/down = strength */
     el.style.setProperty('--a',AMT[id]==null?1:AMT[id]);
@@ -749,7 +750,6 @@ R.comp=()=>{
   $('#copen').onclick=songList; $('#csave').onclick=saveCard;
   const smpLab=()=>{ const el=view.querySelector('.smp'); if(!el) return; el.classList.toggle('empty',!SMP[0]); el.querySelector('.cf').textContent=SMP[0]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[0]?'My sound · tap to play · hold to re-record':'Hold to record your voice'; };
   $$('.fxp[data-f]',view).forEach(e=>{ e.style.setProperty('--a',AMT[e.dataset.f]); if(fxl[e.dataset.f]) e.classList.add('on'); });
-  if(Object.values(fxl).some(Boolean)){ audio(); ensureFX(); FX&&Object.keys(fxl).forEach(id=>{ if(fxl[id]) FX.set(id,true); }); }
   SMP[0]=null; smpLab(); if(smpURL){ fetch(smpURL).then(r=>r.blob()).then(blobToBuf).then(b=>{ if(b){ SMP[0]=b; smpLab(); } }).catch(()=>{}); }
   paint();
 };
