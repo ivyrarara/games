@@ -281,7 +281,7 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
  .pianoWrap{max-height:42vh;min-height:110px}
 }
 .cmp{gap:10px}
-.ctabs{display:flex;align-items:center;gap:10px;flex:none}.ctabs .sp{flex:1}.ctabs .chip.on{background:var(--p);color:#fff;box-shadow:0 3px 0 #4a30c9}
+.ctabs{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:nowrap;min-width:0;max-width:100%}.ctabs>*{min-width:0}.ctabs .sp{flex:1}.ctabs .chip.on{background:var(--p);color:#fff;box-shadow:0 3px 0 #4a30c9}
 .cst{font-weight:800;color:#40385c;font-size:20px}
 .mg{flex:1;min-height:0;display:flex;gap:12px}.mg[hidden],.cgrid[hidden]{display:none}
 .mb{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -301,15 +301,14 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .cb.on .cf{background:var(--c);box-shadow:0 0 0 5px #fff,0 0 18px var(--c)}
 .cb.hit .cf{animation:cbounce .24s ease-out}
 @keyframes cbounce{40%{transform:translateY(-9px) scale(1.1)}}
-.cb.fxp{filter:none;opacity:1;touch-action:none;user-select:none;-webkit-user-select:none}
-.fxp .cf{width:min(10vh,64px);height:min(10vh,64px);font-size:min(6vh,38px);background:color-mix(in srgb,var(--c) 22%,#fff)}
+.cb.fxp{touch-action:none;user-select:none;-webkit-user-select:none}.cb.fxp.smp{filter:none;opacity:1}
+.fxp .cf{width:min(10vh,64px);height:min(10vh,64px);font-size:min(6vh,38px)}
 .fxp .cn{font-size:min(3vh,19px)}
-.fxp.on .cf{background:var(--c)}
 .fxp.rec{background:#ffe0e0;animation:recp .5s infinite alternate}.fxp.rec .cf{background:#ff3b3b}
 .fxp.empty .cf{background:#e9e4f2}
 @keyframes recp{to{box-shadow:0 6px 0 #ff3b3b}}
 .chip.lk.on{background:#ff9a2e;color:#fff;box-shadow:0 3px 0 #b86a10}
-@media (orientation:portrait){.mg{flex-direction:column}.cgrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr)}}
+@media (orientation:portrait){.ctabs{gap:6px}.ctabs .chip,.ctabs .btn{padding-left:12px!important;padding-right:12px!important;font-size:min(4.2vw,20px)}.ctabs .btn.sm{padding-top:8px;padding-bottom:8px}.mg{flex-direction:column}.cgrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr)}}
 .homebtn{position:absolute;right:16px;bottom:16px;width:max(64px,9vmin);height:max(64px,9vmin);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:max(32px,4.8vmin);text-decoration:none;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink),3px 3px 0 #2a45ff;z-index:5}
 .colbtn{right:auto;left:16px;border:3px solid var(--ink);cursor:pointer}
 .homebtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
