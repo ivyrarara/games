@@ -301,10 +301,9 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .cb.on .cf{background:var(--c);box-shadow:0 0 0 5px #fff,0 0 18px var(--c)}
 .cb.hit .cf{animation:cbounce .24s ease-out}
 @keyframes cbounce{40%{transform:translateY(-9px) scale(1.1)}}
-.cb.fxp{filter:none;opacity:1;touch-action:none;user-select:none;-webkit-user-select:none}
-.fxp .cf{width:min(10vh,64px);height:min(10vh,64px);font-size:min(6vh,38px);background:color-mix(in srgb,var(--c) 22%,#fff)}
+.cb.fxp{touch-action:none;user-select:none;-webkit-user-select:none}.cb.fxp.smp{filter:none;opacity:1}
+.fxp .cf{width:min(10vh,64px);height:min(10vh,64px);font-size:min(6vh,38px)}
 .fxp .cn{font-size:min(3vh,19px)}
-.fxp.on .cf{background:var(--c)}
 .fxp.rec{background:#ffe0e0;animation:recp .5s infinite alternate}.fxp.rec .cf{background:#ff3b3b}
 .fxp.empty .cf{background:#e9e4f2}
 @keyframes recp{to{box-shadow:0 6px 0 #ff3b3b}}
