@@ -658,7 +658,7 @@ R.comp=()=>{
     say(tab==='mel'?'Write your own tune! Tap the squares. Tap again to make it <b>long</b>.':'Tap instruments to <b>add them</b>. <b>Hold</b> a pad to twist the sound! Hold 🎤 to <b>record</b>.'); if(tab==='ins'){ audio(); ensureFX(); if(!run) start(); } });
   const setPg=p=>{ $('#mg').dataset.pg=p; $$('#pgs [data-pg]',view).forEach(b=>b.classList.toggle('on',+b.dataset.pg===p)); };
   $$('#pgs [data-pg]',view).forEach(b=>b.onclick=()=>setPg(+b.dataset.pg));
-  let lock=false; $('#fxlock').onclick=()=>{ lock=!lock; $('#fxlock').classList.toggle('on',lock); if(!lock){ fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); } };
+  let lock=true; $('#fxlock').classList.add('on'); $('#fxlock').onclick=()=>{ lock=!lock; $('#fxlock').classList.toggle('on',lock); if(!lock){ fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); } };
   const fxSet=(el,v)=>{ ensureFX(); FX&&FX.set(el.dataset.f,v); el.classList.toggle('on',v); };
   $$('.fxp[data-f]',view).forEach(el=>{ el.onpointerdown=e=>{ e.preventDefault(); if(lock) fxSet(el,!el.classList.contains('on')); else fxSet(el,true); if(!run) start(); };
     const up=()=>{ if(!lock) fxSet(el,false); }; el.onpointerup=up; el.onpointercancel=up; el.onpointerleave=up; el.oncontextmenu=e=>e.preventDefault(); });
@@ -677,7 +677,7 @@ R.comp=()=>{
     if(x.n===m){ if(x.l===1&&c%16<15){ x.l=2; cells[c+1]={n:0,l:1}; } else { x.n=0; x.l=1; } } else { x.n=m; x.l=1; }
     if(x.n){ const a=audio(); Synth.note(a,master,m,a.currentTime,.7,.45); } paint(); });
   $$('.cb[data-b]',view).forEach(el=>el.onclick=()=>{ const id=el.dataset.b; on[id]=!on[id]; el.classList.toggle('on',!!on[id]); if(on[id]&&!run) start(); info(); });
-  $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); lock=false; $('#fxlock').classList.remove('on'); fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
+  $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
   paint();
 };
 function homeMsg(){
