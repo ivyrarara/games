@@ -627,16 +627,20 @@ const CMP_CHS=[{r:48,t:[60,64,67]},{r:41,t:[53,57,60]},{r:43,t:[55,59,62]},{r:45
 const CMP_ROWS=[67,65,64,62,60], CMP_RC={60:'#ff5a5f',62:'#ff9a2e',64:'#f7c600',65:'#2fbf71',67:'#2a7bff'};
 R.comp=()=>{
   const STEP=.27, N=64, NC=32, on={}; let tab='mel', run=false, step=0, nextT=0, tid=null;
-  S.comp=S.comp||{}; let cells=Array.isArray(S.comp.cells)&&S.comp.cells.length>=16?S.comp.cells.slice(0,NC):[]; while(cells.length<NC) cells.push({n:0,l:1});
+  S.comp=S.comp||{}; if(!Array.isArray(S.comp.slots)) S.comp.slots=[Array.isArray(S.comp.cells)?{cells:S.comp.cells,inst:[]}:null,null,null,null,null];
+  while(S.comp.slots.length<5) S.comp.slots.push(null); if(!(S.comp.cur>=0&&S.comp.cur<5)) S.comp.cur=0;
+  const SLOT=S.comp.slots[S.comp.cur], SEM=['🌟','🌈','🍀','🚀','🐣'];
+  let cells=SLOT&&Array.isArray(SLOT.cells)&&SLOT.cells.length>=16?SLOT.cells.slice(0,NC).map(x=>({n:x.n||0,l:x.l||1})):[]; while(cells.length<NC) cells.push({n:0,l:1});
   const mgHTML=()=>[0,1,2,3].map(h=>`<div class="mb">${CMP_ROWS.map(m=>`<div class="mr"><b class="ml" style="color:${CMP_RC[m]}">${nname(m)}</b>${Array.from({length:8},(_,k)=>{ const c=h*8+k; return `<button class="mc" data-c="${c}" data-m="${m}" style="--c:${CMP_RC[m]}"></button>`; }).join('')}</div>`).join('')}</div>`).join('');
   view.innerHTML=`<div class="scr cmp">${TUT('Write your own tune! Tap the squares. Tap again to make it <b>long</b>.')}
-   <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><span class="cst" id="cst"></span><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
+   <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><button class="chip" id="cslot">${SEM[S.comp.cur]} ${S.comp.cur+1}/5</button><span class="cst" id="cst"></span><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
    <div class="mg" id="mg">${mgHTML()}</div>
    <div class="cgrid" id="cgrid" hidden>${CMP_INST.map(b=>`<button class="cb" data-b="${b.id}" style="--c:${b.c}"><span class="cf">${b.e}</span><b class="cn">${b.n}</b></button>`).join('')}${FXP.map(f=>`<button class="cb fxp" data-f="${f.id}" style="--c:${f.c}"><span class="cf">${f.e}</span><b class="cn">${f.n}</b></button>`).join('')}${[0].map(i=>`<button class="cb fxp smp empty" data-s="${i}" style="--c:${['#ff5a5f','#2a7bff','#2fbf71','#8a55e6'][i]}"><span class="cf">🎤</span><b class="cn">Hold to record</b></button>`).join('')}</div></div>`;
   const cellEl=(c,m)=>view.querySelector(`.mc[data-c="${c}"][data-m="${m}"]`);
+  const persist=()=>{ const has=cells.some(x=>x.n)||Object.values(on).some(Boolean); S.comp.slots[S.comp.cur]=has?{cells:cells.map(x=>({n:x.n,l:x.l})),inst:Object.keys(on).filter(k=>on[k])}:null; S.comp.cells=cells; save(); };
   const paint=()=>{ $$('.mc',view).forEach(e=>{ e.classList.remove('on','lg','tl'); });
     cells.forEach((x,c)=>{ if(!x.n) return; const e=cellEl(c,x.n); if(e){ e.classList.add('on'); if(x.l===2){ e.classList.add('lg'); const t=cellEl(c+1,x.n); if(t) t.classList.add('tl'); } } });
-    S.comp.cells=cells; save(); };
+    persist(); };
   const pulse=id=>{ const e=view.querySelector(`[data-b="${id}"]`); if(e){ e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); } };
   const cnt=()=>Object.values(on).filter(Boolean).length;
   const info=()=>{ const n=cnt(), st=n>=8?3:n>=5?2:n>=3?1:0; $('#cst').textContent=n?`${n}/8 ${'⭐'.repeat(st)}`:''; if(st>(S.stars.comp||0)){ S.stars.comp=st; save(); toast('New star! ⭐'); sfxGood(); } };
@@ -679,12 +683,16 @@ R.comp=()=>{
     const x=cells[c]; let prev=cells[c].n;
     if(x.n===m){ if(x.l===1&&c%8<7){ x.l=2; cells[c+1]={n:0,l:1}; } else { x.n=0; x.l=1; } } else { x.n=m; x.l=1; }
     if(x.n){ const a=audio(); Synth.note(a,master,m,a.currentTime,.7,.45); } paint(); });
-  const setInst=(el,v)=>{ const id=el.dataset.b; on[id]=v; el.classList.toggle('on',v); if(v&&!run) start(); info(); };
+  const setInst=(el,v)=>{ const id=el.dataset.b; on[id]=v; el.classList.toggle('on',v); if(v&&!run) start(); info(); persist(); };
   $$('.cb[data-b]',view).forEach(el=>{ let was=false,held=false,tm=null;   /* tap = latch on/off, hold = only while pressed */
     el.onpointerdown=e=>{ e.preventDefault(); was=!!on[el.dataset.b]; held=false; if(!was) setInst(el,true); tm=setTimeout(()=>{ held=true; },260); };
     const up=()=>{ if(tm===null) return; clearTimeout(tm); tm=null; setInst(el,held?was:!was); };
     el.onpointerup=up; el.onpointercancel=up; el.oncontextmenu=e=>e.preventDefault(); });
-  $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>{ e.classList.remove('on'); e.style.setProperty('--a',1); if(FX) FX.amt(e.dataset.f,1); }); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record your voice'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
+  $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>{ e.classList.remove('on'); e.style.setProperty('--a',1); if(FX) FX.amt(e.dataset.f,1); }); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record your voice'; }); persist(); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
+  (SLOT&&SLOT.inst||[]).forEach(id=>{ on[id]=true; const e=view.querySelector(`.cb[data-b="${id}"]`); if(e) e.classList.add('on'); }); info();
+  $('#cslot').onclick=()=>{ sfxTap(); const L=[0,1,2,3,4].map(i=>{ const sl=S.comp.slots[i], n=sl?sl.cells.filter(x=>x.n).length:0, ni=sl?(sl.inst||[]).length:0; return `<button class="cho" data-sl="${i}" style="min-width:104px;max-width:130px;${i===S.comp.cur?'outline:4px solid var(--p);outline-offset:2px':''}"><span style="font-size:38px">${SEM[i]}</span><b>Song ${i+1}</b><small>${sl?n+' notes'+(ni?' · '+ni+' 🎶':''):'Empty'}</small></button>`; }).join('');
+    showCard(`<h2>My songs 🎵</h2><p>Keep up to <b>5</b> songs! Everything saves by itself.</p><div class="choices" style="margin-top:6px">${L}</div>`,[{t:'Close',cls:'btn alt'}]);
+    $$('[data-sl]',ov).forEach(b=>b.onclick=()=>{ const i=+b.dataset.sl; ov.classList.remove('on'); if(i===S.comp.cur) return; persist(); S.comp.cur=i; save(); go('comp'); }); };
   paint();
 };
 function homeMsg(){
