@@ -212,6 +212,7 @@ svg.staff .acc{fill:none;stroke:#2a2a44;stroke-width:2.6;stroke-linecap:round}
 .card{background:var(--card);border-radius:30px;padding:20px 24px;max-width:min(560px,100%);max-height:100%;overflow:auto;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.2);display:flex;flex-direction:column;gap:10px;align-items:center;animation:pop .35s}
 @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
 .card h2{margin:0;font-size:34px}
+.slist{display:flex;flex-direction:column;gap:6px;width:min(340px,82vw)}.srow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 3px 0 #cdbfa0;text-align:left;font-size:18px}.srow .se{font-size:28px}.srow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow small{font-size:14px;color:#8a8298}.srow em{font-style:normal;font-size:12px;background:var(--p);color:#fff;border-radius:10px;padding:2px 8px}
 .card p{margin:0;font:600 19px/1.35 system-ui,sans-serif;color:#4a4468}
 .card .stars{font-size:54px;letter-spacing:4px}
 .card .stars i{display:inline-block;font-style:normal;animation:pop .5s backwards}
@@ -429,6 +430,7 @@ async function micRec(){ try{ micStream=micStream||await navigator.mediaDevices.
 async function blobToBuf(blob){ const a=audio(), buf=await a.decodeAudioData(await blob.arrayBuffer()); const d=buf.getChannelData(0); let st=0; while(st<d.length&&Math.abs(d[st])<.03) st++;
   st=Math.max(0,st-Math.floor(buf.sampleRate*.02)); const len=Math.min(d.length-st,Math.floor(buf.sampleRate*3)); if(len<buf.sampleRate*.08) return null;
   const out=a.createBuffer(1,len,buf.sampleRate); out.getChannelData(0).set(d.subarray(st,st+len)); return out; }
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const blobURL=b=>new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(b); });
 function smpPlay(i){ const b=SMP[i]; if(!b) return; const a=audio(), s=a.createBufferSource(), g=a.createGain(); s.buffer=b; g.gain.value=1.2; s.connect(g); g.connect(master); s.start(); }
 const Q=[], timers=[];
@@ -628,20 +630,24 @@ const CMP_CHS=[{r:48,t:[60,64,67]},{r:41,t:[53,57,60]},{r:43,t:[55,59,62]},{r:45
 const CMP_ROWS=[67,65,64,62,60], CMP_RC={60:'#ff5a5f',62:'#ff9a2e',64:'#f7c600',65:'#2fbf71',67:'#2a7bff'};
 R.comp=()=>{
   const STEP=.27, N=64, NC=32, on={}; let tab='mel', run=false, step=0, nextT=0, tid=null;
-  S.comp=S.comp||{}; if(!Array.isArray(S.comp.slots)) S.comp.slots=[Array.isArray(S.comp.cells)?{cells:S.comp.cells,inst:[]}:null,null,null,null,null];
-  while(S.comp.slots.length<5) S.comp.slots.push(null); if(!(S.comp.cur>=0&&S.comp.cur<5)) S.comp.cur=0;
-  const SLOT=S.comp.slots[S.comp.cur], SEM=['🌟','🌈','🍀','🚀','🐣'];
+  S.comp=S.comp||{};
+  if(!Array.isArray(S.comp.songs)){ const old=Array.isArray(S.comp.slots)?S.comp.slots:[]; S.comp.songs=[0,1,2,3,4].map(k=>old[k]?{...old[k],name:'Song '+(k+1)}:null); const c=S.comp.cur>=0?S.comp.cur:0;
+    S.comp.draft=old[c]||(Array.isArray(S.comp.cells)?{cells:S.comp.cells,inst:[]}:null); S.comp.link=old[c]?c:-1; delete S.comp.slots; delete S.comp.cur; }
+  while(S.comp.songs.length<5) S.comp.songs.push(null); if(!(S.comp.link>=0&&S.comp.link<5&&S.comp.songs[S.comp.link])) S.comp.link=-1;
+  const SLOT=S.comp.draft, SEM=['🌟','🌈','🍀','🚀','🐣'];
   const fxl={}; ((SLOT&&SLOT.fx)||[]).forEach(id=>fxl[id]=true); let smpURL=(SLOT&&SLOT.smp)||null;
   FXP.forEach(f=>{ const v=SLOT&&SLOT.amt&&SLOT.amt[f.id]; AMT[f.id]=v==null?1:v; if(FX) FX.amt(f.id,AMT[f.id]); });
   let cells=SLOT&&Array.isArray(SLOT.cells)&&SLOT.cells.length>=16?SLOT.cells.slice(0,NC).map(x=>({n:x.n||0,l:x.l||1})):[]; while(cells.length<NC) cells.push({n:0,l:1});
   const mgHTML=()=>[0,1,2,3].map(h=>`<div class="mb">${CMP_ROWS.map(m=>`<div class="mr"><b class="ml" style="color:${CMP_RC[m]}">${nname(m)}</b>${Array.from({length:8},(_,k)=>{ const c=h*8+k; return `<button class="mc" data-c="${c}" data-m="${m}" style="--c:${CMP_RC[m]}"></button>`; }).join('')}</div>`).join('')}</div>`).join('');
   view.innerHTML=`<div class="scr cmp">${TUT('Write your own tune! Tap the squares. Tap again to make it <b>long</b>.')}
-   <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><button class="chip" id="cslot">${SEM[S.comp.cur]} ${S.comp.cur+1}/5</button><span class="cst" id="cst"></span><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
+   <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><button class="chip" id="copen" title="Songs">📂</button><button class="chip" id="csave" title="Save">💾</button><span class="cst" id="cst"></span><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
    <div class="mg" id="mg">${mgHTML()}</div>
    <div class="cgrid" id="cgrid" hidden>${CMP_INST.map(b=>`<button class="cb" data-b="${b.id}" style="--c:${b.c}"><span class="cf">${b.e}</span><b class="cn">${b.n}</b></button>`).join('')}${FXP.map(f=>`<button class="cb fxp" data-f="${f.id}" style="--c:${f.c}"><span class="cf">${f.e}</span><b class="cn">${f.n}</b></button>`).join('')}${[0].map(i=>`<button class="cb fxp smp empty" data-s="${i}" style="--c:${['#ff5a5f','#2a7bff','#2fbf71','#8a55e6'][i]}"><span class="cf">🎤</span><b class="cn">Hold to record</b></button>`).join('')}</div></div>`;
   const cellEl=(c,m)=>view.querySelector(`.mc[data-c="${c}"][data-m="${m}"]`);
-  const persist=()=>{ const fxon=Object.keys(fxl).filter(k=>fxl[k]), amt={}; FXP.forEach(f=>{ if(AMT[f.id]!=null&&AMT[f.id]!==1) amt[f.id]=Math.round(AMT[f.id]*100)/100; });
-    const has=cells.some(x=>x.n)||Object.values(on).some(Boolean)||fxon.length||smpURL||Object.keys(amt).length; S.comp.slots[S.comp.cur]=has?{cells:cells.map(x=>({n:x.n,l:x.l})),inst:Object.keys(on).filter(k=>on[k]),fx:fxon,amt,smp:smpURL}:null; S.comp.cells=cells; save(); };
+  const snap=()=>{ const amt={}; FXP.forEach(f=>{ if(AMT[f.id]!=null&&AMT[f.id]!==1) amt[f.id]=Math.round(AMT[f.id]*100)/100; });
+    return {cells:cells.map(x=>({n:x.n,l:x.l})),inst:Object.keys(on).filter(k=>on[k]),fx:Object.keys(fxl).filter(k=>fxl[k]),amt,smp:smpURL}; };
+  const hasAny=o=>o&&(o.cells.some(x=>x.n)||o.inst.length||o.fx.length||o.smp||Object.keys(o.amt).length);
+  const persist=()=>{ const o=snap(); S.comp.draft=hasAny(o)?o:null; save(); };
   const paint=()=>{ $$('.mc',view).forEach(e=>{ e.classList.remove('on','lg','tl'); });
     cells.forEach((x,c)=>{ if(!x.n) return; const e=cellEl(c,x.n); if(e){ e.classList.add('on'); if(x.l===2){ e.classList.add('lg'); const t=cellEl(c+1,x.n); if(t) t.classList.add('tl'); } } });
     persist(); };
@@ -694,13 +700,24 @@ R.comp=()=>{
     el.onpointerup=up; el.onpointercancel=up; el.oncontextmenu=e=>e.preventDefault(); });
   $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>{ e.classList.remove('on'); e.style.setProperty('--a',1); AMT[e.dataset.f]=1; if(FX) FX.amt(e.dataset.f,1); }); Object.keys(fxl).forEach(k=>delete fxl[k]); smpURL=null; SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record your voice'; }); persist(); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
   (SLOT&&SLOT.inst||[]).forEach(id=>{ on[id]=true; const e=view.querySelector(`.cb[data-b="${id}"]`); if(e) e.classList.add('on'); }); info();
-  $('#cslot').onclick=()=>{ sfxTap(); const L=[0,1,2,3,4].map(i=>{ const sl=S.comp.slots[i], n=sl?sl.cells.filter(x=>x.n).length:0, ni=sl?(sl.inst||[]).length:0; return `<button class="cho" data-sl="${i}" style="min-width:104px;max-width:130px;${i===S.comp.cur?'outline:4px solid var(--p);outline-offset:2px':''}"><span style="font-size:38px">${SEM[i]}</span><b>Song ${i+1}</b><small>${sl?n+' notes'+(ni?' · '+ni+' 🎶':''):'Empty'}</small></button>`; }).join('');
-    showCard(`<h2>My songs 🎵</h2><p>Keep up to <b>5</b> songs! Everything saves by itself.</p><div class="choices" style="margin-top:6px">${L}</div>`,[{t:'Close',cls:'btn alt'}]);
-    $$('[data-sl]',ov).forEach(b=>b.onclick=()=>{ const i=+b.dataset.sl; ov.classList.remove('on'); if(i===S.comp.cur) return; persist(); S.comp.cur=i; save(); go('comp'); }); };
-  const smpLab=()=>{ const el=view.querySelector('.smp'); if(!el) return; el.classList.toggle('empty',!SMP[0]); el.querySelector('.cf').textContent=SMP[0]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[0]?'My sound · tap to play · hold to re-record':'Hold to record your voice'; };
-  $$('.fxp[data-f]',view).forEach(e=>{ e.style.setProperty('--a',AMT[e.dataset.f]); if(fxl[e.dataset.f]) e.classList.add('on'); });
-  if(Object.values(fxl).some(Boolean)){ audio(); ensureFX(); FX&&Object.keys(fxl).forEach(id=>{ if(fxl[id]) FX.set(id,true); }); }
-  SMP[0]=null; smpLab(); if(smpURL){ fetch(smpURL).then(r=>r.blob()).then(blobToBuf).then(b=>{ if(b){ SMP[0]=b; smpLab(); } }).catch(()=>{}); }
+  const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const dirty=()=>{ const o=snap(); if(!hasAny(o)) return false; const L=S.comp.songs[S.comp.link]; return !L||!same(o,{cells:L.cells,inst:L.inst||[],fx:L.fx||[],amt:L.amt||{},smp:L.smp||null}); };
+  const loadSong=i=>{ const L=i>=0?S.comp.songs[i]:null; S.comp.draft=L?JSON.parse(JSON.stringify({cells:L.cells,inst:L.inst||[],fx:L.fx||[],amt:L.amt||{},smp:L.smp||null})):null; S.comp.link=i; save(); go('comp'); };
+  const songList=()=>{ sfxTap(); const L=[0,1,2,3,4].map(i=>{ const sl=S.comp.songs[i], n=sl?sl.cells.filter(x=>x.n).length:0; return `<button class="cho" data-sl="${i}" style="min-width:104px;max-width:132px;position:relative;${i===S.comp.link?'outline:4px solid var(--p);outline-offset:2px':''}"><span style="font-size:36px">${SEM[i]}</span><b style="max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${sl?esc(sl.name):'Empty'}</b><small>${sl?n+' notes':'—'}</small>${sl?`<i data-del="${i}" style="position:absolute;right:6px;top:4px;font:700 18px system-ui;color:#b0a8c0">✕</i>`:''}</button>`; }).join('');
+    showCard(`<h2>My songs 📂</h2><p>Tap a song to open it.</p><div class="choices" style="margin-top:6px">${L}</div>`,[{t:'➕ New song',cls:'btn go',keep:1,go:()=>openThen(-1)},{t:'Close',cls:'btn alt'}]);
+    $$('[data-sl]',ov).forEach(b=>b.onclick=ev=>{ const i=+b.dataset.sl, d=ev.target.closest('[data-del]');
+      if(d){ ev.stopPropagation(); if(d.dataset.arm){ S.comp.songs[i]=null; if(S.comp.link===i) S.comp.link=-1; save(); songList(); } else { d.dataset.arm=1; d.textContent='Delete?'; d.style.color='#e5484d'; } return; }
+      if(!S.comp.songs[i]) return; openThen(i); }); };
+  const openThen=i=>{ if(!dirty()){ ov.classList.remove('on'); loadSong(i); return; }
+    showCard('<h2>Open another song?</h2><p>Your current tune is <b>not saved</b> yet.</p>',[{t:'💾 Save first',cls:'btn go',keep:1,go:()=>saveCard()},{t:'Open anyway',cls:'btn alt',go:()=>loadSong(i)},{t:'Cancel',cls:'btn alt'}]); };
+  const saveCard=()=>{ sfxTap(); if(!hasAny(snap())){ say('Make a tune first! 🎼'); return; }
+    const cur=S.comp.songs[S.comp.link], def=cur?cur.name:''; let armed=-1;
+    const row=i=>{ const sl=S.comp.songs[i], n=sl?sl.cells.filter(x=>x.n).length:0; return `<button class="srow" data-sl="${i}"><span class="se">${SEM[i]}</span><b>${sl?esc(sl.name):'Empty slot'}</b><small>${sl?n+' notes':'tap to save here'}</small>${i===S.comp.link?'<em>editing</em>':''}</button>`; };
+    showCard(`<h2>Save song 💾</h2><input id="sname" maxlength="16" placeholder="Song name" value="${esc(def)}" style="font-size:22px;font-weight:800;font-family:inherit;color:var(--ink);padding:10px 14px;border-radius:16px;border:3px solid #d9d2ee;width:min(320px,80vw);text-align:center"><div style="margin:4px 0 0;font-weight:800;font-size:18px;color:#8a8298">Saved songs</div><div class="slist">${[0,1,2,3,4].map(row).join('')}</div>`,[{t:'Cancel',cls:'btn alt'}]);
+    $$('[data-sl]',ov).forEach(b=>b.onclick=()=>{ const i=+b.dataset.sl, sl=S.comp.songs[i];
+      if(sl&&i!==S.comp.link&&armed!==i){ armed=i; const sm=b.querySelector('small'); sm.textContent='Tap again to replace'; sm.style.color='#e5484d'; return; }
+      const nm=($('#sname').value||'').trim()||('Song '+(i+1)); S.comp.songs[i]={name:nm,...JSON.parse(JSON.stringify(snap()))}; S.comp.link=i; save(); ov.classList.remove('on'); sfxGood(); toast('Saved! 💾'); }); };
+  $('#copen').onclick=songList; $('#csave').onclick=saveCard;
   paint();
 };
 function homeMsg(){
