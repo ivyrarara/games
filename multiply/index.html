@@ -1226,6 +1226,7 @@ const css=document.createElement('style'); css.textContent=`
 .sv .bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
 .sv .bank button{border:3px solid var(--edge);border-radius:12px;background:#fff;font-size:22px;min-width:64px;height:46px;cursor:pointer}.sv .bank button.sh{animation:svsh .35s}
 .sv .stp.g2{grid-template-columns:1fr 1fr}.sv .stp{display:grid;gap:8px;margin:8px 0}.sv .stp button{text-align:left;font-size:20px;padding:12px 14px}.sv .stp small{display:block;font-size:14px;opacity:.7}
+@media (max-height:540px) and (min-width:700px){.sv .pad{grid-template-columns:repeat(13,1fr)}.sv .pad .ok{grid-column:span 2}.sv .pad button{height:34px}.sv .txt svg{max-height:52px}}
 @media (max-height:540px){.sv .txt{font-size:19px;line-height:1.7;padding:4px 10px;margin:4px 0}.sv .opt{font-size:20px;padding:8px 4px}.sv .pad button{height:38px;font-size:19px}.sv .eq{font-size:25px;margin:2px 0}.sv .ins{margin:2px 0;font-size:16px}.sv .nb .sl{font-size:18px;line-height:1.9}.sv .bank button{height:38px;font-size:19px;min-width:54px}.sv .stp{gap:5px}.sv .stp button{padding:7px 12px;font-size:18px}}
 `; document.head.appendChild(css);
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1286,6 +1287,8 @@ function whyOpts(P,st){ return shuf(['×','+','−'].map(o=>({o,t:o===st.o&&st.w
 /* ---------- 2학년 2학기 개념 문제: 정답 고르기/쓰기 → 왜? ---------- */
 const sh2=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=ri(0,i);[b[i],b[j]]=[b[j],b[i]];}return b;};
 const UN={
+ ad10:{g:'1b',n:'10을 만들어 더하기',e:'🔟',d:'7 + 7 → 7 + 3 + 4'},
+ sb10:{g:'1b',n:'10을 만들어 빼기',e:'🔟',d:'12 − 7 → 10 − 7 + 2'},
  m1:{g:'1a',n:'여러 가지 모양',e:'📦',d:'네모·세모·원 모양'},
  n50:{g:'1a',n:'50까지의 수',e:'5️⃣',d:'모으기·가르기·비교'},
  p1:{g:'1a',n:'덧셈과 뺄셈',e:'➕',d:'10 단위 · 이야기 문제'},
@@ -1303,7 +1306,29 @@ const KD=['','일','이','삼','사','오','육','칠','팔','구'];
 const ANI={오리:2,강아지:4,토끼:4,사자:4,비둘기:2,기린:4};
 const SINO=['','','이십','삼십','사십','오십','육십','칠십','팔십','구십'],NAT=['','','스물','서른','마흔','쉰','예순','일흔','여든','아흔'];
 const MS={상자:['주사위','교과서','과자상자'],원기둥:['북','딱풀','참치캔'],공:['사과','공','구슬']};
+/* 10칸 틀 그림 */
+function tfSVG(cells,x,y,col){ let o=''; for(let i=0;i<10;i++){ const cx=x+(i%5)*26,cy=y+Math.floor(i/5)*26; const c=cells[i]||{}; o+='<rect x="'+cx+'" y="'+cy+'" width="24" height="24" rx="4" fill="'+(c.k==='ghost'?'#f2f2f2':'#fff')+'" stroke="'+(c.k==='hl'?'#d93025':'#c9bfa0')+'" stroke-width="'+(c.k==='hl'?3:1.5)+'"/>'; if(c.k==='dot'||c.k==='hl'||c.k==='mv') o+='<circle cx="'+(cx+12)+'" cy="'+(cy+12)+'" r="9" fill="'+(c.k==='mv'?'#f59e0b':c.c||col)+'"/>'; } return o; }
+const mkCells=(arr)=>Array.from({length:10},(_,i)=>arr[i]||null);
+const CI10={
+ add(a,b,ci){ const need=10-a, A=[],B=[]; for(let i=0;i<a;i++) A.push({k:'dot',c:'#3b6fd8'}); for(let i=0;i<b;i++) B.push(i<need?(ci>=2?{k:'ghost'}:{k:'hl',c:'#f59e0b'}):{k:'dot',c:'#f59e0b'});
+   if(ci>=2) for(let i=0;i<need;i++) A.push({k:'mv'});
+   return '<svg viewBox="0 0 300 64" style="width:100%;max-width:340px;display:block;margin:2px auto"><text x="2" y="38" font-size="11" fill="#555">'+a+'</text>'+tfSVG(mkCells(A),14,6)+'<text x="150" y="38" font-size="13" fill="#555">+</text>'+tfSVG(mkCells(B),166,6)+'</svg>'; },
+ sub(x,y,ci){ const A=[],B=[]; for(let i=0;i<10;i++) A.push(ci>=1&&i>=10-y?{k:ci>=2?'ghost':'hl',c:'#3b6fd8'}:{k:'dot',c:'#3b6fd8'}); if(ci<1) for(let i=0;i<10;i++) A[i]={k:'dot',c:'#3b6fd8'}; for(let i=0;i<x-10;i++) B.push({k:'dot',c:'#3b6fd8'});
+   return '<svg viewBox="0 0 300 64" style="width:100%;max-width:340px;display:block;margin:2px auto"><text x="2" y="38" font-size="11" fill="#555">10</text>'+tfSVG(mkCells(A),14,6)+'<text x="150" y="38" font-size="13" fill="#555">+</text>'+tfSVG(mkCells(B),166,6)+'</svg>'; }
+};
 const CI={
+ ad10:[
+  ()=>{ let a,b; do{ a=ri(2,9);b=ri(2,9); }while(a+b<=10||a===9&&b<2); const need=10-a,rest=b-need;
+    return{t:'seq',q:'<b>'+a+' + '+b+' = □</b><br><small>10을 만들어서 더해요</small>',vis:ci=>CI10.add(a,b,ci),ans:a+b,u:'',h:'앞의 수가 10이 되도록 뒤의 수를 나눠요',
+      seq:[{p:a+'을(를) 10으로 만들려면 몇이 더 필요할까요?',ans:need,line:a+' + '+need+' = 10을 만들어요'},{p:b+'을(를) '+need+'와(과) □(으)로 가르면?',ans:rest,line:b+' = '+need+' + '+rest},{p:a+' + '+need+' = □',ans:10,line:a+' + '+need+' = 10'},{p:'10 + '+rest+' = □',ans:a+b,line:'10 + '+rest+' = '+(a+b)}],
+      why:{ok:a+'에 '+need+'을(를) 더해 먼저 10을 만들고, 남은 '+rest+'을(를) 더하면 쉬워요 ('+a+'+'+need+'+'+rest+')',bad:['앞의 수만 계산하면 돼요','뒤의 수에서 10을 빼요']}}}
+ ],
+ sb10:[
+  ()=>{ let x,y; do{ x=ri(11,18); y=ri(x-9,9); }while(y<=x-10||y>9); const r=x-10;
+    return{t:'seq',q:'<b>'+x+' − '+y+' = □</b><br><small>10에서 먼저 빼요</small>',vis:ci=>CI10.sub(x,y,ci),ans:x-y,u:'',h:'십의 자리 10에서 먼저 빼고, 남은 일의 자리를 더해요',
+      seq:[{p:x+'을(를) 10과 □(으)로 가르면?',ans:r,line:x+' = 10 + '+r},{p:'10 − '+y+' = □',ans:10-y,line:'10 − '+y+' = '+(10-y)},{p:(10-y)+' + '+r+' = □',ans:x-y,line:(10-y)+' + '+r+' = '+(x-y)}],
+      why:{ok:x+'을(를) 10과 '+r+'로 나눠서 10에서 '+y+'을(를) 먼저 빼고, 남은 '+(10-y)+'에 '+r+'을(를) 더해요',bad:['일의 자리끼리 거꾸로 빼요','10을 빼지 않고 그대로 써요']}}}
+ ],
  add2:[
   ()=>CI.add[3](),
   ()=>{ const y=ri(25,89),xs=[ri(200,480),ri(200,480),ri(200,480)].map(v=>v+(y%10)-(v%10)+(Math.random()<.7?-ri(1,y%10||1):0)); const bad=xs.map(v=>Math.max(v,y+110));
@@ -1433,9 +1458,9 @@ const CI={
  ]
 };
 function buildC(u){ const it=CI[u][ri(0,CI[u].length-1)](); const w=sh2([{o:'ok',t:it.why.ok},{o:'b0',t:it.why.bad[0]},{o:'b1',t:it.why.bad[1]}]);
-  return{kind:'c',it,phase:'cq',wopts:w,wbad:[],fail:0,hint:'',note:'',cbad:[]}; }
+  return{kind:'c',it,phase:'cq',wopts:w,wbad:[],fail:0,hint:'',note:'',cbad:[],ci:0}; }
 function buildU(u){ if(u==='add2'&&Math.random()<.55) return build(1,['s2']);  if(u==='p1'&&Math.random()<.5) return build(1,['s0']); if(u==='p2'&&Math.random()<.6) return build(1,['s0b']);  if(u==='add'&&Math.random()<.5) return build(1,['s2']); if(u==='a2'&&Math.random()<.5) return build(1,['s1']); return buildC(u); }
-const CUR={1:[{s:'1학기',u:[['2','m1'],['3','p1'],['4','cmp'],['5','n50']]},{s:'2학기',u:[['1','n100'],['4','p2'],['5','clk']]}],
+const CUR={1:[{s:'1학기',u:[['2','m1'],['3','p1'],['4','cmp'],['5','n50']]},{s:'2학기',u:[['1','n100'],['4','p2'],['5','clk'],['연습','ad10'],['연습','sb10']]}],
  2:[{s:'1학기',u:[['1','n3'],['2','shp'],['3','a2'],['5','cls'],['6','mu']]},{s:'2학기',u:[['2','add'],['3','len'],['4','add2'],['5','frc']]}],
  3:[{s:'1학기',u:[['4',1],['4',2],['4',3]]}]};
 const gradeOf=u=>{ for(const g of [1,2,3]) for(const sm of CUR[g]) for(const [,k] of sm.u) if(k===u) return g; return 0; };
@@ -1479,10 +1504,10 @@ function draw(){
   const dots=[0,1,2,3,4].map(k=>k<S.i?'●':k===S.i?'◉':'○').join('');
   let h='<div class="sv"><div class="hd"><span>🧩 '+S.title+' <span class="dots">'+dots+'</span></span><button class="lv" style="padding:4px 12px;font-size:16px" data-sv="menu">메뉴</button></div>';
   if(P.kind==='c'){ const it=P.it;
-    h+='<div class="txt" style="line-height:1.7">'+it.q+'</div>';
+    h+='<div class="txt" style="line-height:1.7">'+it.q+(it.vis?it.vis(P.ci):'')+(it.t==='seq'?it.seq.slice(0,P.ci).map(z=>'<div style="font-size:19px;color:#2f8f4e">✔ '+z.line+'</div>').join(''):'')+'</div>';
     if(P.phase==='cq'){
       if(it.t==='pick') h+='<div class="ins">답을 골라요</div><div class="opts" style="grid-template-columns:repeat('+Math.min(3,it.opts.length)+',1fr)">'+it.opts.map(o=>'<button class="opt'+(P.cbad.includes(o)?' bad':'')+'" data-sv="cp" data-v="'+o+'" style="font-size:21px">'+o+'</button>').join('')+'</div>';
-      else h+='<div class="ins">답을 써요</div><div class="eq">답: <b>'+(S.val||'&nbsp;')+'</b> '+(it.u||'')+'</div><div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-sv="k" data-n="'+n+'">'+n+'</button>').join('')+'<button data-sv="bs">⌫</button><button class="ok" data-sv="cchk">확인</button></div>'; }
+      else h+='<div class="ins">'+(it.t==="seq"?(P.ci+1)+'단계 · '+it.seq[P.ci].p:'답을 써요')+'</div><div class="eq">답: <b>'+(S.val||'&nbsp;')+'</b> '+(it.u||'')+'</div><div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(n=>'<button data-sv="k" data-n="'+n+'">'+n+'</button>').join('')+'<button data-sv="bs">⌫</button><button class="ok" data-sv="cchk">확인</button></div>'; }
     if(P.phase==='cwhy') h+='<div class="done" style="margin:4px 0">정답: <b>'+it.ans+(it.u||'')+'</b> ⭕</div><div class="ins">왜 그렇게 풀었을까요?</div><div class="stp">'+P.wopts.map(w=>'<button class="lv'+(P.wbad.includes(w.o)?' opt bad':'')+'" data-sv="cw" data-o="'+w.o+'" style="font-size:18px;padding:9px 12px;text-align:left">'+w.t+'</button>').join('')+'</div>';
     if(P.phase==='cfin') h+='<div class="done">잘했어요! 🎉</div><div class="hint" style="background:#e8f7ec;border-color:#2f8f4e">🗣 설명할 수 있어요: '+it.why.ok+'</div><button class="go" data-sv="next">'+(S.i>=4?'결과 보기':'다음 문제')+'</button>';
     if(P.hint) h+='<div class="hint">💡 '+P.hint+'</div>';
@@ -1521,7 +1546,9 @@ function onClick(e){
     if(a==='cp'&&P.phase==='cq'){ if(t.dataset.v===String(it.ans)){ good(); } else{ P.cbad.push(t.dataset.v); bad(); draw(); } return; }
     if(a==='k'&&P.phase==='cq'){ if(S.val.length<4){ S.val+=t.dataset.n; sfx.key(); draw(); } return; }
     if(a==='bs'&&P.phase==='cq'){ S.val=S.val.slice(0,-1); draw(); return; }
-    if(a==='cchk'&&P.phase==='cq'){ if(+S.val===it.ans) good(); else{ S.val=''; bad(); if(P.fail>=3){ P.hint='정답은 '+it.ans+' 이에요'; S.val=String(it.ans); } draw(); } return; }
+    if(a==='cchk'&&P.phase==='cq'){ const cur=it.t==='seq'?it.seq[P.ci].ans:it.ans;
+      if(+S.val===cur){ if(it.t==='seq'&&P.ci<it.seq.length-1){ sfx.step(); P.ci++; S.val=''; P.fail=0; P.hint=''; draw(); } else good(); }
+      else{ S.val=''; bad(); if(P.fail>=3){ P.hint='정답은 '+cur+' 이에요'; S.val=String(cur); } draw(); } return; }
     if(a==='cw'&&P.phase==='cwhy'){ if(t.dataset.o==='ok'){ sfx.ok(); P.phase='cfin'; S.solved++; const m=LS.get('mult.sv',null)||{n:0}; m.n=(m.n||0)+1; LS.set('mult.sv',m); burst(10); draw(); } else{ S.mist++; sfx.no(); P.wbad.push(t.dataset.o); P.hint='문제를 풀 때 어떤 수를 어떻게 썼는지 떠올려 봐요'; draw(); } return; }
     if(a==='next'){ S.i++; if(S.i>=5){ finish(); return; } S.P=buildU(S.u); S.val=''; draw(); return; }
     return;
