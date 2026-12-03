@@ -732,8 +732,8 @@ R.comp=()=>{
   const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
   const dirty=()=>{ const o=snap(); if(!hasAny(o)) return false; const L=S.comp.songs[S.comp.link]; return !L||!same(o,{cells:L.cells,inst:L.inst||[],fx:L.fx||[],amt:L.amt||{},vol:L.vol||{},smp:L.smp||null}); };
   const loadSong=i=>{ const L=i>=0?S.comp.songs[i]:null; S.comp.draft=L?JSON.parse(JSON.stringify({cells:L.cells,inst:L.inst||[],fx:L.fx||[],amt:L.amt||{},vol:L.vol||{},smp:L.smp||null})):null; S.comp.link=i; save(); go('comp'); };
-  const songList=()=>{ sfxTap(); const L=[0,1,2,3,4].map(i=>{ const sl=S.comp.songs[i], n=sl?sl.cells.filter(x=>x.n).length:0; return `<button class="srow${sl?'':' emp'}" data-sl="${i}"><span class="se">${SEM[i]}</span><b>${sl?esc(sl.name):'Empty slot'}</b><small>${sl?n+' notes':'—'}</small>${i===S.comp.link?'<em>editing</em>':''}${sl?`<i class="sdel" data-del="${i}">✕</i>`:''}</button>`; }).join('');
-    showCard(`<h2>My songs 📂</h2><div class="slist">${L}</div>`,[{t:'➕ New song',cls:'btn go',keep:1,go:()=>openThen(-1)},{t:'Close',cls:'btn alt'}]);
+  const songList=()=>{ sfxTap(); const L0=[0,1,2,3,4].filter(i=>S.comp.songs[i]); const L=L0.map(i=>{ const sl=S.comp.songs[i], n=sl?sl.cells.filter(x=>x.n).length:0; return `<button class="srow${sl?'':' emp'}" data-sl="${i}"><span class="se">${SEM[i]}</span><b>${sl?esc(sl.name):'Empty slot'}</b><small>${sl?n+' notes':'—'}</small>${i===S.comp.link?'<em>editing</em>':''}${sl?`<i class="sdel" data-del="${i}">✕</i>`:''}</button>`; }).join('');
+    showCard(`<h2>My songs 📂</h2><div class="slist">${L||''}${L0.length?'':'<p style="margin:8px 0">No saved songs yet.<br>Tap 💾 to save your tune!</p>'}</div>`,[{t:'➕ New song',cls:'btn go',keep:1,go:()=>openThen(-1)},{t:'Close',cls:'btn alt'}]);
     $$('[data-sl]',ov).forEach(b=>b.onclick=ev=>{ const i=+b.dataset.sl, d=ev.target.closest('[data-del]');
       if(d){ ev.stopPropagation(); if(d.dataset.arm){ S.comp.songs[i]=null; if(S.comp.link===i) S.comp.link=-1; save(); songList(); } else { d.dataset.arm=1; d.textContent='Delete?'; d.style.color='#e5484d'; } return; }
       if(!S.comp.songs[i]) return; openThen(i); }); };
