@@ -292,7 +292,7 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .mc.lg{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-4px;z-index:1}
 .mc.tl{background:var(--c);border-top-left-radius:0;border-bottom-left-radius:0;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 70%,#000 25%);opacity:.85}
 .mc.now{outline:3px solid #40385c;outline-offset:-3px}
-.cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(3,1fr);gap:8px}.cgrid .smp{grid-column:span 2}.cgrid .cb{border-radius:22px}.cgrid .cb .cf{width:min(9vh,56px);height:min(9vh,56px);font-size:min(5.4vh,34px)}.cgrid .cb .cn{font-size:min(2.6vh,16px)}
+.cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(3,1fr);gap:8px}.cgrid .smp{grid-column:1/-1;flex-direction:row;gap:16px}.cgrid .cb{border-radius:22px}.cgrid .cb .cf{width:min(9vh,56px);height:min(9vh,56px);font-size:min(5.4vh,34px)}.cgrid .cb .cn{font-size:min(2.6vh,16px)}
 .mg[data-pg="0"] .mb:nth-child(n+3),.mg[data-pg="1"] .mb:nth-child(-n+2){display:none}.pgs{display:flex;gap:6px}.pgs[hidden]{display:none}
 .cb{position:relative;border-radius:30px;background:#fff;box-shadow:0 6px 0 #cdbfa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;filter:grayscale(1);opacity:.62;transition:filter .2s,opacity .2s,background .2s;min-height:0}
 .cb .cf{display:grid;place-items:center;width:min(15vh,98px);height:min(15vh,98px);border-radius:50%;background:#e9e4f2;font-size:min(9vh,58px);line-height:1}
@@ -309,7 +309,7 @@ svg.staff .nt.done{opacity:.3}svg.staff .nt.now .nh{fill:#2fbf71}svg.staff .nt.n
 .fxp.empty .cf{background:#e9e4f2}
 @keyframes recp{to{box-shadow:0 6px 0 #ff3b3b}}
 .chip.lk.on{background:#ff9a2e;color:#fff;box-shadow:0 3px 0 #b86a10}
-@media (orientation:portrait){.mg{flex-direction:column}.cgrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,1fr)}}
+@media (orientation:portrait){.mg{flex-direction:column}.cgrid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr)}}
 .homebtn{position:absolute;right:16px;bottom:16px;width:max(64px,9vmin);height:max(64px,9vmin);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:max(32px,4.8vmin);text-decoration:none;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink),3px 3px 0 #2a45ff;z-index:5}
 .colbtn{right:auto;left:16px;border:3px solid var(--ink);cursor:pointer}
 .homebtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
@@ -630,7 +630,7 @@ R.comp=()=>{
   view.innerHTML=`<div class="scr cmp">${TUT('Write your own tune! Tap the squares. Tap again to make it <b>long</b>.')}
    <div class="ctabs"><button class="chip on" data-t="mel">🎼 Melody</button><button class="chip" data-t="ins">🎛 Mix</button><span class="pgs" id="pgs"><button class="chip on" data-pg="0">1</button><button class="chip" data-pg="1">2</button></span><span class="cst" id="cst"></span><span class="sp"></span><button class="btn go sm" id="cplay">▶ Play</button><button class="btn alt sm" id="cclr">🧹 Clear</button></div>
    <div class="mg" id="mg" data-pg="0">${mgHTML()}</div>
-   <div class="cgrid" id="cgrid" hidden>${CMP_INST.map(b=>`<button class="cb" data-b="${b.id}" style="--c:${b.c}"><span class="cf">${b.e}</span><b class="cn">${b.n}</b></button>`).join('')}${FXP.map(f=>`<button class="cb fxp" data-f="${f.id}" style="--c:${f.c}"><span class="cf">${f.e}</span><b class="cn">${f.n}</b></button>`).join('')}${[0,1,2,3].map(i=>`<button class="cb fxp smp empty" data-s="${i}" style="--c:${['#ff5a5f','#2a7bff','#2fbf71','#8a55e6'][i]}"><span class="cf">🎤</span><b class="cn">Hold to record</b></button>`).join('')}</div></div>`;
+   <div class="cgrid" id="cgrid" hidden>${CMP_INST.map(b=>`<button class="cb" data-b="${b.id}" style="--c:${b.c}"><span class="cf">${b.e}</span><b class="cn">${b.n}</b></button>`).join('')}${FXP.map(f=>`<button class="cb fxp" data-f="${f.id}" style="--c:${f.c}"><span class="cf">${f.e}</span><b class="cn">${f.n}</b></button>`).join('')}${[0].map(i=>`<button class="cb fxp smp empty" data-s="${i}" style="--c:${['#ff5a5f','#2a7bff','#2fbf71','#8a55e6'][i]}"><span class="cf">🎤</span><b class="cn">Hold to record</b></button>`).join('')}</div></div>`;
   const cellEl=(c,m)=>view.querySelector(`.mc[data-c="${c}"][data-m="${m}"]`);
   const paint=()=>{ $$('.mc',view).forEach(e=>{ e.classList.remove('on','lg','tl'); });
     cells.forEach((x,c)=>{ if(!x.n) return; const e=cellEl(c,x.n); if(e){ e.classList.add('on'); if(x.l===2){ e.classList.add('lg'); const t=cellEl(c+1,x.n); if(t) t.classList.add('tl'); } } });
@@ -664,7 +664,7 @@ R.comp=()=>{
     const up=()=>{ if(tm===null) return; clearTimeout(tm); tm=null; fxSet(el,held?was:!was); };
     el.onpointerup=up; el.onpointercancel=up; el.oncontextmenu=e=>e.preventDefault(); });
   $$('.smp',view).forEach(el=>{ const i=+el.dataset.s; let tm=null,rec=null,wantStop=false,recording=false;
-    const label=()=>{ el.classList.toggle('empty',!SMP[i]); el.querySelector('.cf').textContent=SMP[i]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[i]?'Sound '+(i+1):'Hold to record'; };
+    const label=()=>{ el.classList.toggle('empty',!SMP[i]); el.querySelector('.cf').textContent=SMP[i]?'🔊':'🎤'; el.querySelector('.cn').textContent=SMP[i]?'My sound · tap to play · hold to re-record':'Hold to record your voice'; };
     const finish=async()=>{ el.classList.remove('rec'); recording=false; try{ rec.mr.stop(); const blob=await rec.done; const b=await blobToBuf(blob); if(b){ SMP[i]=b; smpPlay(i); } else say('Too quiet! Try again 🎤'); }catch(e){} rec=null; label(); };
     el.onpointerdown=e=>{ e.preventDefault(); audio(); wantStop=false;
       tm=setTimeout(async()=>{ tm=null; recording=true; el.classList.add('rec'); el.querySelector('.cn').textContent='Recording…';
@@ -678,7 +678,7 @@ R.comp=()=>{
     if(x.n===m){ if(x.l===1&&c%16<15){ x.l=2; cells[c+1]={n:0,l:1}; } else { x.n=0; x.l=1; } } else { x.n=m; x.l=1; }
     if(x.n){ const a=audio(); Synth.note(a,master,m,a.currentTime,.7,.45); } paint(); });
   $$('.cb[data-b]',view).forEach(el=>el.onclick=()=>{ const id=el.dataset.b; on[id]=!on[id]; el.classList.toggle('on',!!on[id]); if(on[id]&&!run) start(); info(); });
-  $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
+  $('#cclr').onclick=()=>{ if(tab==='ins'){ Object.keys(on).forEach(k=>on[k]=false); $$('.cb[data-b]',view).forEach(e=>e.classList.remove('on')); info(); fxOff(); $$('.fxp[data-f]',view).forEach(e=>e.classList.remove('on')); SMP.fill(null); $$('.smp',view).forEach(e=>{ e.classList.add('empty'); e.querySelector('.cf').textContent='🎤'; e.querySelector('.cn').textContent='Hold to record your voice'; }); return; } if(tab==='mel'){ cells=Array.from({length:NC},()=>({n:0,l:1})); paint(); } };
   paint();
 };
 function homeMsg(){
