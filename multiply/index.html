@@ -525,7 +525,7 @@ function render(){
     +'<div class="cc"></div><div class="cc"><div class="cell carry" data-k="c"></div></div><div class="cc"></div>'
     +'<div class="cell fix"></div><div class="cell fix">'+cur.t+'</div><div class="cell fix">'+cur.o+'</div>'
     +'<div class="cell fix">X</div><div class="cell fix"></div><div class="cell fix">'+cur.b+'</div>'
-    +'<div class="sl"></div>'+cell('h')+cell('t')+cell('o')+'</div>';
+    +'<div class="ln"></div>'+cell('h')+cell('t')+cell('o')+'</div>';
   $('prob').innerHTML=f+'<div class="side"><div id="msg" class="'+msgC+'">'+msgT+'</div></div>';
   const hb=$('pad').querySelector('.hint'); if(hb) hb.classList.toggle('hl',phase==='ask'&&cur.wrong>0&&!cur.hinted);
   $('bSound').innerHTML=(muted?'🔇':'🔊')+'<span>'+(muted?'소리 꺼짐':'소리')+'</span>';
@@ -797,7 +797,7 @@ function wkBody(c,X){
   if(c.type===3) return T('rul',rulerSVG(c.K,c.n))+'<div class="sent"><span>'+c.K+'×</span>'+bx(0)+'<span>=</span>'+bx(1)+'<span>(cm)</span></div>';
   if(c.type===4){
     const P=String(c.a*c.m);
-    return '<div class="vf">'+em+fx(Math.floor(c.a/10),'a1')+fx(c.a%10,'a2')+fx('×')+em+fx(c.m,'m')+'<div class="sl"></div>'+cl(0,'r0')+cl(1,'r1')+cl(2,'r2')+'</div>';
+    return '<div class="vf">'+em+fx(Math.floor(c.a/10),'a1')+fx(c.a%10,'a2')+fx('×')+em+fx(c.m,'m')+'<div class="ln"></div>'+cl(0,'r0')+cl(1,'r1')+cl(2,'r2')+'</div>';
   }
   if(c.type===5){
     const L=(txt,i,tok)=>T(tok,'<div class="t5r"><span>'+txt+'</span>'+bx(i)+'</div>');
