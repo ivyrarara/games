@@ -30,12 +30,16 @@ kangaroo:{n:'붉은캥거루',tag:'뛰어다니는 권투 선수',art:'kangaroo'
  L:'👦 7살 아이 키(약 1.2m)보다 커요',K:'👦 7살 아이 3명 무게와 비슷해요',S:'🚗 짧게 달릴 때 도시 자동차(50~60km/h)와 비슷해요',
  w:'뒷다리 발차기가 아주 세고, 앞발로 권투하듯 싸워요.',d:'긴 꼬리로 균형을 잡고 재빨리 피해요.',s:'귀를 돌려 소리가 나는 쪽을 알아내요.',
  f:'꼬리는 뛸 때 균형을 잡고, 서 있을 때는 몸을 받쳐 줘요.'},
+plesiosaurus:{n:'플레시오사우루스',tag:'긴 목의 바다 파충류',art:'plesiosaurus',len:4,kg:450,kmh:null,
+ L:'🚗 승용차 한 대(약 4.5m)보다 조금 짧아요 (추정)',K:'👦 7살 아이 약 20명 무게와 비슷했을 거예요 (추정)',S:'🌊 헤엄치는 속도는 잘 몰라요.',
+ w:'작은 머리에 뾰족한 이빨이 줄지어 있어서 물고기를 잡았을 거예요.',d:'넓은 지느러미로 재빨리 방향을 바꿔 피했을 거예요 (추정).',s:'긴 목을 뻗어 먹이에게 조심스럽게 다가갔을 거예요 (추정).',
+ f:'공룡이 아니라 바다에 살던 파충류예요. 약 2억 년 전 쥐라기 때 살았어요.'},
 mosasaurus:{n:'모사사우루스',tag:'백악기 바다의 사냥꾼',art:'mosasaurus',len:12,kg:10000,kmh:null,
  L:'🚌 시내버스(약 12m)와 비슷해요 (추정)',K:'🚗 승용차 6대 무게와 비슷했을 거예요 (추정)',S:'🌊 헤엄치는 속도는 잘 몰라요.',
  w:'긴 턱에 원뿔 모양 이빨이 있었어요. 입천장에도 이빨이 있었어요.',d:'매끈한 몸과 단단한 비늘을 가졌어요.',s:'냄새와 시력이 좋았을 거예요 (추정).',
  f:'공룡이 아니라 도마뱀·뱀과 가까운 바다 파충류예요. 약 6600만 년 전에 사라졌어요.'}
 });
-window.WW_WIKI={honeybadger:'Honey_badger',megalodon:'Megalodon',smilodon:'Smilodon',mammoth:'Woolly_mammoth',walrus:'Walrus',giraffe:'Giraffe',kangaroo:'Red_kangaroo',mosasaurus:'Mosasaurus'};
+window.WW_WIKI={honeybadger:'Honey_badger',megalodon:'Megalodon',smilodon:'Smilodon',mammoth:'Woolly_mammoth',walrus:'Walrus',giraffe:'Giraffe',kangaroo:'Red_kangaroo',mosasaurus:'Mosasaurus',plesiosaurus:'Plesiosaurus'};
 const m=(id,a,b,win,close,env,place,beats,why,note)=>M.push({id,a,b,win,close,env,place,beats,why,note:note||''});
 
 /* 벌꿀오소리 */
@@ -152,5 +156,27 @@ m('mosasaurus-shark','mosasaurus','shark','a',false,'sea','백악기 바다',
 m('mosasaurus-megalodon','mosasaurus','megalodon','b',false,'sea','가상의 대결',
  ['모사사우루스와 메갈로돈이 서로 맴돌아요.','모사사우루스가 긴 턱으로 물려고 해요.','훨씬 큰 메갈로돈이 앞서요.'],
  ['메갈로돈이 모사사우루스보다 약 3배 무거웠을 거예요 (추정).','이빨이 크고 두꺼워요.','모사사우루스도 몸이 길고 턱이 강했어요.'],
+ '둘은 살던 시대가 달라요.');
+
+/* 플레시오사우루스 */
+m('plesiosaurus-squid','plesiosaurus','squid','a',true,'sea','깊은 바다',
+ ['플레시오사우루스가 대왕오징어를 발견해요.','오징어가 긴 다리로 감으려 하자 긴 목을 뻗어 물어요.','더 무겁고 이빨이 있는 플레시오사우루스가 아슬아슬하게 앞서요.'],
+ ['플레시오사우루스는 대왕오징어보다 약 2배 무거웠을 거예요 (추정).','이빨이 있고 지느러미로 재빨리 움직여요.','대왕오징어는 몸이 길고 다리가 많아서 아슬아슬해요.'],
+ '둘은 살던 시대가 달라서 가상의 대결이에요.');
+m('plesiosaurus-hammerhead','plesiosaurus','hammerhead','a',true,'sea','따뜻한 바다',
+ ['플레시오사우루스와 귀상어가 마주쳐요.','귀상어가 빙글 돌며 다가오지만 긴 목이 먼저 닿아요.','플레시오사우루스가 아슬아슬하게 앞서요.'],
+ ['플레시오사우루스는 귀상어보다 약 2배 무거웠을 거예요 (추정).','긴 목으로 멀리서 먼저 물 수 있어요.','귀상어는 빠르게 헤엄쳐서 아슬아슬해요.'],
+ '둘은 살던 시대가 달라요.');
+m('plesiosaurus-shark','plesiosaurus','shark','b',false,'sea','가상의 대결',
+ ['플레시오사우루스가 백상아리와 마주쳐요.','플레시오사우루스가 긴 목으로 물려 하지만 백상아리가 빠르게 돌아요.','더 크고 빠른 백상아리가 앞서요.'],
+ ['백상아리는 플레시오사우루스보다 약 2.4배 무거워요.','이빨이 크고 날카로워요.','플레시오사우루스는 긴 목이 약점이 될 수 있어요.'],
+ '둘은 살던 시대가 달라요.');
+m('plesiosaurus-seacroc','plesiosaurus','seacroc','b',false,'sea','강어귀와 바다',
+ ['플레시오사우루스가 바다악어를 발견해요.','바다악어가 목을 노리고 다가가요.','무는 힘이 센 바다악어가 앞서요.'],
+ ['바다악어는 플레시오사우루스보다 약 1.8배 무거워요.','무는 힘이 아주 세요.','플레시오사우루스는 긴 목이 약점이 될 수 있어요.'],
+ '둘은 살던 시대가 달라요.');
+m('plesiosaurus-mosasaurus','plesiosaurus','mosasaurus','b',false,'sea','가상의 대결',
+ ['플레시오사우루스 앞에 모사사우루스가 나타나요.','플레시오사우루스가 도망가려 하지만 모사사우루스가 쫓아와요.','훨씬 큰 모사사우루스가 앞서요.'],
+ ['모사사우루스는 플레시오사우루스보다 약 22배 무거웠을 거예요 (추정).','긴 턱에 이빨이 가득했어요.','플레시오사우루스는 몸집이 작아서 불리해요.'],
  '둘은 살던 시대가 달라요.');
 })();

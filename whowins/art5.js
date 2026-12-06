@@ -67,4 +67,16 @@ ART.mosasaurus=`<g ${O}>
 <path d="M184 56 l2 4 l2 -4 M176 58 l2 4 l2 -4 M168 59 l2 4 l2 -4 M184 46 l2 -4 l2 4 M176 44 l2 -4 l2 4" fill="#fff" stroke-width="1.1"/>
 <path d="M70 40 l4 -6 l4 6 M90 38 l4 -6 l4 6 M110 38 l4 -6 l4 6 M130 42 l4 -6 l4 6" fill="#4a6e68" stroke-width="1.6"/>
 ${eye(166,46,2.6)}</g>`;
+
+/* 플레시오사우루스: 긴 목과 네 개의 지느러미 */
+ART.plesiosaurus=`<g ${O}>
+<path d="M46 62 C30 62 18 68 6 78 C20 76 32 76 44 74 Z" fill="#4f7a8a"/>
+<path d="M44 66 C56 50 92 46 116 54 C128 58 134 64 132 72 C124 82 96 86 70 82 C54 80 44 74 44 66 Z" fill="#6a97a6"/>
+<path d="M118 58 C136 46 146 28 150 12 C154 4 166 2 176 6 C186 10 192 16 190 22 C184 24 176 24 168 22 C166 34 160 52 146 70 C140 76 130 76 124 70 Z" fill="#6a97a6"/>
+<path d="M58 76 C74 84 104 86 128 74 C112 80 86 80 58 76 Z" fill="#d8e6df" stroke="none"/>
+<path d="M92 80 L74 96 L108 86 Z" fill="#4f7a8a"/><path d="M60 74 L46 90 L76 80 Z" fill="#4f7a8a"/>
+<path d="M120 76 L110 94 L138 80 Z" fill="#4f7a8a"/>
+<path d="M190 22 C182 26 174 26 168 24" fill="none" stroke-width="1.6"/>
+<path d="M184 22 l1.6 3 l1.6 -3 M177 24 l1.6 3 l1.6 -3" fill="#fff" stroke-width="1"/>
+${eye(176,12,2.4)}</g>`;
 })();
