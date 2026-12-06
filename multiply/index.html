@@ -234,6 +234,19 @@ button,a{font-family:inherit;color:inherit}
 @media (orientation:landscape) and (max-height:700px){.xcap{height:92px;font-size:18px;gap:4px;line-height:1.35}.xcap .xb{font-size:19px}.xdots{margin:2px 0 6px}#exArea .rods{height:40px;width:auto}#exArea .rrow,#exArea .rdn{margin:0}#exArea .sent{font-size:30px}#exArea .bx{height:52px}#exArea .ruler{width:240px}#exArea .t8box{font-size:24px;padding:6px 14px}#exArea .vcol,#exArea .t5{font-size:28px}}
 .bx{width:104px;height:76px;font-size:42px}.bx.w2{width:150px}
 @media (orientation:portrait){.bx{width:70px;height:62px;font-size:34px}.bx.w2{width:104px}}
+.t9l{display:flex;flex-direction:column;gap:2px;align-items:center}.t9r.t8box{display:flex;gap:34px;justify-content:center}
+.t10b.t8box{grid-template-columns:1fr 1fr;font-size:28px}.t13b.t8box{display:flex;gap:40px;justify-content:center}
+.t11w{color:#c81e1e}.t11w::after{content:' ✗';font-size:.6em}
+.t12{font-size:26px;line-height:1.5;max-width:660px;text-align:left;word-break:keep-all;border:3px solid #8fc9a0;border-radius:14px;background:#f4fff7;padding:10px 18px}
+.t12 .tk,.t14box .tk{border-radius:6px}.t14box{font-size:24px;line-height:1.5;max-width:660px;text-align:left;word-break:keep-all;border:3px solid #8fc9a0;border-radius:14px;background:#f4fff7;padding:8px 16px}
+.t14s{font-size:30px}.t14s .bx{height:62px}
+@media (orientation:landscape) and (max-height:520px){.t14box{font-size:19px;line-height:1.35;padding:6px 14px}.t12{font-size:21px;line-height:1.4;padding:8px 14px}.t14s{font-size:26px}.t14s .bx,.t9l .bx{height:54px}.t9l .sent{font-size:30px}.t10b.t8box{font-size:22px;padding:6px 14px;gap:2px 22px}.t9r.t8box{font-size:26px;padding:6px 14px}.t13b.t8box{font-size:28px}.wkq .t8box+.chrow{margin:0}}
+@media (orientation:portrait){.t10b.t8box{grid-template-columns:1fr;font-size:22px}.t12{font-size:19px;padding:8px 12px}.t14box{font-size:17px;padding:8px 10px}.t14s{font-size:22px}.t14s .bx{height:48px}.t9r.t8box{gap:16px;font-size:22px}.t13b.t8box{gap:18px;font-size:24px}}
+@media (orientation:landscape){.t12{max-width:560px}.t14box{max-width:600px}}
+@media (orientation:landscape) and (max-height:520px){.wk .wkq.w9,.wk .wkq.w10,.wk .wkq.w11,.wk .wkq.w12,.wk .wkq.w13,.wk .wkq.w14{padding-bottom:6px;gap:3px}.wkq.w9 #msg,.wkq.w10 #msg,.wkq.w11 #msg,.wkq.w12 #msg,.wkq.w13 #msg,.wkq.w14 #msg{min-height:22px;font-size:17px}.wkq.w9 .ins,.wkq.w10 .ins,.wkq.w11 .ins,.wkq.w13 .ins,.wkq.w14 .ins{font-size:16px}.wkq.w9 .chp,.wkq.w10 .chp{height:42px}.wkq.w9 .t9r.t8box,.wkq.w10 .t10b.t8box,.wkq.w13 .t13b.t8box{padding:4px 12px}.wkq.w11 .vcol{font-size:28px}.wkq.w11 .bx{height:60px}.wkq.w13 .bx,.wkq.w12 .bx{height:58px}.wkq.w12 .sent,.wkq.w13 .sent{font-size:30px}.t14box{font-size:17px;line-height:1.3}}
+@media (orientation:landscape) and (max-height:700px){#exArea .t9l .sent{font-size:24px}#exArea .t9l .bx{height:38px;width:68px}#exArea .chp{height:34px;min-width:44px;font-size:21px;padding:0 6px}#exArea .t10b.t8box{font-size:16px;padding:3px 10px;gap:0 14px}#exArea .t9r.t8box{font-size:19px;padding:3px 10px}#exArea .t14s .bx{height:36px}#exArea .t14s{font-size:19px}#exArea .t14box{font-size:14px;line-height:1.25;padding:4px 8px}#exArea .t12{font-size:14px;line-height:1.25;padding:4px 8px}#exArea .t12+.sent .bx{height:38px}}
+#exArea .t12,#exArea .t14box{font-size:17px;line-height:1.35;padding:6px 10px}#exArea .t14s{font-size:22px}#exArea .t10b.t8box{font-size:20px}
+
 #exArea.xv4 .vf{margin-top:34px}
 #exArea .cell.xgray{color:#a29c90!important;background:#efece4!important;border-color:#cfc9bb!important;box-shadow:none!important}
 @keyframes xbl{0%,100%{opacity:1}50%{opacity:.12}}.xarr path.xblink{animation:xbl .7s ease-in-out infinite}
@@ -560,7 +573,7 @@ function nextQ(){
   if(!qs.length){ endRound(); return; }
   cur=qs.shift(); cur.app++; cur.cells=cur.wk?null:buildCells(cur); cur.vals={}; cur.res={}; cur.sel=null; cur.wrong=0; cur.hinted=false; cur.flash=false; cur.wa={};
   saveHw();
-  phase='ask'; clearPen(); document.body.classList.toggle('wk',!!cur.wk); document.body.classList.toggle('wkc',!!(cur.wk&&cur.type!==4)); applyPad(); say(cur.app>=2?'다시 도전! 아까와 비슷한 문제예요 💪':'',''); render();
+  phase='ask'; clearPen(); document.body.classList.toggle('wk',!!cur.wk); document.body.classList.toggle('wkc',!!(cur.wk&&!isVert(cur.type))); applyPad(); say(cur.app>=2?'다시 도전! 아까와 비슷한 문제예요 💪':'',''); render();
 }
 function hint(){
   if(phase!=='ask'||!cur) return;
@@ -643,8 +656,8 @@ function endRound(){
 }
 
 
-/* ---------- 이번 주 숙제 (5일) : 단원평가 8유형 × 2문제 ---------- */
-{ const WKID='2026-11-29';   /* 새 주 문제로 바뀌면 지난 주 진행 기록은 따로 보관하고 새로 시작 */
+/* ---------- 이번 주 숙제 (5일) : 단원평가 110쪽 9~15번 7유형 × 2문제 ---------- */
+{ const WKID='2026-12-06';   /* 새 주 문제로 바뀌면 지난 주 진행 기록은 따로 보관하고 새로 시작 */
   if(LS.get('mult.wkid',null)!==WKID){
     const old=LS.get('mult.wkdone',null); if(old&&Object.keys(old).length) LS.set('mult.wkdone.prev',old);
     LS.set('mult.wkdone',{}); const s=LS.get('mult.stars',null)||{}; for(const k of Object.keys(s)) if(/^wk\d$/.test(k)||k==='wp') delete s[k];
@@ -652,7 +665,8 @@ function endRound(){
   } }
 const WK={};
 const SYM8=['','㉠','㉡','㉢','㉣'];
-const wkMode=t=>t===4?'cell':t===8?'chip':'free';   /* cell: 칸마다 한 자리 · chip: 기호 고르기 · free: 칸에 여러 자리 */
+const isChip=t=>t===8||t===9||t===10, isVert=t=>t===4||t===15, chipN=c=>c.type===9?2:4;
+const wkMode=t=>isVert(t)?'cell':isChip(t)?'chip':'free';   /* cell: 칸마다 한 자리 · chip: 기호 고르기 · free: 칸에 여러 자리 */
 function mk(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function genWk(type,rnd){
   const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
@@ -664,6 +678,46 @@ function genWk(type,rnd){
     if(type===5){ const t=ri(2,4),u=ri(3,9),m=ri(2,4),A=10*t; return {type:5,t,u,m,blanks:[A*m,u*m,(A+u)*m]}; }
     if(type===6){ const t=ri(2,8),m=ri(3,9); return {type:6,t,m,blanks:[t*m,t*m*10]}; }
     if(type===7){ const a=ri(21,69),n=ri(3,5); if(a%10===0) continue; return {type:7,a,n,blanks:[a,n]}; }
+    if(type===9){
+      const alt=N=>{ const r=[]; for(let y=2;y<=9;y++) if(N%y===0&&N/y>=11&&N/y<=99) r.push([N/y,y]); return r; };
+      const N1=ri(60,96),N2=ri(60,96); if(N1===N2) continue;
+      const A1=alt(N1),A2=alt(N2); if(A1.length<2||A2.length<2) continue;
+      const pick2=A=>{ const i=Math.floor(rnd()*A.length); let j=Math.floor(rnd()*(A.length-1)); if(j>=i) j++; return [A[i],A[j]]; };
+      const [p1,q1]=pick2(A1),[p2,q2]=pick2(A2), sw=rnd()<.5;
+      return {type:9,L:[p1,p2],Rt:sw?[q2,q1]:[q1,q2],blanks:sw?[2,1]:[1,2]};
+    }
+    if(type===10){
+      const t=ri(2,4),u=ri(1,9),m=ri(2,4),a=10*t+u;
+      const forms=[a+'×'+m,a+'의 '+m+'배',(10*t)+'×'+m+'와 '+u+'×'+m+'의 합']; if(m===2) forms.push(a+'+'+a); if(m===3) forms.push(a+'+'+a+'+'+a);
+      const odds=[a+'×'+(m+1),a+'의 '+(m+1)+'배',(a+1)+'×'+m]; if(m>=3) odds.push(a+'×'+(m-1));
+      const pick=[]; const pool=forms.slice(); while(pick.length<3){ pick.push(pool.splice(Math.floor(rnd()*pool.length),1)[0]); }
+      const odd=odds[Math.floor(rnd()*odds.length)], pos=ri(0,3); pick.splice(pos,0,odd);
+      return {type:10,items:pick,blanks:[pos+1]};
+    }
+    if(type===11){
+      const a=ri(21,79),m=ri(3,6),P=a*m; if(a%10===0||P<100||P>399||(a%10)*m<10) continue;
+      const c1=Math.floor((a%10)*m/10); let d=c1; if(c1>=2&&rnd()<.5) d=c1-1;
+      if(P-10*d<100) continue;
+      return {type:11,a,m,wr:P-10*d,blanks:[P]};
+    }
+    if(type===12){
+      const a=ri(12,49),m=ri(2,4); if(a%10===0) continue; const k=ri(0,5);
+      return {type:12,a,m,k,blanks:[a*m]};
+    }
+    if(type===13){
+      if(!genWk.c13){ const c=[]; for(let a=11;a<=49;a++) for(let m=2;m<=5;m++) for(let b=11;b<=49;b++) for(let n=2;n<=5;n++){ const P=a*m; if(b*n===P+3&&P>=30&&b*n<=99&&a%10&&b%10) c.push([a,m,b,n]); } genWk.c13=c; }
+      const c=genWk.c13[Math.floor(rnd()*genWk.c13.length)],P=c[0]*c[1],e=[[c[0],c[1]],[c[2],c[3]]];
+      if(rnd()<.5) e.reverse();
+      return {type:13,e,blanks:[P+1,P+2]};
+    }
+    if(type===14){
+      const a=ri(11,25),K=[[2,4],[2,3],[3,4],[2,5],[3,5]][ri(0,4)],who=ri(0,3),act=ri(0,2);
+      return {type:14,a,k:K,who,act,blanks:[a*K[0],a*K[1]]};
+    }
+    if(type===15){
+      const a=ri(21,79),m=ri(3,8),P=a*m,hide=['t','u','m'][ri(0,2)]; if(a%10===0||P<100||P>399) continue;
+      return {type:15,a,m,hide,blanks:[hide==='t'?Math.floor(a/10):hide==='u'?a%10:m]};
+    }
     if(type===8){
       const items=[]; for(let i=0;i<4;i++){ const x=ri(2,6),y=ri(12,40); items.push(rnd()<.5?[x,y]:[y,x]); }
       const P=items.map(([x,y])=>x*y),S=[...P].sort((a,b)=>a-b);
@@ -672,23 +726,22 @@ function genWk(type,rnd){
     }
   }
 }
-/* 1일차의 문제는 교재(단원 평가 109쪽) 그대로 먼저 나와요. 4번·7번은 교재에 2문제씩 있어서 둘 다 그대로 */
+/* 1일차의 문제는 교재(단원 평가 110쪽 9~15번) 그대로 먼저 나와요 */
 const WK1={
- 1:[{type:1,G:2,r:3,blanks:[30,2,60]}],
- 2:[{type:2,a:63,m:2,blanks:[126,126]}],
- 3:[{type:3,K:12,n:4,blanks:[4,48]}],
- 4:[{type:4,a:31,m:4,blanks:[1,2,4]},{type:4,a:45,m:3,blanks:[1,3,5]}],
- 5:[{type:5,t:4,u:7,m:2,blanks:[80,14,94]}],
- 6:[{type:6,t:4,m:9,blanks:[36,360]}],
- 7:[{type:7,a:61,n:3,blanks:[61,3]},{type:7,a:43,n:5,blanks:[43,5]}],
- 8:[{type:8,items:[[20,4],[32,3],[4,18],[2,42]],blanks:[3]}]
+ 9:[{type:9,L:[[13,6],[24,3]],Rt:[[12,6],[39,2]],blanks:[2,1]}],
+ 10:[{type:10,items:['31+31','30×2와 1×2의 합','31의 2배','31×3'],blanks:[4]}],
+ 11:[{type:11,a:58,m:3,wr:164,blanks:[174]}],
+ 12:[{type:12,a:38,m:2,k:0,blanks:[76]}],
+ 13:[{type:13,e:[[23,4],[19,5]],blanks:[93,94]}],
+ 14:[{type:14,a:15,k:[2,4],who:0,act:0,blanks:[30,60]}],
+ 15:[{type:15,a:52,m:6,hide:'t',blanks:[5]}]
 };
-/* 하루 16문제 = 8유형 × 2문제 (유형별로 묶어서) */
+/* 하루 14문제 = 7유형 × 2문제 (유형별로 묶어서) */
 {
   const seen=new Set();
   for(let day=1;day<=5;day++){
     const rnd=mk(day*9973+17),out=[];
-    for(let type=1;type<=8;type++){
+    for(let type=9;type<=15;type++){
       for(let j=0;j<2;j++){
         let p;
         if(day===1&&WK1[type][j]) p=WK1[type][j];
@@ -747,7 +800,7 @@ function recognizeWk(k,strokes){
   let d=r.top;
   const bad=()=>{ say('숫자를 잘 못 읽었어요. 한 번 더 또박또박 써 줄래요? ✏️','no'); render(); };
   const md=wkMode(cur.type);
-  if(md==='chip'){ if(d>=1&&d<=4&&r.p[d]>=0.3){ sfx.key(); cur.sel=k; wkEnter(d); } else bad(); return; }
+  if(md==='chip'){ if(d>=1&&d<=chipN(cur)&&r.p[d]>=0.3){ sfx.key(); cur.sel=k; wkEnter(d); } else bad(); return; }
   if(md==='cell'){
     const want=cur.blanks[k];
     if(d!==want&&r.p[want]>=0.2) d=want;
@@ -782,8 +835,17 @@ function clusterStrokes(strokes){
 }
 const rodSVG=n=>{ const w=n*15+8; let s='<svg class="rods" width="'+w+'" height="56" viewBox="0 0 '+w+' 56">'; for(let i=0;i<n;i++){ const x=4+i*15; s+='<rect x="'+x+'" y="3" width="12" height="50" rx="2" fill="#cfe0ff" stroke="#5b7fc8" stroke-width="1.5"/>'; for(let j=1;j<10;j++) s+='<line x1="'+x+'" x2="'+(x+12)+'" y1="'+(3+j*5)+'" y2="'+(3+j*5)+'" stroke="#5b7fc8" stroke-width=".8"/>'; } return s+'</svg>'; };
 const rulerSVG=(K,n)=>{ const W=300,x0=10,x1=290,sw=(x1-x0)/n; let s='<svg class="ruler" viewBox="0 0 300 62"><rect x="'+x0+'" y="34" width="'+(x1-x0)+'" height="14" fill="#d9a860" stroke="#9a6b2b" stroke-width="1.5"/>'; for(let i=0;i<=n;i++){ const x=x0+i*sw; s+='<line x1="'+x+'" x2="'+x+'" y1="26" y2="48" stroke="#555" stroke-width="2"/>'; if(i<n) s+='<text x="'+(x+sw/2)+'" y="20" text-anchor="middle" font-size="15" fill="#333">'+K+' cm</text>'; } return s+'</svg>'; };
-const WK_INS={1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.'};
+const WK_INS={1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.',9:'계산 결과가 같은 것끼리 짝을 지어 보세요. 아래 기호를 눌러요.',10:'계산 결과가 다른 하나를 찾아 기호를 눌러 보세요.',11:'곱셈식에서 잘못된 곳을 찾아 바르게 계산해 보세요.',12:'문제를 읽고 답을 구해 보세요.',13:'두 곱 사이에 있는 두 자리 수를 모두 구해 보세요. (작은 수부터)',14:'각각 몇 번 했는지 구해 보세요.',15:'□ 안에 알맞은 수를 써넣으세요.'};
 /* 문제 본문 (숙제 화면과 힌트 예시가 같은 모양을 쓰도록 하나로) */
+const CTX12=[
+ ['책꽂이 한 칸에 책을 ','권씩',' ','칸에',' 꽂았습니다. 책꽂이에 꽂은 책은 모두 몇 권일까요?','권'],
+ ['한 상자에 사탕이 ','개씩',' 들어 있습니다. ','상자',' 안에 들어 있는 사탕은 모두 몇 개일까요?','개'],
+ ['한 줄에 학생이 ','명씩',' ','줄',' 서 있습니다. 서 있는 학생은 모두 몇 명일까요?','명'],
+ ['한 명에게 색종이를 ','장씩',' ','명에게',' 나누어 주었습니다. 나누어 준 색종이는 모두 몇 장일까요?','장'],
+ ['하루에 줄넘기를 ','번씩',' ','일 동안',' 했습니다. 줄넘기를 한 횟수는 모두 몇 번일까요?','번'],
+ ['한 봉지에 귤이 ','개씩',' 들어 있습니다. ','봉지',' 안에 들어 있는 귤은 모두 몇 개일까요?','개']];
+const WHO14=[['진우','어머니','아버지'],['서아','어머니','아버지'],['서아','언니','오빠'],['지수','이모','고모']];
+const ACT14=['윗몸 일으키기를','줄넘기를','팔 굽혀 펴기를'];
 function wkBody(c,X){
   const {bx,cl,fx,T,em}=X;
   if(c.type===1){
@@ -805,23 +867,45 @@ function wkBody(c,X){
   }
   if(c.type===6) return '<div class="t6"><div class="sent"><span>'+(10*c.t)+'×'+c.m+'=</span>'+T('tt',c.t)+'<span>×10×</span>'+T('mm',c.m)+'</div><div class="rdn">⬇ <small>앞의 두 수를 먼저 곱해요</small></div><div class="sent"><span>=</span>'+bx(0)+T('x10','<span>×10</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'</div></div>';
   if(c.type===7) return '<div class="t7"><div class="sent">'+T('sum',Array(c.n).fill(c.a).join('+'))+'</div><div class="sent"><span>➜</span>'+bx(0)+'<span>×</span>'+bx(1)+'</div></div>';
+  if(c.type===9){
+    const sy=['','㉠','㉡'];
+    return '<div class="t8box t9r">'+c.Rt.map((it,i)=>T('r'+(i+1),'<div class="t8i"><b>'+sy[i+1]+'</b> '+it[0]+' × '+it[1]+'</div>')).join('')+'</div>'
+     +'<div class="t9l">'+c.L.map((it,i)=>T('l'+(i+1),'<div class="sent"><span>'+it[0]+' × '+it[1]+'</span><span>➜</span>'+bx(i)+'</div>')).join('')+'</div>'+X.chips(2);
+  }
+  if(c.type===10) return '<div class="t8box t10b">'+c.items.map((it,i)=>T('p'+(i+1),'<div class="t8i"><b>'+SYM8[i+1]+'</b> '+it+'</div>')).join('')+'</div>'+X.chips(4)+'<div class="sent"><span>(</span>'+bx(0)+'<span>)</span></div>';
+  if(c.type===11) return '<div class="v2">'+T('wr','<div class="vcol"><div class="vn">'+c.a+'</div><div class="vn">× '+c.m+'</div><div class="ln2"></div><div class="vn t11w">'+c.wr+'</div></div>')+'<span class="arr">➜</span>'+bx(0)+'</div>';
+  if(c.type===12){
+    const K=CTX12[c.k];
+    return '<div class="t12">'+K[0]+T('xa',c.a+K[1])+K[2]+T('xm',c.m+K[3])+K[4]+'</div><div class="sent"><span>답 (</span>'+bx(0)+'<span>)'+K[5]+'</span></div>';
+  }
+  if(c.type===13) return '<div class="t8box t13b">'+c.e.map((it,i)=>T('e'+(i+1),'<div class="t8i">'+it[0]+' × '+it[1]+'</div>')).join('')+'</div><div class="sent"><span>(</span>'+bx(0)+'<span>,</span>'+bx(1)+'<span>)</span></div>';
+  if(c.type===14){
+    const W=WHO14[c.who],A=ACT14[c.act];
+    return '<div class="t14box"><div>• '+T('s1',W[0]+'는 '+A+' '+c.a+'번 했습니다.')+'</div><div>• '+T('s2',W[0]+' '+W[1]+'는 '+A+' '+W[0]+'의 '+c.k[0]+'배만큼 했습니다.')+'</div><div>• '+T('s3',W[0]+' '+W[2]+'는 '+A+' '+W[0]+'의 '+c.k[1]+'배만큼 했습니다.')+'</div></div>'
+     +'<div class="sent t14s">'+T('q1','<span>'+W[0]+' '+W[1]+' (</span>')+bx(0)+'<span>)번</span></div><div class="sent t14s">'+T('q2','<span>'+W[0]+' '+W[2]+' (</span>')+bx(1)+'<span>)번</span></div>';
+  }
+  if(c.type===15){
+    const P=String(c.a*c.m),t=Math.floor(c.a/10),u=c.a%10;
+    const A1=c.hide==='t'?cl(0,'q'):fx(t,'a1'),A2=c.hide==='u'?cl(0,'q'):fx(u,'a2'),M=c.hide==='m'?cl(0,'q'):fx(c.m,'m');
+    return '<div class="vf">'+em+A1+A2+fx('×')+em+M+'<div class="ln"></div>'+fx(P[0],'r0')+fx(P[1],'r1')+fx(P[2],'r2')+'</div>';
+  }
   return '<div class="t8box">'+c.items.map((it,i)=>T('p'+(i+1),'<div class="t8i"><b>'+SYM8[i+1]+'</b> '+it[0]+' × '+it[1]+'</div>')).join('')+'</div>'+X.chips()+'<div class="sent"><span>(</span>'+bx(0)+'<span>)</span></div>';
 }
 function renderWk(){
   const c=cur,act=selIdx();
   const st=i=>{ const v=c.vals[i],r=c.res[i]; return (act===i?' act':'')+(v!==undefined?' has':'')+(r==='ok'?' good':'')+(r==='bad'?' bad'+(c.flash?' flash':''):''); };
   const sv=i=>c.vals[i]!==undefined?c.vals[i]:(act===i&&c.buf?c.buf:'');
-  const sh=v=>c.type===8&&v!==''?SYM8[v]:v;
-  const bx=i=>'<button class="bx'+(c.type!==8&&String(c.blanks[i]).length>1?' w2':'')+st(i)+'" data-i="'+i+'">'+sh(sv(i))+'</button>';
+  const sh=v=>isChip(c.type)&&v!==''?SYM8[v]:v;
+  const bx=i=>'<button class="bx'+(!isChip(c.type)&&String(c.blanks[i]).length>1?' w2':'')+st(i)+'" data-i="'+i+'">'+sh(sv(i))+'</button>';
   const cl=i=>'<div class="cell'+st(i)+'" data-i="'+i+'">'+(c.vals[i]!==undefined?c.vals[i]:'')+'</div>';
   const fx=x=>'<div class="cell fix">'+x+'</div>',em='<div class="cc"></div>';
   const used=new Set(Object.values(c.vals));
-  const chips=()=>'<div class="chrow">'+[1,2,3,4].map(o=>'<button class="chp'+(used.has(o)?' used':'')+'" data-c="'+o+'">'+SYM8[o]+'</button>').join('')+'</div>';
+  const chips=n=>'<div class="chrow">'+[1,2,3,4].slice(0,n||4).map(o=>'<button class="chp'+(used.has(o)?' used':'')+'" data-c="'+o+'">'+SYM8[o]+'</button>').join('')+'</div>';
   const MSG='<div id="msg" class="'+msgC+'">'+msgT+'</div>';
   const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips});
   let f;
-  if(c.type===4) f='<div class="wkq"><div class="ins">'+WK_INS[4]+'</div>'+body+'</div><div class="side">'+MSG+'</div>';
-  else f='<div class="wkq"><div class="ins">'+WK_INS[c.type]+'</div>'+body+MSG+'</div>';
+  if(isVert(c.type)) f='<div class="wkq"><div class="ins">'+WK_INS[c.type]+'</div>'+body+'</div><div class="side">'+MSG+'</div>';
+  else f='<div class="wkq w'+c.type+'"><div class="ins">'+WK_INS[c.type]+'</div>'+body+MSG+'</div>';
   $('prob').innerHTML=f;
   $('bSound').innerHTML=(muted?'🔇':'🔊')+'<span>'+(muted?'소리 꺼짐':'소리')+'</span>';
   const hb=$('pad').querySelector('.hint'); if(hb) hb.classList.toggle('hl',phase==='ask'&&cur.wrong>0&&!cur.hinted);
@@ -848,7 +932,7 @@ function startWk(day){
 }
 function startWp(){
   const rnd=Math.random;
-  wkStart({wp:true},[1,2,3,4,5,6,7,8].map(t=>genWk(t,rnd)));
+  wkStart({wp:true},[9,10,11,12,13,14,15].map(t=>genWk(t,rnd)));
 }
 
 
@@ -890,13 +974,52 @@ const EX={
    {hl:['p4'],cap:"㉣ 2 × 42",bub:"2 × 42 = 84"},
    {hl:['p3','c3'],vals:{0:3},cap:"80, 96, 72, 84 중<br>가장 작은 건 <b>72</b> → ㉢",bub:"가장 작은 곱 72 → ㉢"}]}
 };
+EX[9]={ex:{type:9,L:[[14,5],[18,4]],Rt:[[24,3],[35,2]],blanks:[2,1]},steps:[
+   {hl:['l1'],cap:"먼저 <b>14 × 5</b>를 계산해요<br>10×5=50, 4×5=20 → 50+20",bub:"14 × 5 = 70"},
+   {hl:['r1','r2'],cap:"오른쪽 식도 계산해요<br>㉠ 24 × 3 = <b>72</b><br>㉡ 35 × 2 = <b>70</b>",bub:"㉠ 72 · ㉡ 70"},
+   {hl:['l1','b0','c2'],vals:{0:2},cap:"14 × 5 = 70 과 같은 건<br><b>㉡ 35 × 2</b> 예요",bub:"70 = 70 → ㉡"},
+   {hl:['l2'],vals:{0:2},cap:"이번에는 <b>18 × 4</b><br>10×4=40, 8×4=32 → 40+32",bub:"18 × 4 = 72"},
+   {hl:['l2','b1','c1'],vals:{0:2,1:1},cap:"72와 같은 건<br><b>㉠ 24 × 3</b> 이에요",bub:"72 = 72 → ㉠"}]};
+EX[10]={ex:{type:10,items:['26+26','20×2와 6×2의 합','26의 2배','26×3'],blanks:[4]},steps:[
+   {hl:['p1'],cap:"하나씩 계산해서 비교해요<br>㉠ 26 + 26",bub:"26 + 26 = 52"},
+   {hl:['p2'],cap:"㉡ 20×2 = 40, 6×2 = 12<br>두 수의 합 → 40 + 12",bub:"40 + 12 = 52"},
+   {hl:['p3'],cap:"㉢ 26의 <b>2배</b>는 26 × 2",bub:"26 × 2 = 52"},
+   {hl:['p4'],cap:"㉣ 26 × 3",bub:"26 × 3 = 78"},
+   {hl:['p4','c4'],vals:{0:4},cap:"52, 52, 52, <b>78</b><br>혼자 다른 건 <b>㉣</b>",bub:"다른 하나 → ㉣"}]};
+EX[11]={ex:{type:11,a:47,m:3,wr:131,blanks:[141]},steps:[
+   {hl:['wr'],cap:"처음부터 다시 계산해 봐요<br>일의 자리: 7 × 3 = 21 → 일의 자리 <b>1</b>, <b>2</b>는 올림",bub:"7 × 3 = 21"},
+   {hl:['wr'],cap:"십의 자리: 4 × 3 = 12<br>올림 <b>2</b>를 더해요 → 12 + 2 = <b>14</b>",bub:"12 + 2 = 14"},
+   {hl:['b0'],vals:{0:141},cap:"47 × 3 = <b>141</b><br>잘못된 곳은 <b>십의 자리</b>예요<br>(올림 2를 1만 더했어요)",bub:"47 × 3 = 141"}]};
+EX[12]={ex:{type:12,a:26,m:3,k:1,blanks:[78]},steps:[
+   {hl:['xa'],cap:"숫자를 찾아 밑줄을 쳐요<br>한 상자에 <b>26개씩</b>",bub:"26개씩"},
+   {hl:['xa','xm'],cap:"<b>3상자</b>이니까 26개씩 3번이에요<br>식: <b>26 × 3</b>",bub:"26 × 3"},
+   {hl:['b0'],vals:{0:78},cap:"20×3 = 60, 6×3 = 18<br>60 + 18 = <b>78</b> (개)",bub:"26 × 3 = 78"}]};
+EX[13]={ex:{type:13,e:[[19,3],[12,5]],blanks:[58,59]},steps:[
+   {hl:['e1'],cap:"먼저 곱을 구해요<br><b>19 × 3</b>: 10×3=30, 9×3=27",bub:"19 × 3 = 57"},
+   {hl:['e2'],cap:"<b>12 × 5</b>: 10×5=50, 2×5=10",bub:"12 × 5 = 60"},
+   {hl:['e1','e2'],cap:"<b>57</b>과 <b>60</b> 사이에 있는 수를 찾아요<br>57 다음 수, 60 바로 앞 수",bub:"57 … 60"},
+   {hl:['b0','b1'],vals:{0:58,1:59},cap:"58, 59 가 두 수 사이에 있어요<br><b>작은 수부터</b> 써요",bub:"58, 59"}]};
+EX[14]={ex:{type:14,a:12,k:[2,3],who:0,act:0,blanks:[24,36]},steps:[
+   {hl:['s1'],cap:"진우는 <b>12번</b> 했어요<br>이 수가 기준이에요",bub:"진우 12번"},
+   {hl:['s2','q1','b0'],vals:{0:24},cap:"어머니는 진우의 <b>2배</b>만큼<br>12 × 2 = <b>24</b>",bub:"12 × 2 = 24"},
+   {hl:['s3','q2','b1'],vals:{0:24,1:36},cap:"아버지는 진우의 <b>3배</b>만큼<br>12 × 3 = <b>36</b>",bub:"12 × 3 = 36"}]};
+EX['15t']={ex:{type:15,a:63,m:4,hide:'t',blanks:[6]},steps:[
+   {hl:['a2','m','r2'],cap:"일의 자리부터 확인해요<br>3 × 4 = 12 → 일의 자리 <b>2</b> ✔ (1은 올림)",bub:"3 × 4 = 12"},
+   {hl:['q','m','r0','r1'],cap:"곱의 앞쪽 두 자리는 <b>25</b>예요<br>□ × 4 에 올림 1을 더해서 25가 돼요<br>□ × 4 = 25 − 1 = <b>24</b>",bub:"□ × 4 = 24"},
+   {hl:['q'],vals:{0:6},cap:"4 × <b>6</b> = 24 이니까<br>□ 는 <b>6</b> 이에요",bub:"63 × 4 = 252"}]};
+EX['15u']={ex:{type:15,a:54,m:3,hide:'u',blanks:[4]},steps:[
+   {hl:['q','m','r2'],cap:"일의 자리 곱 □ × 3 의 끝 숫자가 <b>2</b>예요<br>3단에서 끝이 2인 건 <b>4 × 3 = 12</b>",bub:"4 × 3 = 12"},
+   {hl:['q'],vals:{0:4},cap:"□ = <b>4</b> 로 확인해요<br>54 × 3 → 십의 자리 5 × 3 = 15, 올림 1 → 16 ✔",bub:"54 × 3 = 162"}]};
+EX['15m']={ex:{type:15,a:36,m:8,hide:'m',blanks:[8]},steps:[
+   {hl:['a2','q','r2'],cap:"일의 자리 6 × □ 의 끝 숫자가 <b>8</b>이에요<br>6×3=18, 6×8=48 → <b>3 또는 8</b>",bub:"□ = 3 또는 8"},
+   {hl:['q'],vals:{0:8},cap:"36 × 3 = 108 (너무 작아요)<br>36 × 8 = <b>288</b> ✔",bub:"36 × 8 = 288"}]};
 function exHTML(e,hl,vals){
   const H=t=>hl.includes(t)?' xhl':'',V=i=>vals[i]!==undefined;
-  const bx=i=>'<button class="bx'+(V(i)?' good xfill':'')+H('b'+i)+'">'+(V(i)?(e.type===8?SYM8[vals[i]]:vals[i]):'')+'</button>';
+  const bx=i=>'<button class="bx'+(V(i)?' good xfill':'')+H('b'+i)+(!isChip(e.type)&&String(e.blanks?e.blanks[i]:vals[i]||'').length>1?' w2':'')+'">'+(V(i)?(isChip(e.type)?SYM8[vals[i]]:vals[i]):'')+'</button>';
   const cl=(i,tok)=>'<div class="cell'+(V(i)?' good xfill':'')+H(tok)+'" data-t="'+tok+'">'+(V(i)?vals[i]:'')+'</div>';
   const fx=(x,tok)=>'<div class="cell fix" data-t="'+(tok||'')+'">'+x+'</div>',em='<div class="cc"></div>';
   const T=(tok,h)=>'<span class="tk'+H(tok)+'" data-t="'+tok+'">'+h+'</span>';
-  const chips=()=>'<div class="chrow">'+[1,2,3,4].map(o=>'<button class="chp'+H('c'+o)+'">'+SYM8[o]+'</button>').join('')+'</div>';
+  const chips=n=>'<div class="chrow">'+[1,2,3,4].slice(0,n||4).map(o=>'<button class="chp'+H('c'+o)+'">'+SYM8[o]+'</button>').join('')+'</div>';
   return '<div class="wkq">'+wkBody(e,{bx,cl,fx,T,em,chips})+'</div>';
 }
 Object.values(EX).forEach(d=>{ d.steps=d.steps.filter(x=>!/이제 네 문제/.test(x.cap)); });
@@ -924,7 +1047,7 @@ function exStep(i){
   $('exDots').innerHTML=D.steps.map((_,k)=>'<i class="'+(k===exI?'on':'')+'"></i>').join('');
 }
 function openExample(c){
-  exType=c.type; clearInterval(exT);
+  exType=c.type===15?'15'+c.hide:c.type; clearInterval(exT);
   openOverlay('<button class="xx" data-act="close" aria-label="닫기">✕</button><div class="xtitle">💡 이렇게 풀어요 (예시 문제)</div><div id="exCap" class="xcap"></div><div id="exArea"></div><div id="exBub" class="xbub"></div><div id="exDots" class="xdots"></div>'
     +'<div class="xbtns"><button class="go alt" data-act="xprev">◀ 이전</button><button class="go alt" data-act="xnext">다음 ▶</button></div>'
     +'<button class="go" data-act="close">알겠어요!</button>','hint');
@@ -993,7 +1116,7 @@ $('overlay').addEventListener('click',e=>{
 function press(k){
   if(phase!=='ask'||overlayMode) return;
   if(k==='💡'){ hint(); return; }
-  if(/^\d$/.test(k)){ if(cur&&cur.wk){ sfx.key(); { const md=wkMode(cur.type); if(md==='cell') wkEnter(+k); else if(md==='chip'){ if(+k>=1&&+k<=4) wkEnter(+k); } else wkDigit(k); } return; } sfx.key(); resetAns(); enter(+k); }
+  if(/^\d$/.test(k)){ if(cur&&cur.wk){ sfx.key(); { const md=wkMode(cur.type); if(md==='cell') wkEnter(+k); else if(md==='chip'){ if(+k>=1&&+k<=chipN(cur)) wkEnter(+k); } else wkDigit(k); } return; } sfx.key(); resetAns(); enter(+k); }
 }
 $('pad').addEventListener('pointerdown',e=>{ unlock(); const b=e.target.closest('button'); if(b){ e.preventDefault(); press(b.dataset.k); } });
 $('hintT').addEventListener('pointerdown',e=>{ unlock(); e.preventDefault(); e.stopPropagation(); press('💡'); });
@@ -1601,7 +1724,7 @@ $('overlay').addEventListener('click',onClick);
 window.__sv=()=>S;
 })();
 Guard.start({free:true,noLimit:true,onReset:renderHead});
-window.__mult={openExample,wkTyped,recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX};
+window.__mult={nextQ,wkEnter,openExample,wkTyped,recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX};
 })();
 </script>
 </body>
