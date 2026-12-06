@@ -40,7 +40,7 @@ const m=(id,a,b,win,close,env,place,beats,why,note)=>M.push({id,a,b,win,close,en
 
 /* 벌꿀오소리 */
 m('honeybadger-mongoose','honeybadger','mongoose','a',false,'land','아프리카 풀밭',
- ['벌꿀오소리와 몽구스가 마주쳐요.','몽구스가 빠르게 돌지만 벌꿀오소리는 물러서지 않아요.','더 크고 튼튼한 벌꿀오소리가 앞서요.'],
+ ['벌꿀오소리와 몽구스가 마주쳐요.','몽구스가 빠르게 돌지만 벌꿀오소리는 물러서지 않아요.','더 무겁고 튼튼한 벌꿀오소리가 앞서요.'],
  ['벌꿀오소리는 몽구스보다 약 8배 무거워요.','발톱과 턱이 튼튼해요.','몽구스는 빠르지만 몸이 작아요.'],
  '');
 m('honeybadger-kingcobra','honeybadger','kingcobra','a',true,'land','숲 가장자리',
@@ -48,7 +48,7 @@ m('honeybadger-kingcobra','honeybadger','kingcobra','a',true,'land','숲 가장�
  ['벌꿀오소리는 킹코브라보다 약 2배 무거워요.','두껍고 헐렁한 가죽이 물림을 막아 줘요.','킹코브라의 독은 위험해서 아슬아슬해요.'],
  '벌꿀오소리는 독사를 사냥하는 것으로 알려져 있지만, 독에 물리면 위험할 수 있어요.');
 m('honeybadger-tasdevil','honeybadger','tasdevil','a',true,'land','가상의 대결',
- ['벌꿀오소리와 태즈메이니아데빌이 서로 노려봐요.','둘이 날카로운 소리를 내며 맞서요.','조금 더 큰 벌꿀오소리가 앞서요.'],
+ ['벌꿀오소리와 태즈메이니아데빌이 서로 노려봐요.','둘이 날카로운 소리를 내며 맞서요.','조금 더 무거운 벌꿀오소리가 앞서요.'],
  ['벌꿀오소리가 데빌보다 약 1.5배 무거워요.','발톱이 길고 튼튼해요.','데빌의 턱도 세서 아슬아슬해요.'],
  '둘은 사는 대륙이 달라요.');
 m('honeybadger-hyena','honeybadger','hyena','b',false,'land','아프리카 풀밭',
