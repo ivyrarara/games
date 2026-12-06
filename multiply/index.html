@@ -245,6 +245,8 @@ button,a{font-family:inherit;color:inherit}
 @media (orientation:landscape){.t12{max-width:560px}.t14box{max-width:600px}}
 @media (orientation:landscape) and (max-height:520px){.wk .wkq.w9,.wk .wkq.w10,.wk .wkq.w11,.wk .wkq.w12,.wk .wkq.w13,.wk .wkq.w14{padding-bottom:6px;gap:3px}.wkq.w9 #msg,.wkq.w10 #msg,.wkq.w11 #msg,.wkq.w12 #msg,.wkq.w13 #msg,.wkq.w14 #msg{min-height:22px;font-size:17px}.wkq.w9 .ins,.wkq.w10 .ins,.wkq.w11 .ins,.wkq.w13 .ins,.wkq.w14 .ins{font-size:16px}.wkq.w9 .chp,.wkq.w10 .chp{height:42px}.wkq.w9 .t9r.t8box,.wkq.w10 .t10b.t8box,.wkq.w13 .t13b.t8box{padding:4px 12px}.wkq.w11 .vcol{font-size:28px}.wkq.w11 .bx{height:60px}.wkq.w13 .bx,.wkq.w12 .bx{height:58px}.wkq.w12 .sent,.wkq.w13 .sent{font-size:30px}.t14box{font-size:17px;line-height:1.3}}
 @media (orientation:landscape) and (max-height:700px){#exArea .t9l .sent{font-size:24px}#exArea .t9l .bx{height:38px;width:68px}#exArea .chp{height:34px;min-width:44px;font-size:21px;padding:0 6px}#exArea .t10b.t8box{font-size:16px;padding:3px 10px;gap:0 14px}#exArea .t9r.t8box{font-size:19px;padding:3px 10px}#exArea .t14s .bx{height:36px}#exArea .t14s{font-size:19px}#exArea .t14box{font-size:14px;line-height:1.25;padding:4px 8px}#exArea .t12{font-size:14px;line-height:1.25;padding:4px 8px}#exArea .t12+.sent .bx{height:38px}}
+@media (orientation:landscape) and (max-height:700px){#exArea .optb{font-size:inherit}}
+.optb{font:inherit;color:inherit;background:transparent;border:3px solid transparent;border-radius:10px;padding:2px 8px;cursor:pointer;white-space:nowrap;text-align:left}.optb b{font-weight:400;margin-right:4px}.optb:active{transform:translateY(2px)}.optb.on{background:#fff3bf;border-color:#f59f00}#exArea .optb.xhl{background:#fff3bf;border-color:#f59f00}
 #exArea .t12,#exArea .t14box{font-size:17px;line-height:1.35;padding:6px 10px}#exArea .t14s{font-size:22px}#exArea .t10b.t8box{font-size:20px}
 
 #exArea.xv4 .vf{margin-top:34px}
@@ -835,7 +837,7 @@ function clusterStrokes(strokes){
 }
 const rodSVG=n=>{ const w=n*15+8; let s='<svg class="rods" width="'+w+'" height="56" viewBox="0 0 '+w+' 56">'; for(let i=0;i<n;i++){ const x=4+i*15; s+='<rect x="'+x+'" y="3" width="12" height="50" rx="2" fill="#cfe0ff" stroke="#5b7fc8" stroke-width="1.5"/>'; for(let j=1;j<10;j++) s+='<line x1="'+x+'" x2="'+(x+12)+'" y1="'+(3+j*5)+'" y2="'+(3+j*5)+'" stroke="#5b7fc8" stroke-width=".8"/>'; } return s+'</svg>'; };
 const rulerSVG=(K,n)=>{ const W=300,x0=10,x1=290,sw=(x1-x0)/n; let s='<svg class="ruler" viewBox="0 0 300 62"><rect x="'+x0+'" y="34" width="'+(x1-x0)+'" height="14" fill="#d9a860" stroke="#9a6b2b" stroke-width="1.5"/>'; for(let i=0;i<=n;i++){ const x=x0+i*sw; s+='<line x1="'+x+'" x2="'+x+'" y1="26" y2="48" stroke="#555" stroke-width="2"/>'; if(i<n) s+='<text x="'+(x+sw/2)+'" y="20" text-anchor="middle" font-size="15" fill="#333">'+K+' cm</text>'; } return s+'</svg>'; };
-const WK_INS={1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.',9:'계산 결과가 같은 것끼리 짝을 지어 보세요. 아래 기호를 눌러요.',10:'계산 결과가 다른 하나를 찾아 기호를 눌러 보세요.',11:'곱셈식에서 잘못된 곳을 찾아 바르게 계산해 보세요.',12:'문제를 읽고 답을 구해 보세요.',13:'두 곱 사이에 있는 두 자리 수를 모두 구해 보세요. (작은 수부터)',14:'각각 몇 번 했는지 구해 보세요.',15:'□ 안에 알맞은 수를 써넣으세요.'};
+const WK_INS={1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.',9:'계산 결과가 같은 것끼리 짝을 지어 보세요. 위의 보기(㉠ ㉡)를 눌러요.',10:'계산 결과가 다른 하나를 찾아 눌러 보세요.',11:'곱셈식에서 잘못된 곳을 찾아 바르게 계산해 보세요.',12:'문제를 읽고 답을 구해 보세요.',13:'두 곱 사이에 있는 두 자리 수를 모두 구해 보세요. (작은 수부터)',14:'각각 몇 번 했는지 구해 보세요.',15:'□ 안에 알맞은 수를 써넣으세요.'};
 /* 문제 본문 (숙제 화면과 힌트 예시가 같은 모양을 쓰도록 하나로) */
 const CTX12=[
  ['책꽂이 한 칸에 책을 ','권씩',' ','칸에',' 꽂았습니다. 책꽂이에 꽂은 책은 모두 몇 권일까요?','권'],
@@ -869,10 +871,10 @@ function wkBody(c,X){
   if(c.type===7) return '<div class="t7"><div class="sent">'+T('sum',Array(c.n).fill(c.a).join('+'))+'</div><div class="sent"><span>➜</span>'+bx(0)+'<span>×</span>'+bx(1)+'</div></div>';
   if(c.type===9){
     const sy=['','㉠','㉡'];
-    return '<div class="t8box t9r">'+c.Rt.map((it,i)=>T('r'+(i+1),'<div class="t8i"><b>'+sy[i+1]+'</b> '+it[0]+' × '+it[1]+'</div>')).join('')+'</div>'
-     +'<div class="t9l">'+c.L.map((it,i)=>T('l'+(i+1),'<div class="sent"><span>'+it[0]+' × '+it[1]+'</span><span>➜</span>'+bx(i)+'</div>')).join('')+'</div>'+X.chips(2);
+    return '<div class="t8box t9r">'+c.Rt.map((it,i)=>T('r'+(i+1),X.opt(i+1,'<b>'+sy[i+1]+'</b> '+it[0]+' × '+it[1]))).join('')+'</div>'
+     +'<div class="t9l">'+c.L.map((it,i)=>T('l'+(i+1),'<div class="sent"><span>'+it[0]+' × '+it[1]+'</span><span>➜</span>'+bx(i)+'</div>')).join('')+'</div>';
   }
-  if(c.type===10) return '<div class="t8box t10b">'+c.items.map((it,i)=>T('p'+(i+1),'<div class="t8i"><b>'+SYM8[i+1]+'</b> '+it+'</div>')).join('')+'</div>'+X.chips(4)+'<div class="sent"><span>(</span>'+bx(0)+'<span>)</span></div>';
+  if(c.type===10) return '<div class="t8box t10b">'+c.items.map((it,i)=>T('p'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+it))).join('')+'</div><div class="sent"><span>고른 것 (</span>'+bx(0)+'<span>)</span></div>';
   if(c.type===11) return '<div class="v2">'+T('wr','<div class="vcol"><div class="vn">'+c.a+'</div><div class="vn">× '+c.m+'</div><div class="ln2"></div><div class="vn t11w">'+c.wr+'</div></div>')+'<span class="arr">➜</span>'+bx(0)+'</div>';
   if(c.type===12){
     const K=CTX12[c.k];
@@ -901,8 +903,9 @@ function renderWk(){
   const fx=x=>'<div class="cell fix">'+x+'</div>',em='<div class="cc"></div>';
   const used=new Set(Object.values(c.vals));
   const chips=n=>'<div class="chrow">'+[1,2,3,4].slice(0,n||4).map(o=>'<button class="chp'+(used.has(o)?' used':'')+'" data-c="'+o+'">'+SYM8[o]+'</button>').join('')+'</div>';
+  const opt=(i,h)=>'<button class="optb'+(used.has(i)?' on':'')+'" data-c="'+i+'">'+h+'</button>';
   const MSG='<div id="msg" class="'+msgC+'">'+msgT+'</div>';
-  const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips});
+  const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips,opt});
   let f;
   if(isVert(c.type)) f='<div class="wkq"><div class="ins">'+WK_INS[c.type]+'</div>'+body+'</div><div class="side">'+MSG+'</div>';
   else f='<div class="wkq w'+c.type+'"><div class="ins">'+WK_INS[c.type]+'</div>'+body+MSG+'</div>';
@@ -1020,7 +1023,8 @@ function exHTML(e,hl,vals){
   const fx=(x,tok)=>'<div class="cell fix" data-t="'+(tok||'')+'">'+x+'</div>',em='<div class="cc"></div>';
   const T=(tok,h)=>'<span class="tk'+H(tok)+'" data-t="'+tok+'">'+h+'</span>';
   const chips=n=>'<div class="chrow">'+[1,2,3,4].slice(0,n||4).map(o=>'<button class="chp'+H('c'+o)+'">'+SYM8[o]+'</button>').join('')+'</div>';
-  return '<div class="wkq">'+wkBody(e,{bx,cl,fx,T,em,chips})+'</div>';
+  const opt=(i,h)=>'<button class="optb'+(V(0)&&vals[0]===i||V(1)&&vals[1]===i?' on':'')+H('c'+i)+'">'+h+'</button>';
+  return '<div class="wkq">'+wkBody(e,{bx,cl,fx,T,em,chips,opt})+'</div>';
 }
 Object.values(EX).forEach(d=>{ d.steps=d.steps.filter(x=>!/이제 네 문제/.test(x.cap)); });
 let exI=0,exT=null,exType=1;
