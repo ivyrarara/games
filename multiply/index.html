@@ -1018,12 +1018,12 @@ EX[14]={ex:{type:14,a:12,k:[2,3],sc:4,blanks:[24,36]},steps:[
    {hl:['s2','q1','b0'],vals:{0:24},cap:"염소는 토끼의 <b>2배</b>만큼<br>12 × 2 = <b>24</b>",bub:"12 × 2 = 24"},
    {hl:['s3','q2','b1'],vals:{0:24,1:36},cap:"코끼리는 토끼의 <b>3배</b>만큼<br>12 × 3 = <b>36</b>",bub:"12 × 3 = 36"}]};
 EX['15t']={ex:{type:15,a:63,m:4,hide:'t',blanks:[6]},steps:[
-   {hl:['a2','m','r2'],cap:"일의 자리부터 확인해요<br>3 × 4 = 12 → 일의 자리 <b>2</b> ✔ (1은 올림)",bub:"3 × 4 = 12"},
-   {hl:['q','m','r0','r1'],cap:"곱의 앞쪽 두 자리는 <b>25</b>예요<br>□ × 4 에 올림 1을 더해서 25가 돼요<br>□ × 4 = 25 − 1 = <b>24</b>",bub:"□ × 4 = 24"},
-   {hl:['q'],vals:{0:6},cap:"4 × <b>6</b> = 24 이니까<br>□ 는 <b>6</b> 이에요",bub:"63 × 4 = 252"}]};
+   {hl:['a2','m','r2'],carry:'q',cap:"일의 자리부터 확인해요<br>3 × 4 = 12 → 일의 자리 <b>2</b> ✔ (1은 올림)",bub:"3 × 4 = 12"},
+   {hl:['q','m','r0','r1'],carry:'q',cap:"곱의 앞쪽 두 자리는 <b>25</b>예요<br>□ × 4 에 올림 1을 더해서 25가 돼요<br>□ × 4 = 25 − 1 = <b>24</b>",bub:"□ × 4 = 24"},
+   {hl:['q'],carry:'q',vals:{0:6},cap:"4 × <b>6</b> = 24 이니까<br>□ 는 <b>6</b> 이에요",bub:"63 × 4 = 252"}]};
 EX['15u']={ex:{type:15,a:54,m:3,hide:'u',blanks:[4]},steps:[
    {hl:['q','m','r2'],cap:"일의 자리 곱 □ × 3 의 끝 숫자가 <b>2</b>예요<br>3단에서 끝이 2인 건 <b>4 × 3 = 12</b>",bub:"4 × 3 = 12"},
-   {hl:['q'],vals:{0:4},cap:"□ = <b>4</b> 로 확인해요<br>54 × 3 → 십의 자리 5 × 3 = 15, 올림 1 → 16 ✔",bub:"54 × 3 = 162"}]};
+   {hl:['q'],carry:'a1',vals:{0:4},cap:"□ = <b>4</b> 로 확인해요<br>54 × 3 → 십의 자리 5 × 3 = 15, 올림 1 → 16 ✔",bub:"54 × 3 = 162"}]};
 EX['15m']={ex:{type:15,a:36,m:8,hide:'m',blanks:[8]},steps:[
    {hl:['a2','q','r2'],cap:"일의 자리 6 × □ 의 끝 숫자가 <b>8</b>이에요<br>6×3=18, 6×8=48 → <b>3 또는 8</b>",bub:"□ = 3 또는 8"},
    {hl:['q'],vals:{0:8},cap:"36 × 3 = 108 (너무 작아요)<br>36 × 8 = <b>288</b> ✔",bub:"36 × 8 = 288"}]};
@@ -1044,7 +1044,7 @@ function exStep(i){
   const D=EX[exType],st=D.steps[Math.max(0,Math.min(D.steps.length-1,i))]; exI=Math.max(0,Math.min(D.steps.length-1,i));
   const a=$('exArea'); if(!a) return;
   const WR=st.wrong||{},GR=st.gray||{},VV=Object.assign({},st.vals||{},GR,WR);
-  a.innerHTML=exHTML(D.ex,st.hl||[],VV); a.style.position='relative'; a.classList.toggle('xv4',exType===4);
+  a.innerHTML=exHTML(D.ex,st.hl||[],VV); a.style.position='relative'; a.classList.toggle('xv4',exType===4||String(exType)[0]==='1'&&String(exType).length===3);
   (st.twinkle||[]).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"]'); if(c) c.classList.add('xtw'); });
   Object.keys(GR).forEach(k=>{ const c=a.querySelector('[data-t="r'+k+'"]'); if(c){ c.classList.remove('good','xhl'); c.classList.add('xgray'); } });
   Object.keys(WR).forEach(k=>{ const b=[...a.querySelectorAll('.bx,.cell:not(.fix)')][k]; if(b){ b.classList.remove('good','xhl'); b.classList.add('xwrong'); } });
