@@ -1012,9 +1012,9 @@ EX[12]={ex:{type:12,a:26,m:3,k:1,blanks:[78]},steps:[
    {hl:['xa','xm'],cap:"<b>3상자</b>이니까 26개씩 3번이에요<br>식: <b>26 × 3</b>",bub:"26 × 3"},
    {hl:['b0'],vals:{0:78},cap:"20×3 = 60, 6×3 = 18<br>60 + 18 = <b>78</b> (개)",bub:"26 × 3 = 78"}]};
 EX[13]={ex:{type:13,e:[[19,3],[12,5]],blanks:[58,59]},steps:[
-   {hl:['e1'],cap:"먼저 곱을 구해요<br><b>19 × 3</b>: 10×3=30, 9×3=27",bub:"19 × 3 = 57"},
-   {hl:['e2'],cap:"<b>12 × 5</b>: 10×5=50, 2×5=10",bub:"12 × 5 = 60"},
-   {hl:['e1','e2'],cap:"<b>57</b>과 <b>60</b> 사이에 있는 수를 찾아요<br>57 다음 수, 60 바로 앞 수",bub:"57 … 60"},
+   {hl:['e1'],eAns:{e1:57},cap:"먼저 곱을 구해요<br><b>19 × 3</b>: 10×3=30, 9×3=27<br>30 + 27 = <b>57</b>",bub:""},
+   {hl:['e2'],eAns:{e1:57,e2:60},cap:"<b>12 × 5</b>: 10×5=50, 2×5=10<br>50 + 10 = <b>60</b>",bub:""},
+   {hl:['e1','e2'],eAns:{e1:57,e2:60},cap:"<b>57</b>과 <b>60</b> 사이에 있는 수를 찾아요<br>57 다음 수, 60 바로 앞 수",bub:"57 … 60"},
    {hl:['b0','b1'],vals:{0:58,1:59},cap:"58, 59 가 두 수 사이에 있어요<br><b>작은 수부터</b> 써요",bub:"58, 59"}]};
 EX[14]={ex:{type:14,a:12,k:[2,3],sc:4,blanks:[24,36]},steps:[
    {hl:['s1'],cap:"토끼는 당근을 <b>12개</b> 먹었어요<br>이 수가 기준이에요",bub:"토끼 12개"},
@@ -1054,6 +1054,7 @@ function exStep(i){
   const a=$('exArea'); if(!a) return;
   const WR=st.wrong||{},GR=st.gray||{},VV=Object.assign({},st.vals||{},GR,WR);
   a.innerHTML=exHTML(D.ex,st.hl||[],VV); a.style.position='relative'; a.classList.toggle('xv4',exType===4||String(exType)[0]==='1'&&String(exType).length===3);
+  Object.keys(st.eAns||{}).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"] .t8i'); if(c) c.innerHTML+=' = <span style="color:#d93025">'+st.eAns[t]+'</span>'; });
   (st.twinkle||[]).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"]'); if(c) c.classList.add('xtw'); });
   Object.keys(st.grayT||{}).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"]'); if(c){ c.textContent=st.grayT[t]; c.classList.remove('good','xhl'); c.classList.add('xgray'); if(st.pulseG) c.classList.add('xpg'); } });
   Object.keys(GR).forEach(k=>{ const c=a.querySelector('[data-t="r'+k+'"]'); if(c){ c.classList.remove('good','xhl'); c.classList.add('xgray'); } });
