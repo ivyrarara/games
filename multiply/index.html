@@ -238,7 +238,7 @@ button,a{font-family:inherit;color:inherit}
 .t10b.t8box{grid-template-columns:1fr 1fr;font-size:28px}.t13b.t8box{display:flex;gap:40px;justify-content:center}
 .t11w{color:#c81e1e}.t11w::after{content:' ✗';font-size:.6em}
 .t12{font-size:26px;line-height:1.5;max-width:660px;text-align:left;word-break:keep-all;border:3px solid #8fc9a0;border-radius:14px;background:#f4fff7;padding:10px 18px}
-.t12 .tk,.t14box .tk{border-radius:6px}.t14box{font-size:24px;line-height:1.5;max-width:660px;text-align:left;word-break:keep-all;border:3px solid #8fc9a0;border-radius:14px;background:#f4fff7;padding:8px 16px}
+.t12 .tk,.t14box .tk{border-radius:6px;display:inline}.t14box{font-size:24px;line-height:1.5;max-width:660px;text-align:left;word-break:keep-all;border:3px solid #8fc9a0;border-radius:14px;background:#f4fff7;padding:8px 16px}
 .t14s{font-size:30px}.t14s .bx{height:62px}
 @media (orientation:landscape) and (max-height:520px){.t14box{font-size:19px;line-height:1.35;padding:6px 14px}.t12{font-size:21px;line-height:1.4;padding:8px 14px}.t14s{font-size:26px}.t14s .bx,.t9l .bx{height:54px}.t9l .sent{font-size:30px}.t10b.t8box{font-size:22px;padding:6px 14px;gap:2px 22px}.t9r.t8box{font-size:26px;padding:6px 14px}.t13b.t8box{font-size:28px}.wkq .t8box+.chrow{margin:0}}
 @media (orientation:portrait){.t10b.t8box{grid-template-columns:1fr;font-size:22px}.t12{font-size:19px;padding:8px 12px}.t14box{font-size:17px;padding:8px 10px}.t14s{font-size:22px}.t14s .bx{height:48px}.t9r.t8box{gap:16px;font-size:22px}.t13b.t8box{gap:18px;font-size:24px}}
@@ -665,6 +665,18 @@ function endRound(){
     LS.set('mult.wkdone',{}); const s=LS.get('mult.stars',null)||{}; for(const k of Object.keys(s)) if(/^wk\d$/.test(k)||k==='wp') delete s[k];
     LS.set('mult.stars',s); LS.set('mult.wkid',WKID);
   } }
+const SC14=[
+ (a,k)=>({u:'번',q:['진우 어머니','진우 아버지'],l:['진우는 윗몸 일으키기를 '+a+'번 했습니다.','진우 어머니는 윗몸 일으키기를 진우의 '+k[0]+'배만큼 했습니다.','진우 아버지는 윗몸 일으키기를 진우의 '+k[1]+'배만큼 했습니다.']}),
+ (a,k)=>({u:'개',q:['민수 형','민수 삼촌'],l:['민수는 구슬을 '+a+'개 가지고 있습니다.','민수 형은 구슬을 민수의 '+k[0]+'배만큼 가지고 있습니다.','민수 삼촌은 구슬을 민수의 '+k[1]+'배만큼 가지고 있습니다.']}),
+ (a,k)=>({u:'장',q:['하나 언니','하나 엄마'],l:['하나는 색종이를 '+a+'장 접었습니다.','하나 언니는 색종이를 하나의 '+k[0]+'배만큼 접었습니다.','하나 엄마는 색종이를 하나의 '+k[1]+'배만큼 접었습니다.']}),
+ (a,k)=>({u:'쪽',q:['지우 누나','지우 아빠'],l:['지우는 동화책을 '+a+'쪽 읽었습니다.','지우 누나는 동화책을 지우의 '+k[0]+'배만큼 읽었습니다.','지우 아빠는 동화책을 지우의 '+k[1]+'배만큼 읽었습니다.']}),
+ (a,k)=>({u:'개',q:['염소','코끼리'],l:['토끼는 하루에 당근을 '+a+'개 먹었습니다.','염소는 하루에 당근을 토끼의 '+k[0]+'배만큼 먹었습니다.','코끼리는 하루에 당근을 토끼의 '+k[1]+'배만큼 먹었습니다.']}),
+ (a,k)=>({u:'cm',q:['파란 리본의 길이','초록 리본의 길이'],l:['빨간 리본의 길이는 '+a+' cm입니다.','파란 리본의 길이는 빨간 리본의 '+k[0]+'배입니다.','초록 리본의 길이는 빨간 리본의 '+k[1]+'배입니다.']}),
+ (a,k)=>({u:'장',q:['유나 이모','유나 고모'],l:['유나는 스티커를 '+a+'장 모았습니다.','유나 이모는 스티커를 유나의 '+k[0]+'배만큼 모았습니다.','유나 고모는 스티커를 유나의 '+k[1]+'배만큼 모았습니다.']}),
+ (a,k)=>({u:'마리',q:['아라 아버지','아라 할아버지'],l:['아라는 물고기를 '+a+'마리 잡았습니다.','아라 아버지는 물고기를 아라의 '+k[0]+'배만큼 잡았습니다.','아라 할아버지는 물고기를 아라의 '+k[1]+'배만큼 잡았습니다.']}),
+ (a,k)=>({u:'번',q:['서아 언니','서아 오빠'],l:['서아는 줄넘기를 '+a+'번 했습니다.','서아 언니는 줄넘기를 서아의 '+k[0]+'배만큼 했습니다.','서아 오빠는 줄넘기를 서아의 '+k[1]+'배만큼 했습니다.']}),
+ (a,k)=>({u:'개',q:['다람쥐 부부','곰'],l:['아기 다람쥐는 도토리를 '+a+'개 모았습니다.','다람쥐 부부는 도토리를 아기 다람쥐의 '+k[0]+'배만큼 모았습니다.','곰은 도토리를 아기 다람쥐의 '+k[1]+'배만큼 모았습니다.']})
+];
 const WK={};
 const SYM8=['','㉠','㉡','㉢','㉣'];
 const isChip=t=>t===8||t===9||t===10, isVert=t=>t===4||t===15, chipN=c=>c.type===9?2:4;
@@ -713,8 +725,8 @@ function genWk(type,rnd){
       return {type:13,e,blanks:[P+1,P+2]};
     }
     if(type===14){
-      const a=ri(11,25),K=[[2,4],[2,3],[3,4],[2,5],[3,5]][ri(0,4)],who=ri(0,3),act=ri(0,2);
-      return {type:14,a,k:K,who,act,blanks:[a*K[0],a*K[1]]};
+      const a=ri(11,25),K=[[2,4],[2,3],[3,4],[2,5],[3,5]][ri(0,4)],sc=ri(1,SC14.length-1);
+      return {type:14,a,k:K,sc,blanks:[a*K[0],a*K[1]]};
     }
     if(type===15){
       const a=ri(21,79),m=ri(3,8),P=a*m,hide=['t','u','m'][ri(0,2)]; if(a%10===0||P<100||P>399) continue;
@@ -735,7 +747,7 @@ const WK1={
  11:[{type:11,a:58,m:3,wr:164,blanks:[174]}],
  12:[{type:12,a:38,m:2,k:0,blanks:[76]}],
  13:[{type:13,e:[[23,4],[19,5]],blanks:[93,94]}],
- 14:[{type:14,a:15,k:[2,4],who:0,act:0,blanks:[30,60]}],
+ 14:[{type:14,a:15,k:[2,4],sc:0,blanks:[30,60]}],
  15:[{type:15,a:52,m:6,hide:'t',blanks:[5]}]
 };
 /* 하루 14문제 = 7유형 × 2문제 (유형별로 묶어서) */
@@ -837,7 +849,7 @@ function clusterStrokes(strokes){
 }
 const rodSVG=n=>{ const w=n*15+8; let s='<svg class="rods" width="'+w+'" height="56" viewBox="0 0 '+w+' 56">'; for(let i=0;i<n;i++){ const x=4+i*15; s+='<rect x="'+x+'" y="3" width="12" height="50" rx="2" fill="#cfe0ff" stroke="#5b7fc8" stroke-width="1.5"/>'; for(let j=1;j<10;j++) s+='<line x1="'+x+'" x2="'+(x+12)+'" y1="'+(3+j*5)+'" y2="'+(3+j*5)+'" stroke="#5b7fc8" stroke-width=".8"/>'; } return s+'</svg>'; };
 const rulerSVG=(K,n)=>{ const W=300,x0=10,x1=290,sw=(x1-x0)/n; let s='<svg class="ruler" viewBox="0 0 300 62"><rect x="'+x0+'" y="34" width="'+(x1-x0)+'" height="14" fill="#d9a860" stroke="#9a6b2b" stroke-width="1.5"/>'; for(let i=0;i<=n;i++){ const x=x0+i*sw; s+='<line x1="'+x+'" x2="'+x+'" y1="26" y2="48" stroke="#555" stroke-width="2"/>'; if(i<n) s+='<text x="'+(x+sw/2)+'" y="20" text-anchor="middle" font-size="15" fill="#333">'+K+' cm</text>'; } return s+'</svg>'; };
-const WK_INS={1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.',9:'계산 결과가 같은 것끼리 짝을 지어 보세요. 위의 보기(㉠ ㉡)를 눌러요.',10:'계산 결과가 다른 하나를 찾아 눌러 보세요.',11:'곱셈식에서 잘못된 곳을 찾아 바르게 계산해 보세요.',12:'문제를 읽고 답을 구해 보세요.',13:'두 곱 사이에 있는 두 자리 수를 모두 구해 보세요. (작은 수부터)',14:'각각 몇 번 했는지 구해 보세요.',15:'□ 안에 알맞은 수를 써넣으세요.'};
+const WK_INS={1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.',9:'계산 결과가 같은 것끼리 짝을 지어 보세요. 위의 보기(㉠ ㉡)를 눌러요.',10:'계산 결과가 다른 하나를 찾아 눌러 보세요.',11:'곱셈식에서 잘못된 곳을 찾아 바르게 계산해 보세요.',12:'문제를 읽고 답을 구해 보세요.',13:'두 곱 사이에 있는 두 자리 수를 모두 구해 보세요. (작은 수부터)',14:'각각 얼마인지 구해 보세요.',15:'□ 안에 알맞은 수를 써넣으세요.'};
 /* 문제 본문 (숙제 화면과 힌트 예시가 같은 모양을 쓰도록 하나로) */
 const CTX12=[
  ['책꽂이 한 칸에 책을 ','권씩',' ','칸에',' 꽂았습니다. 책꽂이에 꽂은 책은 모두 몇 권일까요?','권'],
@@ -846,8 +858,7 @@ const CTX12=[
  ['한 명에게 색종이를 ','장씩',' ','명에게',' 나누어 주었습니다. 나누어 준 색종이는 모두 몇 장일까요?','장'],
  ['하루에 줄넘기를 ','번씩',' ','일 동안',' 했습니다. 줄넘기를 한 횟수는 모두 몇 번일까요?','번'],
  ['한 봉지에 귤이 ','개씩',' 들어 있습니다. ','봉지',' 안에 들어 있는 귤은 모두 몇 개일까요?','개']];
-const WHO14=[['진우','어머니','아버지'],['서아','어머니','아버지'],['서아','언니','오빠'],['지수','이모','고모']];
-const ACT14=['윗몸 일으키기를','줄넘기를','팔 굽혀 펴기를'];
+
 function wkBody(c,X){
   const {bx,cl,fx,T,em}=X;
   if(c.type===1){
@@ -882,9 +893,9 @@ function wkBody(c,X){
   }
   if(c.type===13) return '<div class="t8box t13b">'+c.e.map((it,i)=>T('e'+(i+1),'<div class="t8i">'+it[0]+' × '+it[1]+'</div>')).join('')+'</div><div class="sent"><span>(</span>'+bx(0)+'<span>,</span>'+bx(1)+'<span>)</span></div>';
   if(c.type===14){
-    const W=WHO14[c.who],A=ACT14[c.act];
-    return '<div class="t14box"><div>• '+T('s1',W[0]+'는 '+A+' '+c.a+'번 했습니다.')+'</div><div>• '+T('s2',W[0]+' '+W[1]+'는 '+A+' '+W[0]+'의 '+c.k[0]+'배만큼 했습니다.')+'</div><div>• '+T('s3',W[0]+' '+W[2]+'는 '+A+' '+W[0]+'의 '+c.k[1]+'배만큼 했습니다.')+'</div></div>'
-     +'<div class="sent t14s">'+T('q1','<span>'+W[0]+' '+W[1]+' (</span>')+bx(0)+'<span>)번</span></div><div class="sent t14s">'+T('q2','<span>'+W[0]+' '+W[2]+' (</span>')+bx(1)+'<span>)번</span></div>';
+    const S=SC14[c.sc](c.a,c.k);
+    return '<div class="t14box"><div>• '+T('s1',S.l[0])+'</div><div>• '+T('s2',S.l[1])+'</div><div>• '+T('s3',S.l[2])+'</div></div>'
+     +'<div class="sent t14s">'+T('q1','<span>'+S.q[0]+' (</span>')+bx(0)+'<span>)'+S.u+'</span></div><div class="sent t14s">'+T('q2','<span>'+S.q[1]+' (</span>')+bx(1)+'<span>)'+S.u+'</span></div>';
   }
   if(c.type===15){
     const P=String(c.a*c.m),t=Math.floor(c.a/10),u=c.a%10;
@@ -1002,10 +1013,10 @@ EX[13]={ex:{type:13,e:[[19,3],[12,5]],blanks:[58,59]},steps:[
    {hl:['e2'],cap:"<b>12 × 5</b>: 10×5=50, 2×5=10",bub:"12 × 5 = 60"},
    {hl:['e1','e2'],cap:"<b>57</b>과 <b>60</b> 사이에 있는 수를 찾아요<br>57 다음 수, 60 바로 앞 수",bub:"57 … 60"},
    {hl:['b0','b1'],vals:{0:58,1:59},cap:"58, 59 가 두 수 사이에 있어요<br><b>작은 수부터</b> 써요",bub:"58, 59"}]};
-EX[14]={ex:{type:14,a:12,k:[2,3],who:0,act:0,blanks:[24,36]},steps:[
-   {hl:['s1'],cap:"진우는 <b>12번</b> 했어요<br>이 수가 기준이에요",bub:"진우 12번"},
-   {hl:['s2','q1','b0'],vals:{0:24},cap:"어머니는 진우의 <b>2배</b>만큼<br>12 × 2 = <b>24</b>",bub:"12 × 2 = 24"},
-   {hl:['s3','q2','b1'],vals:{0:24,1:36},cap:"아버지는 진우의 <b>3배</b>만큼<br>12 × 3 = <b>36</b>",bub:"12 × 3 = 36"}]};
+EX[14]={ex:{type:14,a:12,k:[2,3],sc:4,blanks:[24,36]},steps:[
+   {hl:['s1'],cap:"토끼는 당근을 <b>12개</b> 먹었어요<br>이 수가 기준이에요",bub:"토끼 12개"},
+   {hl:['s2','q1','b0'],vals:{0:24},cap:"염소는 토끼의 <b>2배</b>만큼<br>12 × 2 = <b>24</b>",bub:"12 × 2 = 24"},
+   {hl:['s3','q2','b1'],vals:{0:24,1:36},cap:"코끼리는 토끼의 <b>3배</b>만큼<br>12 × 3 = <b>36</b>",bub:"12 × 3 = 36"}]};
 EX['15t']={ex:{type:15,a:63,m:4,hide:'t',blanks:[6]},steps:[
    {hl:['a2','m','r2'],cap:"일의 자리부터 확인해요<br>3 × 4 = 12 → 일의 자리 <b>2</b> ✔ (1은 올림)",bub:"3 × 4 = 12"},
    {hl:['q','m','r0','r1'],cap:"곱의 앞쪽 두 자리는 <b>25</b>예요<br>□ × 4 에 올림 1을 더해서 25가 돼요<br>□ × 4 = 25 − 1 = <b>24</b>",bub:"□ × 4 = 24"},
