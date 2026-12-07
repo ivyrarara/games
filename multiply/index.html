@@ -250,7 +250,7 @@ button,a{font-family:inherit;color:inherit}
 #exArea .t12,#exArea .t14box{font-size:17px;line-height:1.35;padding:6px 10px}#exArea .t14s{font-size:22px}#exArea .t10b.t8box{font-size:20px}
 
 #exArea.xv4 .vf{margin-top:34px}
-#exArea .cell.xgray{color:#a29c90!important;background:#efece4!important;border-color:#cfc9bb!important;box-shadow:none!important}
+@keyframes xpg{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}#exArea .cell.xpg{animation:xpg .9s ease-in-out infinite;position:relative;z-index:2}#exArea .cell.xgray{color:#a29c90!important;background:#efece4!important;border-color:#cfc9bb!important;box-shadow:none!important}
 @keyframes xbl{0%,100%{opacity:1}50%{opacity:.12}}.xarr path.xblink{animation:xbl .7s ease-in-out infinite}
 @keyframes xtw{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,184,0,0);background:#fff3c4}50%{transform:scale(1.1);box-shadow:0 0 0 7px rgba(255,184,0,.55),0 0 22px 6px rgba(255,214,64,.9);background:#ffe27a}}#exArea .cell.xtw,#exArea .cell.xtw.xfill,#exArea .cell.xtw.xhl{animation:xtw .8s ease-in-out infinite!important;position:relative;z-index:2}
 @keyframes xpul{0%,100%{transform:scale(1)}50%{transform:scale(1.55)}}.xarr g.xpulse{transform-box:fill-box;transform-origin:center;animation:xpul .9s ease-in-out infinite}
@@ -1020,7 +1020,8 @@ EX[14]={ex:{type:14,a:12,k:[2,3],sc:4,blanks:[24,36]},steps:[
 EX['15t']={ex:{type:15,a:63,m:4,hide:'t',blanks:[6]},steps:[
    {hl:['a2','m','r2'],carry:'q',cap:"일의 자리부터 확인해요<br>3 × 4 = 12 → 일의 자리 <b>2</b> ✔ (1은 올림)",bub:"3 × 4 = 12"},
    {hl:['q','m','r0','r1'],carry:'q',cap:"곱의 앞쪽 두 자리는 <b>25</b>예요<br>□ × 4 에 올림 1을 더해서 25가 돼요<br>□ × 4 = 25 − 1 = <b>24</b>",bub:"□ × 4 = 24"},
-   {hl:['q'],carry:'q',vals:{0:6},cap:"4 × <b>6</b> = 24 이니까<br>□ 는 <b>6</b> 이에요",bub:"63 × 4 = 252"}]};
+   {hl:['q','r0','r1'],carry:'q',blink:1,vals:{0:6},grayT:{r0:2,r1:4},pulseG:1,cap:"4 × <b>6</b> = 24 이니까 □ 는 <b>6</b><br>회색 <b>24</b>와 올림 <b>1</b>이 있어요",bub:"4 × 6 = 24"},
+   {hl:['q','r0','r1'],carry:'q',vals:{0:6},cap:"<b>24 + 1 = 25</b><br>앞쪽 두 자리가 <b>25</b>가 돼요 ✔<br>63 × 4 = 252",bub:"63 × 4 = 252"}]};
 EX['15u']={ex:{type:15,a:54,m:3,hide:'u',blanks:[4]},steps:[
    {hl:['q','m','r2'],cap:"일의 자리 곱 □ × 3 의 끝 숫자가 <b>2</b>예요<br>3단에서 끝이 2인 건 <b>4 × 3 = 12</b>",bub:"4 × 3 = 12"},
    {hl:['q'],carry:'a1',vals:{0:4},cap:"□ = <b>4</b> 로 확인해요<br>54 × 3 → 십의 자리 5 × 3 = 15, 올림 1 → 16 ✔",bub:"54 × 3 = 162"}]};
@@ -1046,6 +1047,7 @@ function exStep(i){
   const WR=st.wrong||{},GR=st.gray||{},VV=Object.assign({},st.vals||{},GR,WR);
   a.innerHTML=exHTML(D.ex,st.hl||[],VV); a.style.position='relative'; a.classList.toggle('xv4',exType===4||String(exType)[0]==='1'&&String(exType).length===3);
   (st.twinkle||[]).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"]'); if(c) c.classList.add('xtw'); });
+  Object.keys(st.grayT||{}).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"]'); if(c){ c.textContent=st.grayT[t]; c.classList.remove('good','xhl'); c.classList.add('xgray'); if(st.pulseG) c.classList.add('xpg'); } });
   Object.keys(GR).forEach(k=>{ const c=a.querySelector('[data-t="r'+k+'"]'); if(c){ c.classList.remove('good','xhl'); c.classList.add('xgray'); } });
   Object.keys(WR).forEach(k=>{ const b=[...a.querySelectorAll('.bx,.cell:not(.fix)')][k]; if(b){ b.classList.remove('good','xhl'); b.classList.add('xwrong'); } });
   const ar=a.getBoundingClientRect(),box=els=>{ const rs=els.map(e=>e.getBoundingClientRect()); return {L:Math.min(...rs.map(r=>r.left)),T:Math.min(...rs.map(r=>r.top)),R:Math.max(...rs.map(r=>r.right)),B:Math.max(...rs.map(r=>r.bottom))}; };
