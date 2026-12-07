@@ -725,7 +725,9 @@ function genWk(type,rnd){
       return {type:13,e,blanks:[P+1,P+2]};
     }
     if(type===14){
-      const a=ri(11,25),K=[[2,4],[2,3],[3,4],[2,5],[3,5]][ri(0,4)],sc=ri(1,SC14.length-1);
+      const ch=ri(0,1),sc=ri(1,SC14.length-1);
+      if(ch){ const a=ri(11,16),K=[[2,2],[2,3],[3,2],[3,3]][ri(0,3)]; return {type:14,a,k:K,sc,ch:1,blanks:[a*K[0],a*K[0]*K[1]]}; }
+      const a=ri(11,25),K=[[2,4],[2,3],[3,4],[2,5],[3,5]][ri(0,4)];
       return {type:14,a,k:K,sc,blanks:[a*K[0],a*K[1]]};
     }
     if(type===15){
@@ -894,6 +896,7 @@ function wkBody(c,X){
   if(c.type===13) return '<div class="t8box t13b">'+c.e.map((it,i)=>T('e'+(i+1),'<div class="t8i">'+it[0]+' × '+it[1]+'</div>')).join('')+'</div><div class="sent"><span>(</span>'+bx(0)+'<span>,</span>'+bx(1)+'<span>)</span></div>';
   if(c.type===14){
     const S=SC14[c.sc](c.a,c.k);
+    if(c.ch){ const B=['진우','민수','하나','지우','토끼','빨간 리본','유나','아라','서아','아기 다람쥐'][c.sc]; S.l[2]=S.l[2].replace(B+'의 '+c.k[1]+'배',S.q[0].replace(/의 길이$/,'')+'의 '+c.k[1]+'배'); }
     return '<div class="t14box"><div>• '+T('s1',S.l[0])+'</div><div>• '+T('s2',S.l[1])+'</div><div>• '+T('s3',S.l[2])+'</div></div>'
      +'<div class="sent t14s">'+T('q1','<span>'+S.q[0]+' (</span>')+bx(0)+'<span>)'+S.u+'</span></div><div class="sent t14s">'+T('q2','<span>'+S.q[1]+' (</span>')+bx(1)+'<span>)'+S.u+'</span></div>';
   }
@@ -1017,6 +1020,11 @@ EX[14]={ex:{type:14,a:12,k:[2,3],sc:4,blanks:[24,36]},steps:[
    {hl:['s1'],cap:"토끼는 당근을 <b>12개</b> 먹었어요<br>이 수가 기준이에요",bub:"토끼 12개"},
    {hl:['s2','q1','b0'],vals:{0:24},cap:"염소는 토끼의 <b>2배</b>만큼<br>12 × 2 = <b>24</b>",bub:"12 × 2 = 24"},
    {hl:['s3','q2','b1'],vals:{0:24,1:36},cap:"코끼리는 토끼의 <b>3배</b>만큼<br>12 × 3 = <b>36</b>",bub:"12 × 3 = 36"}]};
+EX.c14={ex:{type:14,a:12,k:[2,3],sc:4,ch:1,blanks:[24,72]},steps:[
+   {hl:['s1'],cap:"토끼는 당근을 <b>12개</b> 먹었어요<br>이 수가 기준이에요",bub:"토끼 12개"},
+   {hl:['s2','q1','b0'],vals:{0:24},cap:"염소는 토끼의 <b>2배</b>만큼<br>12 × 2 = <b>24</b>",bub:"12 × 2 = 24"},
+   {hl:['s3','q1','q2','b1'],vals:{0:24},cap:"코끼리는 <b>염소</b>의 <b>3배</b>예요!<br>토끼가 아니라 방금 구한 <b>24</b>를 기준으로 해요<br>24 × 3 = <b>72</b>",bub:"24 × 3 = 72"},
+   {hl:['q2','b1'],vals:{0:24,1:72},cap:"코끼리는 <b>72개</b>예요",bub:"24 × 3 = 72"}]};
 EX['15t']={ex:{type:15,a:63,m:4,hide:'t',blanks:[6]},steps:[
    {hl:['a2','m','r2'],carry:'q',cap:"일의 자리부터 확인해요<br>3 × 4 = 12 → 일의 자리 <b>2</b> ✔ (1은 올림)",bub:"3 × 4 = 12"},
    {hl:['q','m','r0','r1'],carry:'q',cap:"곱의 앞쪽 두 자리는 <b>25</b>예요<br>□ × 4 에 올림 1을 더해서 25가 돼요<br>□ × 4 = 25 − 1 = <b>24</b>",bub:"□ × 4 = 24"},
@@ -1064,7 +1072,7 @@ function exStep(i){
   $('exDots').innerHTML=D.steps.map((_,k)=>'<i class="'+(k===exI?'on':'')+'"></i>').join('');
 }
 function openExample(c){
-  exType=c.type===15?'15'+c.hide:c.type; clearInterval(exT);
+  exType=c.type===15?'15'+c.hide:c.type===14&&c.ch?'c14':c.type; clearInterval(exT);
   openOverlay('<button class="xx" data-act="close" aria-label="닫기">✕</button><div class="xtitle">💡 이렇게 풀어요 (예시 문제)</div><div id="exCap" class="xcap"></div><div id="exArea"></div><div id="exBub" class="xbub"></div><div id="exDots" class="xdots"></div>'
     +'<div class="xbtns"><button class="go alt" data-act="xprev">◀ 이전</button><button class="go alt" data-act="xnext">다음 ▶</button></div>'
     +'<button class="go" data-act="close">알겠어요!</button>','hint');
