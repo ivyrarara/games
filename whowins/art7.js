@@ -93,7 +93,7 @@ function quad(o){
   s+=P(torso(bx,by,bw,bh,o.tor),c,{x:HL(bx-bw*.64,by-bh*.46,bw*.15,bh*.22,-38,c)+HL(hpx+lw*.1,by+bh*.34,lw*.5,bh*.3,-20,c)+HL(shx-lw*.55,by+bh*.12,lw*.34,bh*.3,-12,c)+(o.x||''),top:.3,bot:.3});
   if(o.thigh){ s+=P(ell(hpx+lw*.1,by+bh*.42,bh*(o.th||.78),bh*(o.tv||.95)),c,{x:o.legX||''}); s+=P(ell(shx-lw*.1,by+bh*.4,bh*(o.sh||.62),bh*(o.sv||.82)),c,{x:o.legX||''}); }
   if(o.mane) s+=o.mane;
-  s+=tr(hx_-(o.hdx==null?5:o.hdx),hy_+1,(o.hs||1)*(o.hm||1.22),o.headSvg||head(o.head||'cat',c,o.ho));
+  s+=tr(hx_-(o.hdx==null?5:o.hdx),hy_+1,(o.hs||1)*(o.hm||1.22),o.headSvg||(head(o.head||'cat',c,o.ho)+(o.fang?'<path d="M13.5,4 C13.5,10 14.5,17 16,23 C17.2,17 18,10 18.5,4Z" fill="#fffdf3" stroke="#3a2e1c" stroke-width="1" stroke-linejoin="round"/>':'')));
   if(o.front) s+=o.front;
   return s; }
 
@@ -140,8 +140,8 @@ ART.cheetah=quad({c:'#ecc16a',bx:92,by:44,bw:56,bh:12,hx:155,hy:33,hs:.88,head:'
 ART.smilodon=quad({c:'#b9a07a',bx:98,by:48,bw:58,bh:20,hx:164,hy:40,hs:1.1,head:'big',lw:12.5,G:90,bend:3,tor:{rk:.8,sk:1.05,bk:1},
   tail:tailP(50,52,28,66,6,'#b9a07a',{cx:6,cy:2,dx:0,dy:0}),
   x:stripes(50,140,34,70,6,'#8c7654',1.2),
-  front:'<g transform="translate(166 48) scale(1.1 1.1)"><path d="M13,8 C13,14 14,22 16,29 C17,24 18,16 19,8Z" fill="#fffdf3" stroke="#3a2e1c" stroke-width="1.3"/></g>',
-  ho:{muzzle:'#efe4c8'}});
+  headSvg:null,
+  ho:{muzzle:'#efe4c8'},fang:1});
 
 /* ================= 개과 · 하이에나 ================= */
 const bushy=(c,x,y,x2,y2,w,o)=>P('M'+x+','+y+' C'+(x-12)+','+(y+(o&&o.a||6))+' '+(x2+14)+','+(y2-(o&&o.b||10))+' '+x2+','+y2+' C'+(x2+10)+','+(y2+w*.9)+' '+(x-8)+','+(y+w*1.1)+' '+x+','+(y+w)+'Z',c,{sw:0});
