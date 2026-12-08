@@ -44,9 +44,9 @@ ART.buffalo=quad({c:'#4c4039',bx:94,by:50,bw:54,bh:24,hx:150,hy:50,hs:.95,hm:1.1
     tail:P('M52,46 C44,48 40,60 40,72 C43,64 46,56 52,54Z',c,{sw:0})+'<path d="M40,72 q-3,6 0,10 q3,-4 1,-10Z" fill="#6a4020"/>'});
   const neck='<path d="M104,52 C110,38 118,28 128,15" fill="none" stroke="'+c+'" stroke-width="11" stroke-linecap="round"/><ellipse cx="106" cy="48" rx="11" ry="9" fill="'+c+'"/>'+[[111,40],[117,32],[123,24]].map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.1" fill="'+sp+'"/>').join('');
   const mane='<path d="M118,10 C116,24 108,38 100,48" stroke="#8a5a2a" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>';
-  const head=P('M116,0 C118,-8 132,-10 144,-6 C156,-4 168,0 168,4 C166,8 156,8 148,6 C140,8 124,8 116,4Z',c)
+  const head=P('M116,0 C118,-8 130,-10 138,-6 C146,-4 152,-1 152,3 C150,7 145,7 141,6 C134,8 124,8 116,4Z',c)
     +'<path d="M122,-8 l-1,-5 M128,-9 l1,-5" stroke="#6a4020" stroke-width="1.6" stroke-linecap="round"/><circle cx="121" cy="-14" r="2" fill="#6a4020"/><circle cx="129" cy="-14" r="2" fill="#6a4020"/>'
-    +P('M118,-4 C114,-10 118,-14 122,-10Z',dk(c,.1),{sw:0})+eye(133,-3,2)+'<ellipse cx="166" cy="3" rx="1.6" ry="1.2" fill="#3a2418"/><path d="M164,6 C158,7 150,7 144,6" stroke="#7a5030" stroke-width="1" fill="none"/>';
+    +P('M118,-4 C114,-10 118,-14 122,-10Z',dk(c,.1),{sw:0})+eye(133,-3,2)+'<ellipse cx="150" cy="2" rx="1.6" ry="1.2" fill="#3a2418"/><path d="M148,5 C144,6 140,6 137,5" stroke="#7a5030" stroke-width="1" fill="none"/>';
   ART.giraffe=neck+body+'<g transform="translate(0 13)">'+head+'</g>'; })();
 
 
