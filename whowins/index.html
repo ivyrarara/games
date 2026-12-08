@@ -189,7 +189,7 @@ let muted=!!LS.get('ww.muted',false), seen=LS.get('ww.seen',[])||[];
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return (c>=0&&c%28!==0)?a:b;};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 let S={m:null,page:0,pick:null,fs:0};
-const SC=(m,side)=>{const x=AN[m.a].len,y=AN[m.b].len,l=side==='a'?x:y;return Math.max(.32,Math.min(1,Math.pow(l/Math.max(x,y),.42)))};
+const SC=(m,side)=>{const x=AN[m.a].len,y=AN[m.b].len,l=side==='a'?x:y;return Math.max(.27,Math.min(1,l/Math.max(x,y)))};
 const svgOf=(k,cls,s)=>'<svg viewBox="0 0 200 100"'+(cls?' class="'+cls+'"':'')+'>'+(s&&s<1?'<g transform="translate(100 100) scale('+s.toFixed(3)+') translate(-100 -100)">'+ART[k]+'</g>':ART[k])+'</svg>';
 const A_=m=>AN[m.a], B_=m=>AN[m.b];
 /* 소리 */
