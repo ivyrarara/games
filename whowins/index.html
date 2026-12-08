@@ -189,7 +189,8 @@ let muted=!!LS.get('ww.muted',false), seen=LS.get('ww.seen',[])||[];
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return (c>=0&&c%28!==0)?a:b;};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 let S={m:null,page:0,pick:null,fs:0};
-const svgOf=(k,cls)=>'<svg viewBox="0 0 200 100"'+(cls?' class="'+cls+'"':'')+'>'+ART[k]+'</svg>';
+const SC=(m,side)=>{const x=AN[m.a].len,y=AN[m.b].len,l=side==='a'?x:y;return Math.max(.5,Math.min(1,Math.pow(l/Math.max(x,y),.3)))};
+const svgOf=(k,cls,s)=>'<svg viewBox="0 0 200 100"'+(cls?' class="'+cls+'"':'')+'>'+(s&&s<1?'<g transform="translate(100 100) scale('+s.toFixed(3)+') translate(-100 -100)">'+ART[k]+'</g>':ART[k])+'</svg>';
 const A_=m=>AN[m.a], B_=m=>AN[m.b];
 /* 소리 */
 let ac=null;
@@ -267,19 +268,19 @@ function cmpPage(m){
 }
 function pickPage(m){
   const a=A_(m),b=B_(m);
-  const c=(k,side)=>'<button class="pc '+side+(S.pick===side?' on':(S.pick?' off':''))+'" data-pick="'+side+'">'+svgOf(AN[k].art)+'<div class="nm">'+AN[k].n+'</div></button>';
+  const c=(k,side)=>'<button class="pc '+side+(S.pick===side?' on':(S.pick?' off':''))+'" data-pick="'+side+'">'+svgOf(AN[k].art,'',SC(m,side))+'<div class="nm">'+AN[k].n+'</div></button>';
   return '<div class="pg pick"><h2>누가 이길까요?</h2><div class="sub">'+ENV[m.env]+' · '+m.place+' — 소개를 떠올려 보고 골라요</div><div class="duo">'+c(m.a,'a')+c(m.b,'b')+'</div></div>';
 }
 function fightPage(m){
   const a=A_(m),b=B_(m);
   const win=m.win==='a'?'winA':'winB';
   const burst='<svg class="burst" viewBox="0 0 100 100"><polygon points="50,2 60,34 94,24 70,50 98,70 62,68 54,98 44,68 8,80 32,50 4,28 40,34" fill="#ffd23f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
-  return '<div class="pg"><div class="arena '+m.env+' s'+Math.min(S.fs,3)+(S.fs>=3?' '+win:'')+'" id="arena"><div class="fa">'+svgOf(a.art)+'</div><div class="fb">'+svgOf(b.art)+'</div>'+burst+'</div>'
+  return '<div class="pg"><div class="arena '+m.env+' s'+Math.min(S.fs,3)+(S.fs>=3?' '+win:'')+'" id="arena"><div class="fa">'+svgOf(a.art,'',SC(m,'a'))+'</div><div class="fb">'+svgOf(b.art,'',SC(m,'b'))+'</div>'+burst+'</div>'
    +'<div class="beat" id="beat">'+m.beats[Math.min(S.fs,2)]+'</div><div class="dots">'+[0,1,2].map(i=>'<i class="'+(i<=Math.min(S.fs,2)?'on':'')+'"></i>').join('')+'</div></div>';
 }
 function resPage(m){
   const w=AN[m.win==='a'?m.a:m.b], l=AN[m.win==='a'?m.b:m.a], ok=S.pick===m.win;
-  return '<div class="pg res"><div class="win">'+svgOf(w.art)+'<div class="t">🏆 '+w.n+' 승!<small>'+(m.close?'아슬아슬한 승부였어요':l.n+josa(l.n,'을','를')+' 이겼어요')+'</small></div></div>'
+  return '<div class="pg res"><div class="win">'+svgOf(w.art,'',SC(m,m.win))+'<div class="t">🏆 '+w.n+' 승!<small>'+(m.close?'아슬아슬한 승부였어요':l.n+josa(l.n,'을','를')+' 이겼어요')+'</small></div></div>'
    +'<div class="rr"><div class="verdict '+(ok?'ok':'no')+'">'+(ok?'🎉 맞혔어요!':'아쉬워요! 이유를 같이 볼까요?')+'</div>'
    +'<div class="why"><b>왜 이겼을까?</b>'+m.why.map(t=>'<div class="ln"><i>✔️</i><span>'+t+'</span></div>').join('')+'</div>'
    +(m.note?'<div class="note">🧐 '+m.note+'</div>':'')
@@ -292,7 +293,7 @@ function render(){
   const m=S.m; if(!m){ return; }
   let h='';
   switch(S.page){
-   case 0: h='<div class="pg cover"><p class="tagline">'+ENV[m.env]+' · '+m.place+'</p><div class="vs"><button class="side" data-prof="1">'+svgOf(AN[m.a].art)+'<div class="nm a">'+AN[m.a].n+'</div><span class="qm">?</span></button><div class="x">VS</div><button class="side" data-prof="2">'+'<svg viewBox="0 0 200 100" style="transform:scaleX(-1)">'+ART[AN[m.b].art]+'</svg><div class="nm b">'+AN[m.b].n+'</div><span class="qm">?</span></button></div></div>'; break;
+   case 0: h='<div class="pg cover"><p class="tagline">'+ENV[m.env]+' · '+m.place+'</p><div class="vs"><button class="side" data-prof="1">'+svgOf(AN[m.a].art,'',SC(m,'a'))+'<div class="nm a">'+AN[m.a].n+'</div><span class="qm">?</span></button><div class="x">VS</div><button class="side" data-prof="2">'+svgOf(AN[m.b].art,'',SC(m,'b')).replace('<svg ','<svg style="transform:scaleX(-1)" ')+'<div class="nm b">'+AN[m.b].n+'</div><span class="qm">?</span></button></div></div>'; break;
    case 1: h=profile(m.a,'a'); break;
    case 2: h=profile(m.b,'b'); break;
    case 3: h=cmpPage(m); break;
@@ -351,7 +352,7 @@ function showMenu(){
   open(h);
 }
 function showGrid(){
-  let h='<button class="qx" data-a="close">✕</button><h1 style="font-size:26px">대결 '+MS.length+'쌍</h1><div class="mlist gm">'+MS.map(m=>'<button class="mi" data-m="'+m.id+'"><div class="th">'+svgOf(AN[m.a].art)+svgOf(AN[m.b].art)+'</div>'+AN[m.a].n+' vs '+AN[m.b].n+'</button>').join('')+'</div>';
+  let h='<button class="qx" data-a="close">✕</button><h1 style="font-size:26px">대결 '+MS.length+'쌍</h1><div class="mlist gm">'+MS.map(m=>'<button class="mi" data-m="'+m.id+'"><div class="th">'+svgOf(AN[m.a].art,'',SC(m,'a'))+svgOf(AN[m.b].art,'',SC(m,'b'))+'</div>'+AN[m.a].n+' vs '+AN[m.b].n+'</button>').join('')+'</div>';
   open(h); ov.querySelector('.pop').scrollTop=0;
 }
 let Q=null;
