@@ -114,18 +114,23 @@ ART.recluse=(()=>{ const c='#b79b6e';
    +[ -.8,-.2,.5,1 ].map((f,i)=>leg(108+f*6,f<0?-1:1,[34,42,42,36][i],c)).join('')
    +eyeB(114,58,1.4)+eyeB(110,56,1.2)+limb('116,66 122,72 122,78',c,2.4); })();
 /* 황제전갈 */
-ART.scorpion=(()=>{ const c='#2c2630', d=dk(c,.3), a='#5a4a64';
-  const leg=(x0,h,col)=>limb(x0+',72 '+(x0-8)+','+(72-h)+' '+(x0-14)+','+(72-h*.3)+' '+(x0-18)+',92',col,3.4);
-  const st=(d_,col,w)=>'<path d="'+d_+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
-  return shadow(100,93,70,3)
-   +[84,98,112,126].map((x,i)=>leg(x,[14,20,20,14][i],i%2?c:d)).join('')
-   +st('M56,76 C22,80 10,44 28,26 C46,10 80,14 100,34',dk(a,.1),11)+st('M56,76 C22,80 10,44 28,26 C46,10 80,14 100,34',a,9)
-   +'<path d="M98,36 C104,38 110,42 112,50 C106,46 100,42 96,40Z" fill="#d9b44a"/>'
-   +P('M44,74 C44,62 62,56 86,58 C112,60 132,66 134,76 C132,86 108,90 86,90 C62,90 44,84 44,74Z',c,{x:'<g stroke="'+a+'" stroke-width="1.4" opacity=".6" fill="none"><path d="M64,60 L62,88 M80,58 L80,90 M96,60 L98,90 M112,62 L114,88"/></g>'+hl(88,66,14,4,-4,'#4a3e54')})
-   +P('M126,64 C132,58 146,58 152,66 C156,74 150,82 140,82 C130,82 124,74 126,64Z',c,{x:hl(140,64,6,3,-10,'#4a3e54')})
-   +eyeB(144,64,2)
-   +st('M150,72 C160,70 168,66 172,62',a,7)
-   +'<path d="M168,62 C170,48 186,44 194,52 C188,52 182,56 180,62 C186,62 192,68 190,76 C182,78 172,74 168,66Z" fill="'+a+'"/><path d="M170,52 C178,46 188,46 192,52" stroke="#3a2e44" stroke-width="1" fill="none" opacity=".5"/>'; })();
+ART.scorpion=(()=>{ const c='#4a3b42', d=dk(c,.3), a='#6a525a', st='#d9ad3c';
+  // 꼬리: 몸 뒤에서 위로 휘어 올라 머리 쪽으로 숙임 (마디가 점점 가늘어짐)
+  const bz=(t)=>{const P0=[58,68],P1=[14,78],P2=[8,26],P3=[66,26],u=1-t;return [0,1].map(i=>u*u*u*P0[i]+3*u*u*t*P1[i]+3*u*t*t*P2[i]+t*t*t*P3[i]);};
+  let tail='';
+  for(let i=0;i<=22;i++){const p=bz(i/22), r=8.8-i*.18; tail+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+(Math.floor(i/2)%2?a:lt(a,.07))+'"/>';}
+  const tp=bz(1);
+  tail+=P('M'+(tp[0]+1)+','+(tp[1]-4)+' C'+(tp[0]+14)+','+(tp[1]-6)+' '+(tp[0]+22)+','+(tp[1]+6)+' '+(tp[0]+20)+','+(tp[1]+18)+' C'+(tp[0]+14)+','+(tp[1]+10)+' '+(tp[0]+8)+','+(tp[1]+8)+' '+(tp[0]-2)+','+(tp[1]+6)+'Z',st,{sw:0});
+  // 다리 (몸 아래, 바깥으로 꺾임)
+  const leg=(x,dx)=>limb((x)+',74 '+(x+dx*.6)+',84 '+(x+dx)+',91',d,3.4);
+  const legs=leg(70,-6)+leg(84,-3)+leg(98,3)+leg(112,7);
+  // 집게: 팔 + 큰 집게 (두 갈래)
+  const arm=limb('124,66 140,64 152,60',a,7);
+  const claw=P('M148,62 C148,48 164,42 182,48 C174,50 168,54 166,58 C172,60 180,64 184,72 C170,70 156,70 150,70Z',a,{x:hl(160,52,6,2.4,-20,a)});
+  const claw2=P('M150,64 C160,62 172,64 182,70 C170,72 158,72 150,70Z',d,{sw:0});
+  const body=P('M50,70 C48,60 64,54 88,54 C108,53 124,56 132,64 C134,70 128,78 114,78 C96,80 66,80 56,78 C50,76 50,72 50,70Z',c,{x:'<g fill="none" stroke="'+d+'" stroke-width="1.6" opacity=".7">'+[66,78,90,102,114].map(x=>'<path d="M'+x+',55 C'+(x+2)+',62 '+(x+2)+',70 '+x+',78"/>').join('')+'</g>'+hl(84,59,16,3.2,-4,c)});
+  const head=P('M114,56 C122,52 134,56 136,64 C136,72 126,76 116,74Z',lt(c,.08),{sw:0})+'<circle cx="128" cy="60" r="1.9" fill="#10151c"/><circle cx="128.6" cy="59.4" r=".7" fill="#fff"/>';
+  return shadow(100,92,84,3)+tail+legs+arm+body+head+claw+claw2; })();
 /* 게임에서 쓰는 그림 이름에 새 그림 연결 */
 ART.spinosaurus=ART.spino; ART.protoceratops=ART.proto; ART.allosaurus=ART.allo; ART.stegosaurus=ART.stego; ART.ankylosaurus=ART.ankylo;
 })();
