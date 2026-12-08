@@ -93,7 +93,7 @@ function quad(o){
   s+=P(torso(bx,by,bw,bh,o.tor),c,{x:HL(bx-bw*.64,by-bh*.46,bw*.15,bh*.22,-38,c)+HL(hpx+lw*.1,by+bh*.34,lw*.5,bh*.3,-20,c)+HL(shx-lw*.55,by+bh*.12,lw*.34,bh*.3,-12,c)+(o.x||''),top:.3,bot:.3});
   if(o.thigh){ s+=P(ell(hpx+lw*.1,by+bh*.42,bh*(o.th||.78),bh*(o.tv||.95)),c,{x:o.legX||''}); s+=P(ell(shx-lw*.1,by+bh*.4,bh*(o.sh||.62),bh*(o.sv||.82)),c,{x:o.legX||''}); }
   if(o.mane) s+=o.mane;
-  s+=tr(hx_-(o.hdx==null?5:o.hdx),hy_+1,(o.hs||1)*(o.hm||1.22),o.headSvg||(head(o.head||'cat',c,o.ho)+(o.fang?'<path d="M13.5,4 C13.5,10 14.5,17 16,23 C17.2,17 18,10 18.5,4Z" fill="#fffdf3" stroke="#3a2e1c" stroke-width="1" stroke-linejoin="round"/>':'')));
+  s+=tr(hx_-(o.hdx==null?5:o.hdx),hy_+1,(o.hs||1)*(o.hm||1.22),o.headSvg||(head(o.head||'cat',c,o.ho)+(o.fang?'<path d="M13.5,4 C13.5,10 14.5,17 16,23 C17.2,17 18,10 18.5,4Z" fill="#fbf3df"/><path d="M16,4 C16,10 16.2,17 16,23 C17.2,17 18,10 18.5,4Z" fill="#e4d6b4"/>':'')));
   if(o.front) s+=o.front;
   return s; }
 
@@ -121,7 +121,7 @@ ART.tiger=quad({c:'#e8892a',bx:96,by:45,bw:60,bh:18,hx:164,hy:36,hs:1.15,head:'b
   ho:{muzzle:'#fff0d6',x:'<g fill="#2a1a12"><path d="M-8,-12 q2,4 -1,8 M-2,-14 q2,4 0,8 M-14,-1 q3,2 4,6"/></g>',inner:'#fff0d6'},
   legX:stripes(0,200,52,88,4,'#2a1a12',1.2)});
 ART.lion=quad({c:'#d9a05b',bx:96,by:47,bw:58,bh:17,hx:165,hy:45,hs:1.2,head:'cat',lw:9.5,G:90,
-  tail:P('M52,50 C32,48 20,58 16,72 C16,78 18,80 21,78 C20,70 28,63 52,60Z','#d9a05b',{sw:0})+'<ellipse cx="17" cy="78" rx="5" ry="6" fill="#6b4025" stroke="#2c1a0e" stroke-width="1.4"/>',
+  tail:P('M52,50 C32,48 20,58 16,72 C16,78 18,80 21,78 C20,70 28,63 52,60Z','#d9a05b',{sw:0})+'<ellipse cx="17" cy="78" rx="5" ry="6" fill="#6b4025"/>',
 
   mane:'<path d="M160,16 C148,12 134,18 128,30 C120,38 120,50 124,58 C118,66 124,78 134,80 C140,88 154,88 162,80 C168,76 174,70 178,62 L184,50 C184,36 178,24 170,19 C167,16 163,15 160,16Z" fill="#6e3f1d"/><path d="M158,24 C148,22 138,28 134,38 C128,46 130,56 134,62 C132,70 138,76 146,76 C152,80 160,78 166,72 C172,66 176,58 178,50 C178,38 172,28 164,25Z" fill="#8b5427"/><path d="M140,34 C146,30 152,30 156,34 M136,52 C142,48 148,50 152,54 M144,68 C150,64 156,66 160,70" fill="none" stroke="#6e3f1d" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>'});
 ART.lion=ART.lion.replace(/<g transform="translate\(164 44\) scale\(1.05 1.05\)">/,'<g transform="translate(166 48) scale(1.0 1.0)">');
