@@ -123,7 +123,7 @@ ART.tiger=quad({c:'#e8892a',bx:96,by:45,bw:60,bh:18,hx:164,hy:36,hs:1.15,head:'b
 ART.lion=quad({c:'#d9a05b',bx:96,by:47,bw:58,bh:17,hx:165,hy:45,hs:1.2,head:'cat',lw:9.5,G:90,
   tail:P('M52,50 C32,48 20,58 16,72 C16,78 18,80 21,78 C20,70 28,63 52,60Z','#d9a05b',{sw:0})+'<ellipse cx="17" cy="78" rx="5" ry="6" fill="#6b4025" stroke="#2c1a0e" stroke-width="1.4"/>',
 
-  mane:'<defs><radialGradient id="lmn"><stop offset="0" stop-color="#9a5e2e"/><stop offset="1" stop-color="#5d3418"/></radialGradient></defs><path d="M168,28 C156,24 142,34 140,46 C134,52 138,66 146,70 C146,80 160,84 168,78 C176,82 188,76 188,66 C196,58 192,40 182,36 C180,28 174,26 168,28Z" fill="url(#lmn)" stroke="#2c1a0e" stroke-width="1.7"/><path d="M146,50 q6,2 8,8 M152,70 q6,-2 10,-8 M176,34 q-2,6 -8,8 M186,50 q-6,0 -10,6" fill="none" stroke="#3c2210" stroke-width="1.4" opacity=".7"/>'});
+  mane:'<path d="M160,16 C148,12 134,18 128,30 C120,38 120,50 124,58 C118,66 124,78 134,80 C140,88 154,88 162,80 C168,76 174,70 178,62 L184,50 C184,36 178,24 170,19 C167,16 163,15 160,16Z" fill="#6e3f1d"/><path d="M158,24 C148,22 138,28 134,38 C128,46 130,56 134,62 C132,70 138,76 146,76 C152,80 160,78 166,72 C172,66 176,58 178,50 C178,38 172,28 164,25Z" fill="#8b5427"/><path d="M140,34 C146,30 152,30 156,34 M136,52 C142,48 148,50 152,54 M144,68 C150,64 156,66 160,70" fill="none" stroke="#6e3f1d" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>'});
 ART.lion=ART.lion.replace(/<g transform="translate\(164 44\) scale\(1.05 1.05\)">/,'<g transform="translate(166 48) scale(1.0 1.0)">');
 ART.jaguar=quad({c:'#e3ab45',bx:94,by:46,bw:58,bh:17,hx:160,hy:38,hs:1.1,head:'big',lw:10.5,G:90,
   tail:catTail('#e3ab45',{x:50,y:48,x2:10,y2:70,w:5}),
