@@ -35,13 +35,17 @@ ART.hammerhead=shark('#8c9eaf','#eef3f6').replace('<ellipse cx="176" cy="51"','<
    +P('M186,72 C176,74 160,76 150,76 C158,82 176,84 186,80Z',lt(c,.2),{sw:0})+'<circle cx="164" cy="52" r="2" fill="#10151c"/><path d="M190,62 C176,66 166,68 154,66" stroke="'+dk(c,.5)+'" stroke-width="1.3" fill="none" stroke-linecap="round"/>'+'<ellipse cx="192" cy="34" rx="1.6" ry="1" fill="#2a3038"/>'; })();
 
 /* 대왕오징어 */
-(function(){ const c='#c14b4b', c2='#e07c6c';
-  let arms=''; [[0,-12],[8,-5],[14,2],[18,10],[20,18]].forEach((a,i)=>{ const y=50+a[1]; arms+=P('M126,'+(y-2)+' C146,'+(y-6+a[0]*.2)+' 166,'+(y+a[0]*.6)+' 190,'+(y+a[1]*.7+6)+' C168,'+(y+a[0]*.5+4)+' 148,'+(y+4)+' 126,'+(y+3)+'Z',i%2?c:c2,{plain:1}); });
-  ART.squid=arms
-   +P('M12,50 C28,30 70,28 118,38 C138,42 146,50 146,58 C146,66 138,74 118,78 C70,86 28,76 12,50Z',c,{x:'<ellipse cx="66" cy="44" rx="20" ry="5" fill="'+lt(c,.4)+'" opacity=".45" transform="rotate(-6 66 44)"/><ellipse cx="90" cy="68" rx="30" ry="6" fill="'+c2+'" opacity=".5"/>'})
-   +P('M8,52 C0,40 4,30 14,26 C22,34 22,46 14,54Z',c2,{sw:0})+P('M8,48 C0,60 4,70 14,74 C22,66 22,56 14,50Z',c2,{sw:0})
-   +'<circle cx="132" cy="50" r="8" fill="#fbf3dd"/><circle cx="134" cy="50" r="5" fill="#10151c"/><circle cx="136" cy="48" r="1.8" fill="#fff"/>'
-   +P('M142,64 C170,66 190,72 196,86 C182,78 164,72 142,70Z',c2,{plain:1}); })();
+(function(){ const c='#c14b4b', c2='#e07c6c', c3='#d46858';
+  const arm=(d,w,col)=>'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  ART.squid=
+   arm('M112,50 C140,40 168,34 192,38',4.2,c3)+arm('M112,56 C142,50 170,50 196,58',4.2,c3)
+   +arm('M112,50 C138,32 166,20 190,16',3.4,'#d6705e')+arm('M112,60 C140,64 168,70 190,82',3.4,'#d6705e')
+   +arm('M112,53 C136,48 160,44 186,48',4.6,c2)+arm('M112,57 C138,62 164,62 188,68',4.6,c2)
+   +arm('M112,54 C142,22 170,6 194,8',2.4,'#e48f7a')+arm('M112,58 C140,86 168,94 194,92',2.4,'#e48f7a')
+   +'<circle cx="193" cy="8" r="4" fill="#e48f7a"/><circle cx="193" cy="92" r="4" fill="#e48f7a"/>'
+   +P('M10,52 C24,30 56,26 88,34 C106,38 116,46 116,54 C116,62 106,70 88,74 C56,82 24,74 10,52Z',c,{x:'<ellipse cx="56" cy="42" rx="22" ry="5" fill="'+lt(c,.4)+'" opacity=".45" transform="rotate(-6 56 42)"/><ellipse cx="70" cy="68" rx="30" ry="6" fill="'+c2+'" opacity=".5"/>'})
+   +P('M10,52 C0,40 4,30 14,26 C22,34 22,46 16,54Z',c2,{sw:0})+P('M10,52 C0,64 4,74 14,78 C22,70 22,60 16,52Z',c2,{sw:0})
+   +'<circle cx="112" cy="46" r="8" fill="#fbf3dd"/><circle cx="114" cy="46" r="5" fill="#10151c"/><circle cx="116" cy="44" r="1.8" fill="#fff"/>'; })();
 
 /* 플레시오사우루스 */
 (function(){ const c='#6e9aa8', b='#cfe0e4';
