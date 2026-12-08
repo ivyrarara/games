@@ -39,15 +39,15 @@ ART.buffalo=quad({c:'#4c4039',bx:94,by:50,bw:54,bh:24,hx:150,hy:50,hs:.95,hm:1.1
 
 /* 기린 */
 (function(){ const c='#ebb94f', sp='#a86a2a';
-  const body=quad({c,bx:84,by:50,bw:36,bh:13,hx:300,hy:300,headSvg:'<g/>',noNeck:1,lw:6,G:92,bend:3,tor:{rk:.9,sk:1.1,tuck:.08},nk:.1,nh:1,
-    legO:{pw:8,ph:3,tw:.7},hindO:{pw:8,ph:3,tw:.7},x:spots(50,118,38,64,10,sp,'dot',3),legX:spots(0,200,60,92,12,sp,'dot',8),
+  const body=quad({c,bx:84,by:42,bw:36,bh:12,hx:300,hy:300,headSvg:'<g/>',noNeck:1,lw:6,G:92,bend:3,tor:{rk:.9,sk:1.1,tuck:.08},nk:.1,nh:1,
+    legO:{pw:8,ph:3,tw:.7},hindO:{pw:8,ph:3,tw:.7},x:spots(50,118,30,56,10,sp,'dot',3),legX:spots(0,200,52,92,12,sp,'dot',8),
     tail:P('M52,46 C44,48 40,60 40,72 C43,64 46,56 52,54Z',c,{sw:0})+'<path d="M40,72 q-3,6 0,10 q3,-4 1,-10Z" fill="#6a4020"/>'});
-  const neck=P('M104,48 C110,34 118,18 124,4 L142,8 C140,22 136,38 130,58Z',c,{x:spots(100,146,0,60,9,sp,'dot',5)});
-  const mane='<path d="M124,4 C122,18 114,34 106,46" stroke="#8a5a2a" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>';
+  const neck=P('M96,48 C106,36 114,22 120,10 L134,13 C136,30 134,44 126,56Z',c,{x:spots(100,146,0,60,9,sp,'dot',5)});
+  const mane='<path d="M118,10 C116,24 108,38 100,48" stroke="#8a5a2a" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>';
   const head=P('M116,0 C118,-8 132,-10 144,-6 C156,-4 168,0 168,4 C166,8 156,8 148,6 C140,8 124,8 116,4Z',c)
-    +'<path d="M122,-8 l-1,-8 M128,-9 l1,-8" stroke="#6a4020" stroke-width="1.6" stroke-linecap="round"/><circle cx="121" cy="-17" r="2" fill="#6a4020"/><circle cx="129" cy="-17" r="2" fill="#6a4020"/>'
+    +'<path d="M122,-8 l-1,-5 M128,-9 l1,-5" stroke="#6a4020" stroke-width="1.6" stroke-linecap="round"/><circle cx="121" cy="-14" r="2" fill="#6a4020"/><circle cx="129" cy="-14" r="2" fill="#6a4020"/>'
     +P('M118,-4 C114,-10 118,-14 122,-10Z',dk(c,.1),{sw:0})+eye(133,-3,2)+'<ellipse cx="166" cy="3" rx="1.6" ry="1.2" fill="#3a2418"/><path d="M164,6 C158,7 150,7 144,6" stroke="#7a5030" stroke-width="1" fill="none"/>';
-  ART.giraffe=body+neck+mane+'<g transform="translate(0 26)">'+head+'</g>'; })();
+  ART.giraffe=body+neck+'<g transform="translate(0 13)">'+head+'</g>'; })();
 
 
 /* 고릴라: 팔로 땅을 짚는 자세 */
