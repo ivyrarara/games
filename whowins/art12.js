@@ -114,23 +114,30 @@ ART.recluse=(()=>{ const c='#b79b6e';
    +[ -.8,-.2,.5,1 ].map((f,i)=>leg(108+f*6,f<0?-1:1,[34,42,42,36][i],c)).join('')
    +eyeB(114,58,1.4)+eyeB(110,56,1.2)+limb('116,66 122,72 122,78',c,2.4); })();
 /* 황제전갈 */
-ART.scorpion=(()=>{ const c='#4a3b42', d=dk(c,.3), a='#6a525a', st='#d9ad3c';
-  // 꼬리: 몸 뒤에서 위로 휘어 올라 머리 쪽으로 숙임 (마디가 점점 가늘어짐)
-  const bz=(t)=>{const P0=[58,68],P1=[14,78],P2=[8,26],P3=[66,26],u=1-t;return [0,1].map(i=>u*u*u*P0[i]+3*u*u*t*P1[i]+3*u*t*t*P2[i]+t*t*t*P3[i]);};
+ART.scorpion=(()=>{ const c='#4a2c31', d='#34202a', r='#7a3236', tan='#b3946a';
+  // 꼬리: 몸 뒤에서 위로 올라 앞으로 숙임. 마디마다 황갈색 이음매
+  const bz=(t)=>{const P0=[54,66],P1=[14,74],P2=[8,26],P3=[62,28],u=1-t;return [0,1].map(i=>u*u*u*P0[i]+3*u*u*t*P1[i]+3*u*t*t*P2[i]+t*t*t*P3[i]);};
   let tail='';
-  for(let i=0;i<=22;i++){const p=bz(i/22), r=8.8-i*.18; tail+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+(Math.floor(i/2)%2?a:lt(a,.07))+'"/>';}
+  for(let i=0;i<=24;i++){const p=bz(i/24), rr=8.6-i*.17, j=i%4===0;
+    tail+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(j?rr-1.2:rr).toFixed(1)+'" fill="'+(j?tan:(i%4===2?lt(c,.07):c))+'"/>';}
   const tp=bz(1);
-  tail+=P('M'+(tp[0]+1)+','+(tp[1]-4)+' C'+(tp[0]+14)+','+(tp[1]-6)+' '+(tp[0]+22)+','+(tp[1]+6)+' '+(tp[0]+20)+','+(tp[1]+18)+' C'+(tp[0]+14)+','+(tp[1]+10)+' '+(tp[0]+8)+','+(tp[1]+8)+' '+(tp[0]-2)+','+(tp[1]+6)+'Z',st,{sw:0});
-  // 다리 (몸 아래, 바깥으로 꺾임)
-  const leg=(x,dx)=>limb((x)+',74 '+(x+dx*.6)+',84 '+(x+dx)+',91',d,3.4);
-  const legs=leg(70,-6)+leg(84,-3)+leg(98,3)+leg(112,7);
-  // 집게: 팔 + 큰 집게 (두 갈래)
-  const arm=limb('124,66 140,64 152,60',a,7);
-  const claw=P('M148,62 C148,48 164,42 182,48 C174,50 168,54 166,58 C172,60 180,64 184,72 C170,70 156,70 150,70Z',a,{x:hl(160,52,6,2.4,-20,a)});
-  const claw2=P('M150,64 C160,62 172,64 182,70 C170,72 158,72 150,70Z',d,{sw:0});
-  const body=P('M50,70 C48,60 64,54 88,54 C108,53 124,56 132,64 C134,70 128,78 114,78 C96,80 66,80 56,78 C50,76 50,72 50,70Z',c,{x:'<g fill="none" stroke="'+d+'" stroke-width="1.6" opacity=".7">'+[66,78,90,102,114].map(x=>'<path d="M'+x+',55 C'+(x+2)+',62 '+(x+2)+',70 '+x+',78"/>').join('')+'</g>'+hl(84,59,16,3.2,-4,c)});
-  const head=P('M114,56 C122,52 134,56 136,64 C136,72 126,76 116,74Z',lt(c,.08),{sw:0})+'<circle cx="128" cy="60" r="1.9" fill="#10151c"/><circle cx="128.6" cy="59.4" r=".7" fill="#fff"/>';
-  return shadow(100,92,84,3)+tail+legs+arm+body+head+claw+claw2; })();
+  tail+='<ellipse cx="'+(tp[0]+4)+'" cy="'+(tp[1]+1)+'" rx="8" ry="6.6" fill="'+r+'" transform="rotate(25 '+(tp[0]+4)+' '+(tp[1]+1)+')"/>'
+      +P('M'+(tp[0]+10)+','+(tp[1]+2)+' C'+(tp[0]+18)+','+(tp[1]+4)+' '+(tp[0]+22)+','+(tp[1]+12)+' '+(tp[0]+20)+','+(tp[1]+20)+' C'+(tp[0]+16)+','+(tp[1]+13)+' '+(tp[0]+12)+','+(tp[1]+10)+' '+(tp[0]+8)+','+(tp[1]+9)+'Z','#d2a85a',{sw:0});
+  const leg=(x,dx)=>limb(x+',76 '+(x+dx*.5)+',82 '+(x+dx)+',91',d,3.6);
+  const legs=leg(68,-7)+leg(82,-3)+leg(98,3)+leg(112,8);
+  // 뒤쪽(먼) 집게: 어둡고 작게
+  const farClaw=limb('124,62 138,54 148,48',d,6)+'<ellipse cx="156" cy="44" rx="11" ry="8" fill="'+d+'" transform="rotate(-20 156 44)"/>'+P('M162,40 C172,40 180,44 183,50 C176,48 170,48 164,50Z',d,{sw:0})+P('M162,48 C170,50 176,54 177,60 C171,57 166,56 161,54Z',d,{sw:0});
+  // 몸: 황갈색 이음매 위에 둥근 마디들
+  let seg='<rect x="48" y="62" width="76" height="18" rx="9" fill="'+tan+'"/>';
+  [[58,9.5,10.5],[69,10.5,11.5],[80,11.5,12.5],[92,12,13],[104,12.5,13]].forEach((q,i)=>{seg+='<ellipse cx="'+q[0]+'" cy="'+(70.5)+'" rx="'+q[1]+'" ry="'+q[2]+'" fill="'+(i%2?lt(c,.05):c)+'"/>';});
+  const body=seg+hl(80,62,10,2.6,-6,c);
+  const head=P('M108,59 C118,53 134,58 138,67 C138,76 128,80 114,79 C108,76 106,66 108,59Z',lt(c,.06),{sw:0})+'<circle cx="127" cy="62" r="2" fill="#10151c"/><circle cx="127.7" cy="61.3" r=".7" fill="#fff"/><circle cx="121" cy="60" r="1.6" fill="#10151c"/>';
+  // 앞쪽(가까운) 집게: 팔 + 불룩한 손 + 벌어진 두 손가락
+  const arm=limb('128,72 142,72 152,68',tan,6.5)+limb('128,72 142,72 152,68',c,4.2);
+  const claw='<ellipse cx="160" cy="64" rx="13" ry="10" fill="'+r+'" transform="rotate(-12 160 64)"/>'+hl(156,59,6,2.4,-20,r)
+     +P('M168,57 C178,55 188,58 193,66 C186,63 178,63 170,64Z',r,{sw:0})
+     +P('M168,67 C177,67 185,72 187,81 C180,76 172,74 165,72Z',r,{sw:0});
+  return shadow(100,92,84,3)+tail+legs+farClaw+body+head+arm+'<g transform="translate(152 68) scale(1.2) translate(-152 -68)">'+claw+'</g>'; })();
 /* 게임에서 쓰는 그림 이름에 새 그림 연결 */
 ART.spinosaurus=ART.spino; ART.protoceratops=ART.proto; ART.allosaurus=ART.allo; ART.stegosaurus=ART.stego; ART.ankylosaurus=ART.ankylo;
 })();
