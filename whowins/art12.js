@@ -126,4 +126,6 @@ ART.scorpion=(()=>{ const c='#2c2630', d=dk(c,.3), a='#5a4a64';
    +eyeB(144,64,2)
    +st('M150,72 C160,70 168,66 172,62',a,7)
    +'<path d="M168,62 C170,48 186,44 194,52 C188,52 182,56 180,62 C186,62 192,68 190,76 C182,78 172,74 168,66Z" fill="'+a+'"/><path d="M170,52 C178,46 188,46 192,52" stroke="#3a2e44" stroke-width="1" fill="none" opacity=".5"/>'; })();
+/* 게임에서 쓰는 그림 이름에 새 그림 연결 */
+ART.spinosaurus=ART.spino; ART.protoceratops=ART.proto; ART.allosaurus=ART.allo; ART.stegosaurus=ART.stego; ART.ankylosaurus=ART.ankylo;
 })();
