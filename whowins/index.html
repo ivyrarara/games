@@ -178,7 +178,7 @@ button,a{font-family:inherit;color:inherit}
 <div id="overlay"></div>
 <script src="../algakki/guard.js"></script>
 <script src="art.js"></script>
-<script src="art2.js"></script><script src="art3.js"></script><script src="art4.js"></script><script src="art5.js"></script><script src="art6.js"></script>
+<script src="art2.js"></script><script src="art3.js"></script><script src="art4.js"></script><script src="art5.js"></script><script src="art6.js"></script><script src="art7.js"></script><script src="art8.js"></script><script src="art9.js"></script><script src="art10.js"></script><script src="art11.js"></script><script src="art12.js"></script>
 <script src="data.js"></script><script src="data2.js"></script><script src="data3.js"></script><script src="data4.js"></script><script src="data5.js"></script><script src="data6.js"></script><script src="data7.js"></script>
 <script>
 (function(){
@@ -243,7 +243,7 @@ function refsFor(mx){
 function cmpPage(m){
   const a=A_(m),b=B_(m); const mx=Math.max(a.len,b.len);
   const R=refsFor(mx);
-  const items=R.map(r=>({art:r.k,box:r.len,n:r.n,v:r.txt,ref:true})).concat([{art:a.art,box:a.len,n:a.n,v:fmtLen(a.len),c:'#4aa8ff'},{art:b.art,box:b.len,n:b.n,v:fmtLen(b.len),c:'#ff7a5a'}]);
+  const items=R.map(r=>({art:r.k,box:r.len,n:r.n,v:r.txt,ref:true,real:r.k==='kid'?1.2:r.k==='coin'?.0265:r.len})).concat([{art:a.art,box:a.len,n:a.n,v:fmtLen(a.len),c:'#4aa8ff',real:a.len},{art:b.art,box:b.len,n:b.n,v:fmtLen(b.len),c:'#ff7a5a',real:b.len}]).sort((x,y)=>x.real-y.real);
   const big=Math.max.apply(null,items.map(i=>i.box));
   const S_=mx>=.6?40:150/big; let gap=50;
   const ws=items.map(i=>Math.max(i.box*S_,i.ref?0:18));
