@@ -1,7 +1,7 @@
 /* 동물 그림 10 — 공룡 · 파충류 · 뱀 */
 (function(){
 const ART=window.WW_ART, {P,eye,shadow,lt,dk}=window.WW_H, {ell,quad,tailP}=window.WW_Q, {stripes,spots}=window.WW_M7;
-const hl=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+lt(c,.45)+'" opacity=".45" transform="rotate('+(r||0)+' '+x+' '+y+')"/>';
+const hl=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+lt(c,.45)+'" opacity=".28" transform="rotate('+(r||0)+' '+x+' '+y+')"/>';
 const teeth=(x0,x1,y,n,s,dir)=>{ let t='<g fill="#fffdf3">'; for(let i=0;i<n;i++){ const x=x0+(x1-x0)*i/(n-1); t+='<path d="M'+(x-1.5)+','+y+' L'+x+','+(y+(dir||1)*(s||3))+' L'+(x+1.5)+','+y+'Z"/>'; } return t+'</g>'; };
 
 /* ---------- 두 발 공룡 ---------- */

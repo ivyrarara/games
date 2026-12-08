@@ -1,7 +1,7 @@
 /* 동물 그림 12 — 곤충 · 거미 */
 (function(){
 const ART=window.WW_ART, {P,eye,shadow,lt,dk}=window.WW_H, {ell}=window.WW_Q;
-const hl=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+lt(c,.5)+'" opacity=".5" transform="rotate('+(r||0)+' '+x+' '+y+')"/>';
+const hl=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+lt(c,.5)+'" opacity=".3" transform="rotate('+(r||0)+' '+x+' '+y+')"/>';
 const limb=(pts,c,w)=>'<polyline points="'+pts+'" fill="none" stroke="'+c+'" stroke-width="'+(w||3)+'" stroke-linecap="round" stroke-linejoin="round"/>';
 const eyeB=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#10151c"/><circle cx="'+(x+r*.3)+'" cy="'+(y-r*.3)+'" r="'+r*.35+'" fill="#fff"/>';
 

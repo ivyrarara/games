@@ -1,7 +1,7 @@
 /* 동물 그림 11 — 새 */
 (function(){
 const ART=window.WW_ART, {P,eye,shadow,lt,dk}=window.WW_H, {ell}=window.WW_Q;
-const hl=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+lt(c,.45)+'" opacity=".45" transform="rotate('+(r||0)+' '+x+' '+y+')"/>';
+const hl=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+lt(c,.45)+'" opacity=".28" transform="rotate('+(r||0)+' '+x+' '+y+')"/>';
 const ln=(d,c,w)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+(w||3)+'" stroke-linecap="round" stroke-linejoin="round"/>';
 
 /* 맹금류: 흰머리수리 · 하피독수리 */

@@ -45,7 +45,7 @@ function hind(x,top,G,w,o){ o=o||{}; const pw=o.pw||w*1.25, ph=o.ph||3.2, bend=o
    +' L'+(x-pw*.3)+','+G+' C'+(x-w*.3)+','+(G-ph*.5)+' '+(x-w*.32)+','+(G-ph*1.5)+' '+(x-w*.32)+','+(G-ph*2.6)
    +' C'+(x-w*.34-bend)+','+(top+H*(kn+.06))+' '+(x-w*.95-bend)+','+(top+H*(kn-.1))+' '+(x-w*1)+','+(top+H*.22)
    +' C'+(x-w*1.05)+','+(top+H*.06)+' '+(x-w*.9)+','+top+' '+(x-w*.8)+','+top+'Z'; }
-const HL=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+rx.toFixed(1)+'" ry="'+ry.toFixed(1)+'" fill="'+lt(c,.5)+'" opacity=".5" transform="rotate('+r+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';
+const HL=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+rx.toFixed(1)+'" ry="'+ry.toFixed(1)+'" fill="'+lt(c,.5)+'" opacity=".28" transform="rotate('+r+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';
 const ell=(cx,cy,rx,ry)=>{const k=.5523;return 'M'+(cx-rx)+','+cy+' C'+(cx-rx)+','+(cy-ry*k)+' '+(cx-rx*k)+','+(cy-ry)+' '+cx+','+(cy-ry)+' C'+(cx+rx*k)+','+(cy-ry)+' '+(cx+rx)+','+(cy-ry*k)+' '+(cx+rx)+','+cy+' C'+(cx+rx)+','+(cy+ry*k)+' '+(cx+rx*k)+','+(cy+ry)+' '+cx+','+(cy+ry)+' C'+(cx-rx*k)+','+(cy+ry)+' '+(cx-rx)+','+(cy+ry*k)+' '+(cx-rx)+','+cy+'Z';};
 function neckP(x1,y1,x2,y2,w1,w2){ // 어깨 → 머리 연결
   return 'M'+x1+','+(y1-w1)+' C'+(x1+(x2-x1)*.4)+','+(y1-w1*1.05)+' '+(x2-(x2-x1)*.3)+','+(y2-w2)+' '+x2+','+(y2-w2)+' L'+x2+','+(y2+w2)+' C'+(x2-(x2-x1)*.3)+','+(y2+w2)+' '+(x1+(x2-x1)*.4)+','+(y1+w1*1.1)+' '+x1+','+(y1+w1)+'Z'; }
@@ -65,7 +65,7 @@ function head(kind,c,o){ o=o||{}; let s='';
     s+='<path d="M-6,-12 C-6,-17 -4,-18 -3,-17 L-2,-12Z" fill="'+(o.inner||'#f0b7ae')+'" opacity=".85"/>'; }
   if(kind==='canid'||kind==='hyena'){ s+=P('M-8,-10 L-6,-23 L2,-12Z',earC,{sw:0}); s+=P('M1,-12 L6,-23 L10,-9Z',earC,{sw:0}); s+='<path d="M-6,-12 L-5,-19 L-1,-12Z" fill="'+(o.inner||'#d8a5a0')+'" opacity=".8"/>'; }
   if(kind==='bear'){ s+=P('M-9,-11 C-12,-18 -4,-20 -1,-14Z',earC,{sw:0}); s+=P('M3,-13 C3,-20 10,-19 9,-12Z',earC,{sw:0}); }
-  s+=P(HEADS[kind],c,{x:(o.x||'')+'<ellipse cx="-8.5" cy="-7" rx="3.4" ry="1.9" fill="'+lt(c,.5)+'" opacity=".5" transform="rotate(-40 -8.5 -7)"/>',top:.28,bot:.18});
+  s+=P(HEADS[kind],c,{x:(o.x||'')+'<ellipse cx="-8.5" cy="-7" rx="3.4" ry="1.9" fill="'+lt(c,.5)+'" opacity=".3" transform="rotate(-40 -8.5 -7)"/>',top:.28,bot:.18});
   // 주둥이 밝은 부분
   const mz=o.muzzle||lt(c,.35);
   if(kind==='canid'||kind==='hyena') s+='<path d="M10,2 C14,0 22,0 28,2 C29,4 26,5 22,6 C17,6 13,9 7,9 C7,6 8,4 10,2Z" fill="'+mz+'" opacity=".9"/>';

@@ -1,7 +1,7 @@
 /* 동물 그림 9 — 바다 동물 */
 (function(){
 const ART=window.WW_ART, {P,eye,lt,dk}=window.WW_H;
-const hl=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+lt(c,.45)+'" opacity=".45" transform="rotate('+(r||0)+' '+x+' '+y+')"/>';
+const hl=(x,y,rx,ry,r,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+lt(c,.45)+'" opacity=".28" transform="rotate('+(r||0)+' '+x+' '+y+')"/>';
 const teeth=(x0,x1,y,n,s)=>{ let t='<g fill="#fffdf3">'; for(let i=0;i<n;i++){ const x=x0+(x1-x0)*i/(n-1); t+='<path d="M'+(x-1.6)+','+y+' L'+x+','+(y+(s||3.4))+' L'+(x+1.6)+','+y+'Z"/>'; } return t+'</g>'; };
 
 /* 상어 공통 틀 */
@@ -43,7 +43,7 @@ ART.hammerhead=shark('#8c9eaf','#eef3f6').replace('<ellipse cx="176" cy="51"','<
    +arm('M112,53 C136,48 160,44 186,48',4.6,c2)+arm('M112,57 C138,62 164,62 188,68',4.6,c2)
    +arm('M112,54 C142,22 170,6 194,8',2.4,'#e48f7a')+arm('M112,58 C140,86 168,94 194,92',2.4,'#e48f7a')
    +'<circle cx="193" cy="8" r="4" fill="#e48f7a"/><circle cx="193" cy="92" r="4" fill="#e48f7a"/>'
-   +P('M10,52 C24,30 56,26 88,34 C106,38 116,46 116,54 C116,62 106,70 88,74 C56,82 24,74 10,52Z',c,{x:'<ellipse cx="56" cy="42" rx="22" ry="5" fill="'+lt(c,.4)+'" opacity=".45" transform="rotate(-6 56 42)"/><ellipse cx="70" cy="68" rx="30" ry="6" fill="'+c2+'" opacity=".5"/>'})
+   +P('M10,52 C24,30 56,26 88,34 C106,38 116,46 116,54 C116,62 106,70 88,74 C56,82 24,74 10,52Z',c,{x:'<ellipse cx="56" cy="42" rx="22" ry="5" fill="'+lt(c,.4)+'" opacity=".28" transform="rotate(-6 56 42)"/><ellipse cx="70" cy="68" rx="30" ry="6" fill="'+c2+'" opacity=".5"/>'})
    +P('M10,52 C0,40 4,30 14,26 C22,34 22,46 16,54Z',c2,{sw:0})+P('M10,52 C0,64 4,74 14,78 C22,70 22,60 16,52Z',c2,{sw:0})
    +'<circle cx="112" cy="46" r="8" fill="#fbf3dd"/><circle cx="114" cy="46" r="5" fill="#10151c"/><circle cx="116" cy="44" r="1.8" fill="#fff"/>'; })();
 
