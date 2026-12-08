@@ -89,7 +89,7 @@ function quad(o){
   if(!o.noNeck) s+=P(neckP(bx+bw*.55,by-bh*.1,hx_-2,hy_+2,bh*(o.nk||.62),o.nh||9),c,{x:o.x||''});
   s+=P(hind(hpx,topR,G,lw*1.12,hO),c,{x:o.legX||o.x||''});
   s+=P(leg(shx,topF,G,lw*1.05,o.legO),c,{x:o.legX||o.x||''});
-  s+=P(torso(bx,by,bw,bh,o.tor),c,{x:'<ellipse cx="'+(hpx+lw*.2)+'" cy="'+(by-bh*.12)+'" rx="'+bw*.13+'" ry="'+bh*.36+'" fill="'+lt(c,.45)+'" opacity=".5" transform="rotate(18 '+(hpx+lw*.2)+' '+(by-bh*.12)+')"/><ellipse cx="'+(shx-2)+'" cy="'+(by-bh*.1)+'" rx="'+bw*.11+'" ry="'+bh*.32+'" fill="'+lt(c,.45)+'" opacity=".5" transform="rotate(-14 '+(shx-2)+' '+(by-bh*.1)+')"/>'+(o.x||''),top:.3,bot:.3});
+  s+=P(torso(bx,by,bw,bh,o.tor),c,{x:'<ellipse cx="'+(bx+bw*.08)+'" cy="'+(by-bh*.52)+'" rx="'+bw*.34+'" ry="'+bh*.17+'" fill="'+lt(c,.5)+'" opacity=".5" transform="rotate(-2 '+bx+' '+by+')"/>'+(o.x||''),top:.3,bot:.3});
   if(o.thigh){ s+=P(ell(hpx+lw*.1,by+bh*.42,bh*(o.th||.78),bh*(o.tv||.95)),c,{x:o.legX||''}); s+=P(ell(shx-lw*.1,by+bh*.4,bh*(o.sh||.62),bh*(o.sv||.82)),c,{x:o.legX||''}); }
   if(o.mane) s+=o.mane;
   s+=tr(hx_-(o.hdx==null?5:o.hdx),hy_+1,(o.hs||1)*(o.hm||1.22),o.headSvg||head(o.head||'cat',c,o.ho));

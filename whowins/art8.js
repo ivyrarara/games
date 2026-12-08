@@ -47,7 +47,7 @@ ART.buffalo=quad({c:'#4c4039',bx:94,by:50,bw:54,bh:24,hx:150,hy:50,hs:.95,hm:1.1
   const head=P('M116,0 C118,-8 130,-10 138,-6 C146,-4 152,-1 152,3 C150,7 145,7 141,6 C134,8 124,8 116,4Z',c)
     +'<path d="M122,-8 l-1,-5 M128,-9 l1,-5" stroke="#6a4020" stroke-width="1.6" stroke-linecap="round"/><circle cx="121" cy="-14" r="2" fill="#6a4020"/><circle cx="129" cy="-14" r="2" fill="#6a4020"/>'
     +P('M118,-4 C114,-10 118,-14 122,-10Z',dk(c,.1),{sw:0})+eye(133,-3,2)+'<ellipse cx="150" cy="2" rx="1.6" ry="1.2" fill="#3a2418"/><path d="M148,5 C144,6 140,6 137,5" stroke="#7a5030" stroke-width="1" fill="none"/>';
-  ART.giraffe=neck+body+'<g transform="translate(0 13)">'+head+'</g>'; })();
+  ART.giraffe=neck+body+'<g transform="translate(116 14) scale(.72) translate(-116 0)">'+head+'</g>'; })();
 
 
 /* 고릴라: 팔로 땅을 짚는 자세 */
