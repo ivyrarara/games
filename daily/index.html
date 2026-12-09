@@ -63,6 +63,16 @@ button.topic:active{transform:translateY(.3vmin)}
 .pp .fr{background:rgba(255,255,255,.88);border-radius:3vmin;padding:2vmin 2.4vmin;font-family:Lilita,var(--f);font-size:3.6vmin;line-height:1.6}
 .pp .fr u{text-decoration:none;display:inline-block;min-width:7vmin;border-bottom:.5vmin solid var(--navy);margin:0 .4vmin}
 .pp .fr b{font-weight:400;color:#c4165c}
+.pp .tb{position:relative;background:var(--navy);color:#fff;border-radius:3.4vmin;padding:1.8vmin 3vmin 2.4vmin;display:flex;flex-direction:column;align-items:center;gap:1.2vmin}
+.pp .tl{font-family:Lilita,var(--f);font-size:2.8vmin;opacity:.75;align-self:flex-start;letter-spacing:.02em}
+.pp .wd{font-family:Lilita,var(--f);font-size:8vmin;line-height:1.1;text-align:center;padding:.6vmin 0}
+.pp .rf{position:absolute;top:1.4vmin;right:1.6vmin;width:6.4vmin;height:6.4vmin;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--navy);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 .4vmin 0 rgba(0,0,0,.25)}
+.pp .rf:active{transform:translateY(.3vmin);box-shadow:0 .1vmin 0 rgba(0,0,0,.25)}
+.pp .rf svg,.pp .dk svg{width:3.6vmin;height:3.6vmin;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.pp .dk{border:0;border-radius:3vmin;padding:1vmin 2.4vmin;background:rgba(255,255,255,.18);color:#fff;font-family:var(--f);font-size:2.7vmin;display:flex;align-items:center;gap:1vmin;cursor:pointer}
+.pp .dk:active{transform:translateY(.3vmin)}
+.pp .pic{font-size:22vmin;line-height:1.1;text-align:center;background:#fff;border-radius:3.4vmin;padding:1.4vmin 0}
+.pp .mean{font-size:5.2vmin;text-align:center;line-height:1.3}
 .pp .rr{align-self:stretch;border:0;background:#fff;border-radius:3vmin;padding:1.6vmin 2.8vmin;font-family:var(--f);font-size:3.2vmin;color:var(--navy);cursor:pointer;box-shadow:0 .5vmin 0 rgba(0,0,0,.14)}
 .pp .rr:active{transform:translateY(.4vmin)}
 .d.rest{background:#2a2a2a;color:#cfcfcf;justify-content:center;align-items:center;text-align:center}
@@ -93,6 +103,9 @@ const LIKE=[['🍕','pizza'],['🌧️','rainy days'],['🏊','swimming'],['🥦
 const RIDDLE=[['🦁','lion'],['🍌','banana'],['☂️','umbrella'],['🚲','bicycle'],['🌙','moon'],['🪥','toothbrush'],['🐘','elephant'],['✏️','pencil'],['🌈','rainbow'],['🦈','shark'],['🤖','robot'],['⛄','snowman'],['⏰','clock'],['🎒','backpack'],['🐧','penguin'],['🚒','fire truck'],['🍎','apple'],['🎹','piano'],['🔑','key'],['🐢','turtle']];
 const STEPS=[['🍞','make toast'],['🪥','brush my teeth'],['🧼','wash my hands'],['🥪','make a sandwich'],['🌱','plant a seed'],['👟','tie my shoes'],['⛄','build a snowman'],['✈️','fold a paper airplane'],['🍜','cook ramen'],['🎒','pack my backpack'],['☕','make hot chocolate'],['🐱','draw a cat'],['🛏️','make my bed'],['🧦','put on socks'],['🍳','fry an egg'],['🪁','fly a kite']];
 const CHOOSE=[[['🏖️','go to the beach'],['⛷️','play in the snow']],[['🐶','have a dog'],['🐱','have a cat']],[['🍕','eat pizza'],['🍝','eat pasta']],[['🦁','meet a lion'],['🐘','ride an elephant']],[['🚀','fly to the moon'],['🌊','dive under the sea']],[['🎮','play video games'],['📚','read books']],[['🍦','eat ice cream'],['🍪','eat cookies']],[['🌞','have summer all year'],['❄️','have winter all year']],[['🦸','be a superhero'],['🧙','be a wizard']],[['🏰','live in a castle'],['🌳','live in a tree house']],[['🚲','ride a bike'],['🛴','ride a scooter']],[['🎹','play the piano'],['♟️','play chess']],[['🐧','be a penguin'],['🐬','be a dolphin']],[['🦖','have a pet dinosaur'],['🐉','have a pet dragon']],[['🛁','take a bath'],['🚿','take a shower']],[['🎂','have a big birthday party'],['🎁','get a big present']]];
+const KO={'pizza':'피자','rainy days':'비 오는 날','swimming':'수영','broccoli':'브로콜리','homework':'숙제','taking a bath':'목욕하기','snow':'눈','spiders':'거미','video games':'비디오 게임','dogs':'강아지','cold weather':'추운 날씨','chess':'체스','ice cream':'아이스크림','birthdays':'생일','the school bus':'스쿨버스','bedtime':'잘 시간','stuffed animals':'동물 인형','the beach':'해변','the piano':'피아노','bananas':'바나나','riding a bike':'자전거 타기','sharks':'상어','cleaning my room':'내 방 청소하기','winter holidays':'겨울 휴일',
+'lion':'사자','banana':'바나나','umbrella':'우산','bicycle':'자전거','moon':'달','toothbrush':'칫솔','elephant':'코끼리','pencil':'연필','rainbow':'무지개','shark':'상어','robot':'로봇','snowman':'눈사람','clock':'시계','backpack':'책가방','penguin':'펭귄','fire truck':'소방차','apple':'사과','piano':'피아노','key':'열쇠','turtle':'거북이',
+'make toast':'토스트 만들기','brush my teeth':'이 닦기','wash my hands':'손 씻기','make a sandwich':'샌드위치 만들기','plant a seed':'씨앗 심기','tie my shoes':'신발 끈 묶기','build a snowman':'눈사람 만들기','fold a paper airplane':'종이비행기 접기','cook ramen':'라면 끓이기','pack my backpack':'책가방 싸기','make hot chocolate':'핫초코 만들기','draw a cat':'고양이 그리기','make my bed':'침대 정리하기','put on socks':'양말 신기','fry an egg':'계란 프라이 하기','fly a kite':'연 날리기'};
 const DAYS=[
  {w:1,yo:'월',nm:'한글',what:'한글로 쓰는 날',bg:'#ffc400'},
  {w:2,yo:'화',nm:'Because',what:'오늘의 주제를 좋아하는지 고르고 이유 3개',bg:'#ff8fd0',tp:'like',list:LIKE,off:0,ph:'그날의 랜덤 주제',alt:`I like / don't like ${U} because ${U}, ${U}, and ${U}.`},
@@ -108,8 +121,8 @@ const dayNo=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/
 const LS={get(k,d){try{const v=localStorage.getItem('daily.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('daily.'+k,JSON.stringify(v));}catch(e){}}};
 /* 주제: 주마다 섞어둔 목록의 다음 항목, 🎲로 다시 뽑기 */
 const pick=d=>{const n=d.list.length,r=LS.get('re.'+dkey+'.'+d.tp,0);return d.list[(Math.floor(dayNo/7)+d.off+r*7)%n];};
-const sel={like:null,choose:null}, shown={riddle:false};
-let open=null;
+const sel={like:null,choose:null}; let dictOn=false;
+let open=null, cur=null;
 const grid=document.getElementById('grid'), ov=document.getElementById('ov');
 const hasPop=d=>!d.rest&&(d.tp||d.frame);
 /* 카드: 오늘만 켜지고 나머지는 흐리게 */
@@ -132,32 +145,37 @@ function draw(){
 }
 /* 팝업: 오늘의 주제 + 고르기 + 말하기 틀 */
 function popup(d){
-  const dice=`<button class="rr" data-a="dice">🎲 다른 주제로 바꾸기</button>`;
+  const RF='<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+  const BK='<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+  const rf=`<button class="rf" data-a="dice" aria-label="다른 주제로 바꾸기">${RF}</button>`;
+  const box=(inner,w,em)=>`<div class="tb"><div class="tl">Today's Topic</div>${rf}${inner}${w?`<button class="dk" data-a="dict">${BK} Dictionary</button>`:''}</div>`;
   let top='', fr='';
   if(d.tp){
     const it=pick(d);
     if(d.tp==='like'){
-      const [em,w]=it,c=sel.like;
-      top=`<div class="big">${em} ${w}</div><div class="ch"><button class="chip${c==='like'?' on':''}" data-a="like">👍 I like</button><button class="chip${c==='dont'?' on':''}" data-a="dont">👎 I don't like</button></div>`;
+      const [em,w]=it,c=sel.like; cur={em,w};
+      top=box(`<div class="wd">${w}</div>`,1)+`<div class="ch"><button class="chip${c==='like'?' on':''}" data-a="like">👍 I like</button><button class="chip${c==='dont'?' on':''}" data-a="dont">👎 I don't like</button></div>`;
       fr=`I <b>${c==='like'?'like':c==='dont'?"don't like":"like / don't like"}</b> ${w} because ${U}, ${U}, and ${U}.`;
     }else if(d.tp==='riddle'){
-      const [em,w]=it;
-      top=shown.riddle?`<div class="big">${em} ${w}</div>`:`<button class="big" data-a="show">👀 탭해서 단어 보기</button>`;
-      fr=d.alt;
+      const [em,w]=it; cur={em,w};
+      top=box(`<div class="wd">${w}</div>`,1); fr='';
     }else if(d.tp==='steps'){
-      const [em,w]=it;
-      top=`<div class="big">${em} How to ${w}</div>`;
+      const [em,w]=it; cur={em,w};
+      top=box(`<div class="wd">How to ${w}</div>`,1);
       fr=`To ${w}, first, ${U}. Next, ${U}. Then, ${U}. Finally, ${U}.`;
     }else{
       const c=sel.choose;
-      top=`<div class="ask">Would you rather…?</div><div class="ch">${it.map((o,i)=>`<button class="chip${c===i?' on':''}" data-a="c${i}">${o[0]}<br>${o[1]}</button>`).join('')}</div>`;
+      top=box(`<div class="ask" style="padding:.6vmin 0">Would you rather…?</div>`,0)+`<div class="ch">${it.map((o,i)=>`<button class="chip${c===i?' on':''}" data-a="c${i}">${o[1]}</button>`).join('')}</div>`;
       fr=`I would rather <b>${c==null?'___':it[c][1]}</b> because ${U}, ${U}, and ${U}.`;
     }
   }else fr=d.frame;
-  ov.innerHTML=`<div class="pp" style="--bg:${d.bg}"><div class="hd"><div><span class="nm">${d.nm}</span><span class="yo">${d.yo}</span></div><button class="x" data-a="close" aria-label="닫기">✕</button></div><div class="wh">${d.what}</div>${top}<div class="fr">${fr}</div>${d.tp?dice:''}</div>`;
+  const hd=`<div class="hd"><div><span class="nm">${d.nm}</span><span class="yo">${d.yo}</span></div><button class="x" data-a="close" aria-label="닫기">✕</button></div>`;
+  if(dictOn&&cur){
+    ov.innerHTML=`<div class="pp" style="--bg:${d.bg}"><div class="hd"><div><span class="nm">Dictionary</span></div><button class="x" data-a="back" aria-label="돌아가기">✕</button></div><div class="pic">${cur.em}</div><div class="tb"><div class="wd" style="font-size:6.4vmin">${cur.w}</div><div class="mean">${KO[cur.w]||''}</div></div></div>`;
+  }else ov.innerHTML=`<div class="pp" style="--bg:${d.bg}">${hd}<div class="wh">${d.what}</div>${top}${fr?`<div class="fr">${fr}</div>`:''}</div>`;
   ov.classList.add('on');
 }
-const close=()=>{open=null;ov.classList.remove('on');ov.innerHTML='';};
+const close=()=>{open=null;dictOn=false;ov.classList.remove('on');ov.innerHTML='';};
 grid.addEventListener('click',ev=>{
   const c=ev.target.closest('.d.on'); if(!c) return;
   open=DAYS.find(x=>x.w===+c.dataset.w); popup(open);
@@ -169,8 +187,9 @@ ov.addEventListener('click',ev=>{
   if(a==='close') return close();
   if(a==='like'||a==='dont') sel.like=a;
   if(a==='c0'||a==='c1') sel.choose=+a[1];
-  if(a==='show') shown.riddle=true;
-  if(a==='dice'){ const k='re.'+dkey+'.'+open.tp; LS.set(k,LS.get(k,0)+1); sel.like=null; sel.choose=null; shown.riddle=false; }
+  if(a==='dict') dictOn=true;
+  if(a==='back') dictOn=false;
+  if(a==='dice'){ const k='re.'+dkey+'.'+open.tp; LS.set(k,LS.get(k,0)+1); sel.like=null; sel.choose=null; dictOn=false; }
   popup(open);
 });
 draw();
