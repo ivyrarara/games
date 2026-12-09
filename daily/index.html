@@ -139,7 +139,7 @@ const pick=d=>{const n=d.list.length,r=LS.get('re.'+dkey+'.'+d.tp,0);return d.li
 const sel={like:null,choose:null}; let dictI=null;
 let open=null, curs=[];
 const grid=document.getElementById('grid'), ov=document.getElementById('ov');
-const hasPop=d=>!d.rest&&(d.tp||d.frame);
+const hasPop=d=>!d.rest&&d.tp;
 /* 카드: 오늘만 켜지고 나머지는 흐리게 */
 function cardBody(d){ return d.w===today&&hasPop(d)?(d.tp==='riddle'?`<div class="cat">Topic: <b>${catOf().c.n}</b></div>`:'')+`<button class="tdb" tabindex="-1">TODAY ▶</button>`:''; }
 function draw(){
@@ -184,7 +184,7 @@ function popup(d){
   const hd=`<div class="hd"><div><span class="nm">${d.nm}</span><span class="yo">${d.yo}</span></div><button class="x" data-a="close" aria-label="닫기">✕</button></div>`;
   if(dictI!=null&&curs[dictI]){const cur=curs[dictI];
     ov.innerHTML=`<div class="pp" style="--bg:${d.bg}"><div class="hd"><div><span class="nm">Dictionary</span></div><button class="x" data-a="back" aria-label="돌아가기">✕</button></div><div class="pic">${cur.em}</div><div class="tb"><div class="wd" style="font-size:6.4vmin">${cur.w}</div><div class="mean">${KO[cur.w]||''}</div></div></div>`;
-  }else ov.innerHTML=`<div class="pp" style="--bg:${d.bg}">${hd}<div class="wh">${d.what}</div>${top}${fr?`<div class="fr">${fr}</div>`:''}</div>`;
+  }else ov.innerHTML=`<div class="pp" style="--bg:${d.bg}">${hd}<div class="wh">${d.what}</div>${top}</div>`;
   ov.classList.add('on');
 }
 const close=()=>{open=null;dictI=null;ov.classList.remove('on');ov.innerHTML='';};
