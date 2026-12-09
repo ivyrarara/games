@@ -42,7 +42,7 @@ button.topic:active{transform:translateY(.3vmin)}
 .d .chip{border:0;border-radius:2.2vmin;padding:.7vmin 1.4vmin;background:rgba(255,255,255,.6);color:var(--navy);font-family:var(--f);font-size:2.1vmin;cursor:pointer}
 .d .chip.on{background:var(--navy);color:#fff}
 .d .frame b{font-weight:400;color:#c4165c}
-.d.off{opacity:.34;filter:grayscale(.7);pointer-events:none}
+.d.off{opacity:.34;filter:grayscale(.7)}
 .d.on{cursor:pointer}
 .d .tap{font-size:2.1vmin;text-align:center;opacity:.8}
 #ov{position:fixed;inset:0;background:rgba(10,10,30,.74);display:none;align-items:center;justify-content:center;padding:3vmin;z-index:10}
@@ -147,7 +147,7 @@ function draw(){
   DAYS.forEach(d=>{
     const e=document.createElement('div');
     const isT=d.w===today;
-    e.className='d'+(d.rest?' rest':'')+(isT?' today'+(hasPop(d)?' on':''):' off');
+    e.className='d'+(d.rest?' rest':'')+(isT?' today':' off')+(hasPop(d)?' on':'');
     e.style.setProperty('--bg',d.bg||'#2a2a2a');
     e.innerHTML=d.rest
       ? `<div class="nm">${d.yo} · ${d.nm}</div>`
