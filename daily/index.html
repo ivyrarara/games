@@ -153,14 +153,19 @@ const dkey=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
 const dayNo=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
 const LS={get(k,d){try{const v=localStorage.getItem('daily.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('daily.'+k,JSON.stringify(v));}catch(e){}}};
 /* 주제: 주마다 섞어둔 목록의 다음 항목, 🎲로 다시 뽑기 */
-const riddleWords=()=>{const w=Math.floor(dayNo/7),r=LS.get('re.'+dkey+'.riddle',0),c=CATS[(w+7+r)%CATS.length],b=(Math.floor((w+r)/CATS.length)%2)*10;return {c,ws:c.w.slice(b,b+10)};};
+const riddleWords=()=>{const w=Math.floor(dayNo/7),r=LS.get('re.'+dkey+'.riddle',0);let u=LS.get('used.riddle',[]);if(CATS.every(c=>c.w.every(x=>u.includes(x[1])))){LS.set('used.riddle',[]);u=[];}
+  for(let i=0;i<CATS.length;i++){const c=CATS[(w+7+r+i)%CATS.length],f=c.w.filter(x=>!u.includes(x[1]));if(f.length)return {c,ws:f.slice(0,10)};}
+  return {c:CATS[0],ws:CATS[0].w.slice(0,10)};};
 const pickN=(d,k)=>{const n=d.list.length,r=LS.get('re.'+dkey+'.'+d.tp,0),b=Math.floor(dayNo/7)*k+d.off+r*k;return Array.from({length:k},(_,i)=>d.list[(b+i)%n]);};
-const pick=d=>{const n=d.list.length,r=LS.get('re.'+dkey+'.'+d.tp,0);return d.list[(Math.floor(dayNo/7)+d.off+r*7)%n];};
+const itKey=(tp,it)=>tp==='choose'?it[0][1]+'/'+it[1][1]:it[1];
+const usedOf=tp=>LS.get('used.'+tp,[]);
+const markUsed=(tp,ks)=>{if(ks.length)LS.set('used.'+tp,[...new Set([...usedOf(tp),...ks])]);};
+const pick=d=>{const n=d.list.length,r=LS.get('re.'+dkey+'.'+d.tp,0),b=Math.floor(dayNo/7)+d.off+r*7;let u=usedOf(d.tp);if(u.length>=n){LS.set('used.'+d.tp,[]);u=[];}for(let i=0;i<n;i++){const it=d.list[(b+i)%n];if(!u.includes(itKey(d.tp,it)))return it;}return d.list[b%n];};
 const getLog=()=>LS.get('log',[]);
 const isDone=d=>getLog().some(e=>e.k===dkey&&e.nm===d.nm);
 let entry='';
 const sel={like:null,choose:null}; let dictI=null;
-let open=null, curs=[];
+let open=null, curs=[], doneKeys=[];
 const grid=document.getElementById('grid'), ov=document.getElementById('ov');
 const hasPop=d=>!d.rest&&(d.tp||d.rv);
 /* 카드: 오늘만 켜지고 나머지는 흐리게 */
@@ -187,13 +192,13 @@ function popup(d){
   const box=(inner,w,cat)=>`<div class="tb"><div class="tl">Today's Topic${cat?` · <b>${cat}</b>`:''}</div>${rf}${inner}</div>`;
   let top='', fr='';
   if(d.tp){
-    const it=pick(d);
+    const it=d.tp==='riddle'?null:pick(d); doneKeys=d.tp==='riddle'?[]:[itKey(d.tp,it)];
     if(d.tp==='like'){
       const [em,w]=it,c=sel.like; curs=[{em,w}]; entry=w+(c?(c==='like'?' — I like':" — I don't like"):'');
       top=box(dkw(w),1)+`<div class="ch"><button class="chip${c==='like'?' on':''}" data-a="like">👍 I like</button><button class="chip${c==='dont'?' on':''}" data-a="dont">👎 I don't like</button></div>`;
       fr=`I <b>${c==='like'?'like':c==='dont'?"don't like":"like / don't like"}</b> ${w} because ${U}, ${U}, and ${U}.`;
     }else if(d.tp==='riddle'){
-      const rw=riddleWords(), ws=rw.ws, ck=LS.get('rd.'+dkey+'.'+rw.c.n,[]); const nOk=ws.filter(x=>ck.includes(x[1])).length; entry=rw.c.n+' '+nOk+'/'+ws.length+': '+ws.map(x=>ck.includes(x[1])?x[1]+' ✓':x[1]).join(', '); curs=ws.map(([em,w])=>({em,w}));
+      const rw=riddleWords(), ws=rw.ws, ck=LS.get('rd.'+dkey+'.'+rw.c.n,[]); const nOk=ws.filter(x=>ck.includes(x[1])).length; doneKeys=ws.filter(x=>ck.includes(x[1])).map(x=>x[1]); entry=rw.c.n+' '+nOk+'/'+ws.length+': '+ws.map(x=>ck.includes(x[1])?x[1]+' ✓':x[1]).join(', '); curs=ws.map(([em,w])=>({em,w}));
       top=box('<div class="wg">'+ws.map(([em,w],i)=>`<div class="wr${ck.includes(w)?' ok':''}"><button class="cki" data-a="ck" data-w="${w}" aria-label="Check">${ck.includes(w)?'✓':''}</button><div class="wd" data-a="ck" data-w="${w}">${w}</div><button class="dki" data-a="dict" data-i="${i}" aria-label="Dictionary">${BK}</button></div>`).join('')+'</div>',0,rw.c.n); fr='';
     }else if(d.tp==='steps'){
       const [em,w]=it; curs=[{em,w}]; entry='How to '+w;
@@ -285,7 +290,7 @@ ov.addEventListener('click',ev=>{
   if(a==='sref'){ syncPull().then(records); records(); return; }
   if(a==='clr'){ if(confirm('Delete all records?')){LS.set('log',[]);LS.set('clr',Date.now());records();syncPush();} return; }
   if(!open) return;
-  if(a==='done'){ const lg=getLog().filter(e=>!(e.k===dkey&&e.nm===open.nm)); lg.push({k:dkey,w:open.yo,nm:open.nm,bg:open.bg,t:entry,ts:Date.now()}); LS.set('log',lg); close(); draw(); syncPush(); return; }
+  if(a==='done'){ markUsed(open.tp,doneKeys); const lg=getLog().filter(e=>!(e.k===dkey&&e.nm===open.nm)); lg.push({k:dkey,w:open.yo,nm:open.nm,bg:open.bg,t:entry,ts:Date.now()}); LS.set('log',lg); close(); draw(); syncPush(); return; }
   if(a==='like'||a==='dont') sel.like=a;
   if(/^s[1-5]$/.test(a)){ const rc=b.getBoundingClientRect(), v=+a[1]-(ev.clientX<rc.left+rc.width/2?.5:0); LS.set('rv.stars.'+dkey,LS.get('rv.stars.'+dkey,0)===v?0:v); }
   if(a==='c0'||a==='c1') sel.choose=+a[1];
