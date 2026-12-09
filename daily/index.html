@@ -89,6 +89,10 @@ button.topic:active{transform:translateY(.3vmin)}
 .pp .rw{display:flex;align-items:baseline;gap:1.6vmin;background:#fff;border-left:1.2vmin solid var(--c);border-radius:2vmin;padding:1.2vmin 1.8vmin;font-size:2.9vmin;line-height:1.3}
 .pp .rn{font-family:Lilita,var(--f);flex:none;min-width:14vmin}
 .pp .re{text-align:center;padding:5vmin;opacity:.6;font-size:3.4vmin}
+.pp .sy{display:flex;align-items:center;gap:1.4vmin;flex-wrap:wrap;background:#fff;border-radius:2.4vmin;padding:1vmin 1.6vmin}
+.pp .sm{flex:1 1 auto;font-size:2.6vmin;opacity:.8;word-break:break-all}
+.pp .sb{border:0;border-radius:2vmin;background:#14143a;color:#fff;font-family:var(--f);font-size:2.6vmin;padding:.9vmin 1.8vmin;cursor:pointer}
+.pp .sb:active{transform:translateY(.3vmin)}
 .pp .tl b{font-weight:400;color:#ffd84d}
 .d .tdb{margin-top:auto;border:0;border-radius:2.6vmin;background:var(--navy);color:#fff;font-family:Lilita,var(--f);font-size:5.2vmin;letter-spacing:.04em;padding:1.8vmin 2vmin;box-shadow:0 .6vmin 0 rgba(0,0,0,.28);pointer-events:none}
 .pp .wr{display:flex;align-items:center;justify-content:center;gap:2.2vmin}
@@ -207,13 +211,58 @@ function popup(d){
   }else ov.innerHTML=`<div class="pp" style="--bg:${d.bg}">${hd}<div class="wh">${d.what}</div>${top}<button class="dnb" data-a="done">✓ Done</button></div>`;
   ov.classList.add('on');
 }
+/* ---- 기기 간 동기화 (jsonblob.com, 계정 없음 · 링크로 연결) ---- */
+const BLOB='https://jsonblob.com/api/jsonBlob';
+let syncMsg='', syncBusy=false;
+const syncId=()=>LS.get('sync',null);
+const mergeLog=(a,b)=>{const m={};[...a,...b].forEach(e=>{const k=e.k+'|'+e.nm;if(!m[k]||(e.ts||0)>(m[k].ts||0))m[k]=e;});return Object.values(m).sort((x,y)=>(x.ts||0)-(y.ts||0));};
+const payload=()=>({__updatedAt:Date.now(),data:{log:getLog(),clr:LS.get('clr',0)}});
+async function syncPull(){
+  const id=syncId(); if(!id) return;
+  syncBusy=true; syncMsg='Syncing…';
+  try{
+    const res=await fetch(BLOB+'/'+id,{headers:{Accept:'application/json'}}); if(!res.ok) throw 0;
+    const p=await res.json(), d=(p&&p.data)||{}, clr=Math.max(LS.get('clr',0),d.clr||0);
+    const lg=mergeLog(getLog(),d.log||[]).filter(e=>(e.ts||0)>clr);
+    const changed=JSON.stringify(lg)!==JSON.stringify(d.log||[])||clr!==(d.clr||0);
+    LS.set('log',lg); LS.set('clr',clr);
+    if(changed) await syncPush(true);
+    syncMsg='Synced ✓ '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }catch(e){ syncMsg='Sync failed — check the internet'; }
+  syncBusy=false; draw();
+}
+async function syncPush(quiet){
+  const id=syncId(); if(!id) return;
+  try{
+    const res=await fetch(BLOB+'/'+id,{method:'PUT',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload())});
+    if(!quiet) syncMsg=res.ok?'Synced ✓ '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Sync failed — check the internet';
+  }catch(e){ if(!quiet) syncMsg='Sync failed — check the internet'; }
+}
+async function syncOn(){
+  syncMsg='Turning on…'; records();
+  try{
+    const res=await fetch(BLOB,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload())});
+    const id=(res.headers.get('Location')||'').split('/').pop(); if(!id) throw 0;
+    LS.set('sync',id); syncMsg='Synced ✓ — copy the link and open it on the other device';
+  }catch(e){ syncMsg='Could not turn on sync — check the internet'; }
+  records();
+}
+const syncLink=()=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('sync',syncId());return u.toString();};
+async function copyLink(){
+  const url=syncLink();
+  try{ await navigator.clipboard.writeText(url); syncMsg='Link copied ✓'; }
+  catch(e){ const t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select(); try{document.execCommand('copy');syncMsg='Link copied ✓';}catch(_){syncMsg=url;} t.remove(); }
+  records();
+}
+const sp=new URLSearchParams(location.search).get('sync');
+if(sp&&/^[\w-]{8,}$/.test(sp)){ LS.set('sync',sp); try{history.replaceState(null,'',location.pathname);}catch(e){} }
 function records(){
   const lg=getLog().slice().reverse(); let h='',last='';
   lg.forEach(e=>{ const [y,m,dd]=e.k.split('-'); const dl=m+'/'+dd+' '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(+y,+m-1,+dd).getDay()]; if(dl!==last){h+=`<div class="rd">${dl}</div>`;last=dl;} h+=`<div class="rw" style="--c:${e.bg}"><span class="rn">${e.nm}</span><span class="rt2">${e.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span></div>`; });
-  open=null; ov.innerHTML=`<div class="pp rp" style="--bg:#f4efe2"><div class="hd"><div><span class="nm">Records</span></div><button class="x" data-a="close" aria-label="close">✕</button></div><div class="rl">${h||'<div class="re">No records yet</div>'}</div>${lg.length?'<button class="rr" data-a="clr">Delete all</button>':''}</div>`;
+  open=null; ov.innerHTML=`<div class="pp rp" style="--bg:#f4efe2"><div class="hd"><div><span class="nm">Records</span></div><button class="x" data-a="close" aria-label="close">✕</button></div><div class="sy">${syncId()?`<span class="sm">☁ ${syncMsg||'Sync on'}</span><button class="sb" data-a="slink">Copy link</button><button class="sb" data-a="sref">Refresh</button>`:`<span class="sm">${syncMsg||'Use the same records on every device'}</span><button class="sb" data-a="son">☁ Turn on sync</button>`}</div><div class="rl">${h||'<div class="re">No records yet</div>'}</div>${lg.length?'<button class="rr" data-a="clr">Delete all</button>':''}</div>`;
   ov.classList.add('on');
 }
-document.getElementById('recBtn').addEventListener('click',records);
+document.getElementById('recBtn').addEventListener('click',()=>{records();if(syncId()) syncPull().then(()=>{if(ov.classList.contains('on')&&!open)records();});});
 const close=()=>{open=null;dictI=null;ov.classList.remove('on');ov.innerHTML='';};
 ov.addEventListener('input',ev=>{ if(ev.target.id==='rvt') LS.set('rv.topic.'+dkey,ev.target.value); });
 grid.addEventListener('click',ev=>{
@@ -227,9 +276,12 @@ ov.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-a]'); if(!b) return;
   const a=b.dataset.a;
   if(a==='close') return close();
-  if(a==='clr'){ if(confirm('Delete all records?')){LS.set('log',[]);records();} return; }
+  if(a==='son'){ syncOn(); return; }
+  if(a==='slink'){ copyLink(); return; }
+  if(a==='sref'){ syncPull().then(records); records(); return; }
+  if(a==='clr'){ if(confirm('Delete all records?')){LS.set('log',[]);LS.set('clr',Date.now());records();syncPush();} return; }
   if(!open) return;
-  if(a==='done'){ const lg=getLog().filter(e=>!(e.k===dkey&&e.nm===open.nm)); lg.push({k:dkey,w:open.yo,nm:open.nm,bg:open.bg,t:entry}); LS.set('log',lg); close(); draw(); return; }
+  if(a==='done'){ const lg=getLog().filter(e=>!(e.k===dkey&&e.nm===open.nm)); lg.push({k:dkey,w:open.yo,nm:open.nm,bg:open.bg,t:entry,ts:Date.now()}); LS.set('log',lg); close(); draw(); syncPush(); return; }
   if(a==='like'||a==='dont') sel.like=a;
   if(/^s[1-5]$/.test(a)){ const rc=b.getBoundingClientRect(), v=+a[1]-(ev.clientX<rc.left+rc.width/2?.5:0); LS.set('rv.stars.'+dkey,LS.get('rv.stars.'+dkey,0)===v?0:v); }
   if(a==='c0'||a==='c1') sel.choose=+a[1];
@@ -239,6 +291,7 @@ ov.addEventListener('click',ev=>{
   popup(open);
 });
 draw();
+syncPull();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')) navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script>
 </body>
