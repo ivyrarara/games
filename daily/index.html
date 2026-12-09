@@ -76,9 +76,9 @@ button.topic:active{transform:translateY(.3vmin)}
 .pp .mean{font-size:5.2vmin;text-align:center;line-height:1.3}
 .d .cat{margin-top:auto;font-size:3.6vmin;color:var(--navy);font-family:Lilita,var(--f);background:rgba(255,255,255,.7);border-radius:2vmin;padding:.8vmin 1.6vmin;text-align:center}.d .cat b{font-weight:400;color:#c4165c}.d .cat+.tdb{margin-top:1vmin}
 .pp .rvi{width:100%;border:0;border-radius:2.4vmin;padding:1.6vmin 2vmin;font-family:var(--f);font-size:5vmin;color:var(--navy);background:#fff;outline:0;text-align:center;-webkit-user-select:text;user-select:text}
-.pp .stars{display:flex;justify-content:center;gap:1.6vmin}
+.pp .stars{display:flex;justify-content:center;align-items:center;gap:1.4vmin}
 .pp .st{flex:1 1 0;border:0;border-radius:3vmin;background:rgba(255,255,255,.55);color:#d6d0c4;font-size:10vmin;line-height:1.1;padding:.6vmin 0;cursor:pointer;box-shadow:0 .5vmin 0 rgba(0,0,0,.14)}
-.pp .st.on{background:#fff;color:#ffb400}
+.pp .st.on{background:#fff}.pp .sg{color:#ffb400;display:inline-block}.pp .sv{align-self:center;font-family:Lilita,var(--f);font-size:4vmin;min-width:9vmin;text-align:center}
 .pp .st:active{transform:translateY(.4vmin)}
 .pp .tl b{font-weight:400;color:#ffd84d}
 .d .tdb{margin-top:auto;border:0;border-radius:2.6vmin;background:var(--navy);color:#fff;font-family:Lilita,var(--f);font-size:5.2vmin;letter-spacing:.04em;padding:1.8vmin 2vmin;box-shadow:0 .6vmin 0 rgba(0,0,0,.28);pointer-events:none}
@@ -186,7 +186,7 @@ function popup(d){
     }
   }else if(d.rv){
     const t=LS.get('rv.topic.'+dkey,''), n=LS.get('rv.stars.'+dkey,0), esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    top=`<div class="tb"><div class="tl">Today's Topic</div><input id="rvt" class="rvi" type="text" maxlength="40" placeholder="Type what you review" autocomplete="off" value="${esc(t)}"></div><div class="stars">${[1,2,3,4,5].map(i=>`<button class="st${i<=n?' on':''}" data-a="s${i}" aria-label="${i} stars">★</button>`).join('')}</div>`;
+    top=`<div class="tb"><div class="tl">Today's Topic</div><input id="rvt" class="rvi" type="text" enterkeyhint="done" maxlength="40" placeholder="Type what you review" autocomplete="off" value="${esc(t)}"></div><div class="stars">${[1,2,3,4,5].map(i=>`<button class="st${n>=i-.5?' on':''}" data-a="s${i}" aria-label="${i} stars"><span class="sg" style="${n>=i?'':n===i-.5?'background:linear-gradient(90deg,#ffb400 50%,#d6d0c4 50%);-webkit-background-clip:text;background-clip:text;color:transparent':'color:#d6d0c4'}">★</span></button>`).join('')}<div class="sv">${n?n+' / 5':''}</div></div>`;
   }else fr=d.frame;
   const hd=`<div class="hd"><div><span class="nm">${d.nm}</span><span class="yo">${d.yo}</span></div><button class="x" data-a="close" aria-label="닫기">✕</button></div>`;
   if(dictI!=null&&curs[dictI]){const cur=curs[dictI];
@@ -200,13 +200,15 @@ grid.addEventListener('click',ev=>{
   const c=ev.target.closest('.d.on'); if(!c) return;
   open=DAYS.find(x=>x.w===+c.dataset.w); popup(open);
 });
+ov.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&ev.target.id==='rvt'){ev.preventDefault();ev.target.blur();} });
 ov.addEventListener('click',ev=>{
+  if(ev.target.id!=='rvt'&&document.activeElement&&document.activeElement.id==='rvt') document.activeElement.blur();
   if(ev.target===ov) return close();
   const b=ev.target.closest('[data-a]'); if(!b||!open) return;
   const a=b.dataset.a;
   if(a==='close') return close();
   if(a==='like'||a==='dont') sel.like=a;
-  if(/^s[1-5]$/.test(a)) LS.set('rv.stars.'+dkey,LS.get('rv.stars.'+dkey,0)===+a[1]?0:+a[1]);
+  if(/^s[1-5]$/.test(a)){ const rc=b.getBoundingClientRect(), v=+a[1]-(ev.clientX<rc.left+rc.width/2?.5:0); LS.set('rv.stars.'+dkey,LS.get('rv.stars.'+dkey,0)===v?0:v); }
   if(a==='c0'||a==='c1') sel.choose=+a[1];
   if(a==='dict') dictI=+b.dataset.i||0;
   if(a==='back') dictI=null;
