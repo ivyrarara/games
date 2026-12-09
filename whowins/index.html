@@ -239,12 +239,12 @@ function profile(k,side){
 function refsFor(mx){
   if(mx>=3) return [{k:'kid',n:'7살 아이',len:2.4,txt:'키 1.2m'},{k:'car',n:'승용차',len:4.5,txt:'4.5m'}];
   if(mx>=.6) return [{k:'kid',n:'7살 아이',len:2.4,txt:'키 1.2m'}];
-  return [{k:'coin',n:'500원 동전',len:.0265*2,txt:'2.65cm'}];
+  return [{k:'toonie',n:'투니 (캐나다 2달러)',len:.028*2,txt:'2.8cm'}];
 }
 function cmpPage(m){
   const a=A_(m),b=B_(m); const mx=Math.max(a.len,b.len);
   const R=refsFor(mx);
-  const items=R.map(r=>({art:r.k,box:r.len,n:r.n,v:r.txt,ref:true,real:r.k==='kid'?1.2:r.k==='coin'?.0265:r.len})).concat([{art:a.art,box:a.len,n:a.n,v:fmtLen(a.len),c:'#4aa8ff',real:a.len},{art:b.art,box:b.len,n:b.n,v:fmtLen(b.len),c:'#ff7a5a',real:b.len}]).sort((x,y)=>x.real-y.real);
+  const items=R.map(r=>({art:r.k,box:r.len,n:r.n,v:r.txt,ref:true,real:r.k==='kid'?1.2:r.k==='toonie'?.028:r.len})).concat([{art:a.art,box:a.len,n:a.n,v:fmtLen(a.len),c:'#4aa8ff',real:a.len},{art:b.art,box:b.len,n:b.n,v:fmtLen(b.len),c:'#ff7a5a',real:b.len}]).sort((x,y)=>x.real-y.real);
   const big=Math.max.apply(null,items.map(i=>i.box));
   const S_=mx>=.6?40:150/big; let gap=50;
   const ws=items.map(i=>Math.max(i.box*S_,i.ref?0:18));

@@ -138,6 +138,9 @@ ART.scorpion=(()=>{ const c='#4a2c31', d='#34202a', r='#7a3236', tan='#b3946a';
      +P('M168,57 C178,55 188,58 193,66 C186,63 178,63 170,64Z',r,{sw:0})
      +P('M168,67 C177,67 185,72 187,81 C180,76 172,74 165,72Z',r,{sw:0});
   return shadow(100,92,84,3)+tail+legs+farClaw+body+head+arm+'<g transform="translate(152 68) scale(1.2) translate(-152 -68)">'+claw+'</g>'; })();
+
+/* 캐나다 투니($2) — 크기 비교용 */
+ART.toonie='<ellipse cx="100" cy="94" rx="40" ry="3" fill="#000" opacity=".1"/><circle cx="100" cy="50" r="46" fill="#c5cbd2"/><circle cx="100" cy="50" r="46" fill="none" stroke="#aeb5bd" stroke-width="1.6"/><circle cx="100" cy="50" r="29" fill="#dbb64f"/><circle cx="100" cy="50" r="29" fill="none" stroke="#b0904a" stroke-width="1.2"/><ellipse cx="92" cy="42" rx="12" ry="3.2" fill="#f2dc8a" opacity=".5" transform="rotate(-30 92 42)"/><g fill="#a4832f"><ellipse cx="100" cy="56" rx="15" ry="7.5"/><circle cx="116" cy="50" r="5.5"/><ellipse cx="119" cy="52" rx="3" ry="2.2"/><rect x="88" y="58" width="4.4" height="9" rx="2"/><rect x="108" y="58" width="4.4" height="9" rx="2"/><circle cx="116" cy="45" r="1.6"/></g>';
 /* 게임에서 쓰는 그림 이름에 새 그림 연결 */
 ART.spinosaurus=ART.spino; ART.protoceratops=ART.proto; ART.allosaurus=ART.allo; ART.stegosaurus=ART.stego; ART.ankylosaurus=ART.ankylo;
 })();
