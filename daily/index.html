@@ -132,8 +132,7 @@ const dkey=now.getFullYear()+'-'+(now.getMonth()+1)+'-'+now.getDate();
 const dayNo=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
 const LS={get(k,d){try{const v=localStorage.getItem('daily.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('daily.'+k,JSON.stringify(v));}catch(e){}}};
 /* 주제: 주마다 섞어둔 목록의 다음 항목, 🎲로 다시 뽑기 */
-const catOf=()=>{const w=Math.floor(dayNo/7);return {c:CATS[(w+7)%CATS.length],h:Math.floor(w/CATS.length)%2};};
-const riddleWords=()=>{const {c,h}=catOf(),r=LS.get('re.'+dkey+'.riddle',0),b=((h+r)%2)*10;return {c,ws:c.w.slice(b,b+10)};};
+const riddleWords=()=>{const w=Math.floor(dayNo/7),r=LS.get('re.'+dkey+'.riddle',0),c=CATS[(w+7+r)%CATS.length],b=(Math.floor((w+r)/CATS.length)%2)*10;return {c,ws:c.w.slice(b,b+10)};};
 const pickN=(d,k)=>{const n=d.list.length,r=LS.get('re.'+dkey+'.'+d.tp,0),b=Math.floor(dayNo/7)*k+d.off+r*k;return Array.from({length:k},(_,i)=>d.list[(b+i)%n]);};
 const pick=d=>{const n=d.list.length,r=LS.get('re.'+dkey+'.'+d.tp,0);return d.list[(Math.floor(dayNo/7)+d.off+r*7)%n];};
 const sel={like:null,choose:null}; let dictI=null;
@@ -141,7 +140,7 @@ let open=null, curs=[];
 const grid=document.getElementById('grid'), ov=document.getElementById('ov');
 const hasPop=d=>!d.rest&&d.tp;
 /* 카드: 오늘만 켜지고 나머지는 흐리게 */
-function cardBody(d){ return d.w===today&&hasPop(d)?(d.tp==='riddle'?`<div class="cat">Topic: <b>${catOf().c.n}</b></div>`:'')+`<button class="tdb" tabindex="-1">TODAY ▶</button>`:''; }
+function cardBody(d){ return d.w===today&&hasPop(d)?`<button class="tdb" tabindex="-1">TODAY ▶</button>`:''; }
 function draw(){
   grid.innerHTML='';
   DAYS.forEach(d=>{
