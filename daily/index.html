@@ -49,7 +49,9 @@ button.topic:active{transform:translateY(.3vmin)}
 #ov{position:fixed;inset:0;background:rgba(10,10,30,.74);display:none;align-items:center;justify-content:center;padding:3vmin;z-index:10}
 #ov.on{display:flex}
 .pp{width:min(720px,100%);max-height:100%;overflow:auto;background:var(--bg);color:var(--navy);border-radius:4vmin;padding:2.6vmin 3.2vmin 3vmin;display:flex;flex-direction:column;gap:1.8vmin;box-shadow:0 1vmin 0 rgba(0,0,0,.3)}
-.pp .hd{display:flex;align-items:center;justify-content:space-between;gap:2vmin}
+.pp .hr{display:flex;flex-direction:column;align-items:center;gap:.6vmin}.pp .exb{border:.35vmin solid rgba(20,20,58,.55);background:transparent;color:var(--navy);border-radius:3vmin;font-family:Lilita,var(--f);font-size:2.8vmin;padding:.4vmin 1.6vmin;cursor:pointer}.pp .exb:active{transform:translateY(.3vmin)}
+.pp .exl{margin:0;padding:1.6vmin 2.4vmin 1.6vmin 6vmin;background:rgba(255,255,255,.8);border-radius:3vmin;font-size:3.4vmin;line-height:1.5}.pp .exl li{padding:.2vmin 0}
+.pp .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:2vmin}
 .pp .hd .nm{font-family:Lilita,var(--f);font-size:6vmin;line-height:1}
 .pp .hd .yo{font-size:2.8vmin;opacity:.7;margin-left:1.4vmin}
 .pp .x{flex:none;width:7vmin;height:7vmin;border-radius:50%;border:0;background:transparent;color:var(--navy);font-size:5vmin;cursor:pointer;padding:0;box-shadow:none}
@@ -180,7 +182,17 @@ async function loadImg(w){
   return imgCache[q];
 }
 const sel={like:null,choose:null}; let dictI=null;
-let open=null, curs=[], doneKeys=[];
+let open=null, curs=[], doneKeys=[], exOn=false;
+/* 잘된 예시 (오늘 나오는 주제와 겹치지 않는 주제) */
+const EX={
+ 1:{t:'눈 오는 날',l:['오늘은 눈이 많이 왔다.','아침에 엄마랑 같이 눈사람을 만들었다.','코는 당근으로, 눈은 단추로 했다.','손이 시려웠지만 너무 재미있었다.','내일도 눈이 오면 좋겠다.']},
+ 2:{t:'pancakes',l:['I like pancakes because they are sweet.','They are soft and fluffy.','I can put blueberries on top.','Dad makes them on Sunday morning.','They smell so good.']},
+ 3:{t:'kangaroo',l:['It is an animal.','It lives in Australia.','It jumps very high.','It has a pouch for its baby.','It has big, strong back legs.']},
+ 4:{t:'How to make a paper boat',l:['First, take a piece of paper.','Next, fold it in half.','Then, fold the two top corners to the middle.','After that, fold the bottom edges up.','Finally, open it and put it in the water.']},
+ 5:{t:'have wings  vs  have gills',l:['I would rather have wings.','I could fly over the city.','I could see everything from above.','I could visit my friends fast.','I could race the birds.','It would feel like a superpower.']},
+ 6:{t:'Dino Park trip  ★ 4.5 / 5',l:['I give it 4.5 stars.','The dinosaur models were huge.','I touched a real fossil.','The guide told funny stories.','The lunch was a little cold.']}
+};
+
 const grid=document.getElementById('grid'), ov=document.getElementById('ov');
 const hasPop=d=>!d.rest&&(d.tp||d.rv);
 /* 카드: 오늘만 켜지고 나머지는 흐리게 */
@@ -193,7 +205,7 @@ function draw(){
     e.className='d'+(d.rest?' rest':'')+(isT?' today':' off')+(hasPop(d)?' on':'');
     e.style.setProperty('--bg',d.bg||'#2a2a2a');
     e.innerHTML=d.rest
-      ? `<div class="nm">${d.yo} · ${d.nm}</div>`
+      ? `<div class="nm">Sunday</div>`
       : `<div class="top"><span class="nm">${d.nm}</span><span class="rt"><span class="yo">${d.yo}</span></span></div><div class="what">${d.what}</div>${cardBody(d)}`;
     e.dataset.w=d.w; grid.appendChild(e);
   });
@@ -229,8 +241,10 @@ function popup(d){
     entry=(t||'(no topic)')+(n?' — '+n+' / 5':'');
     top=`<div class="tb"><input id="rvt" class="rvi" type="text" enterkeyhint="done" maxlength="40" placeholder="Type what you review" autocomplete="off" value="${esc(t)}"></div><div class="stars">${[1,2,3,4,5].map(i=>`<button class="st${n>=i-.5?' on':''}" data-a="s${i}" aria-label="${i} stars"><span class="sg" style="${n>=i?'':n===i-.5?'background:linear-gradient(90deg,#ffb400 50%,rgba(255,255,255,.8) 50%);-webkit-background-clip:text;background-clip:text;color:transparent':'color:rgba(255,255,255,.8)'}">★</span></button>`).join('')}</div>`;
   }else fr=d.frame;
-  const hd=`<div class="hd"><div><span class="nm">${d.nm}</span><span class="yo">${d.yo}</span></div><button class="x" data-a="close" aria-label="닫기">✕</button></div>`;
-  if(dictI!=null&&curs[dictI]){const cur=curs[dictI];
+  const hd=`<div class="hd"><div><span class="nm">${d.nm}</span><span class="yo">${d.yo}</span></div><div class="hr"><button class="x" data-a="close" aria-label="닫기">✕</button><button class="exb" data-a="ex">Ex.</button></div></div>`;
+  if(exOn&&EX[d.w]){const e=EX[d.w];
+    ov.innerHTML=`<div class="pp" style="--bg:${d.bg}"><div class="hd"><div><span class="nm">Example</span><span class="yo">${d.nm}</span></div><button class="x" data-a="exoff" aria-label="돌아가기">✕</button></div><div class="wh">${d.what}</div><div class="tb"><div class="wd" style="font-size:5.4vmin">${e.t}</div></div><ol class="exl">${e.l.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+  }else if(dictI!=null&&curs[dictI]){const cur=curs[dictI];
     ov.innerHTML=`<div class="pp" style="--bg:${d.bg}"><div class="hd"><div><span class="nm">Dictionary</span></div><button class="x" data-a="back" aria-label="돌아가기">✕</button></div><div class="pic" id="pic">${cur.em}</div><div class="tb"><div class="wd" style="font-size:6.4vmin">${cur.w}</div><div class="mean">${KO[cur.w]||''}</div></div></div>`;
     const di=dictI; loadImg(cur.w).then(u=>{const el=document.getElementById('pic'); if(u&&el&&dictI===di){const im=new Image(); im.onload=()=>{if(document.getElementById('pic')===el&&dictI===di){el.classList.add('ph');el.innerHTML='';el.appendChild(im);}}; im.alt=cur.w; im.src=u;}});
   }else ov.innerHTML=`<div class="pp" style="--bg:${d.bg}">${hd}<div class="wh">${d.what}</div>${top}<button class="dnb" data-a="done">✓ Done</button></div>`;
@@ -288,11 +302,11 @@ function records(){
   ov.classList.add('on');
 }
 document.getElementById('recBtn').addEventListener('click',()=>{records();if(syncId()) syncPull().then(()=>{if(ov.classList.contains('on')&&!open)records();});});
-const close=()=>{open=null;dictI=null;ov.classList.remove('on');ov.innerHTML='';};
+const close=()=>{open=null;dictI=null;exOn=false;ov.classList.remove('on');ov.innerHTML='';};
 ov.addEventListener('input',ev=>{ if(ev.target.id==='rvt') LS.set('rv.topic.'+dkey,ev.target.value); });
 grid.addEventListener('click',ev=>{
   const c=ev.target.closest('.d.on'); if(!c) return;
-  open=DAYS.find(x=>x.w===+c.dataset.w); popup(open);
+  open=DAYS.find(x=>x.w===+c.dataset.w); exOn=false; if(open.rv){LS.set('rv.topic.'+dkey,'');LS.set('rv.stars.'+dkey,0);} popup(open);
 });
 ov.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&ev.target.id==='rvt'){ev.preventDefault();ev.target.blur();} });
 ov.addEventListener('click',ev=>{
@@ -311,6 +325,8 @@ ov.addEventListener('click',ev=>{
   if(/^s[1-5]$/.test(a)){ const rc=b.getBoundingClientRect(), v=+a[1]-(ev.clientX<rc.left+rc.width/2?.5:0); LS.set('rv.stars.'+dkey,LS.get('rv.stars.'+dkey,0)===v?0:v); }
   if(a==='c0'||a==='c1') sel.choose=+a[1];
   if(a==='ck'){ const rw=riddleWords(), k='rd.'+dkey+'.'+rw.c.n, c=LS.get(k,[]), w=b.dataset.w; LS.set(k,c.includes(w)?c.filter(x=>x!==w):[...c,w]); }
+  if(a==='ex') exOn=true;
+  if(a==='exoff') exOn=false;
   if(a==='dict') dictI=+b.dataset.i||0;
   if(a==='back') dictI=null;
   if(a==='dice'){ const k='re.'+dkey+'.'+open.tp; LS.set(k,LS.get(k,0)+1); sel.like=null; sel.choose=null; dictI=null; }
