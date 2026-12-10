@@ -99,7 +99,7 @@ button.topic:active{transform:translateY(.3vmin)}
 .pp .wg{display:grid;grid-template-columns:1fr 1fr;gap:.6vmin 3vmin;width:100%;padding:.4vmin 0 1vmin}.pp .wg .wr{justify-content:flex-start;gap:1.6vmin;padding-left:2vmin}.pp .wg .wd{text-align:left;font-size:3.9vmin;padding:0;white-space:nowrap;line-height:1}.pp .wg .wr{height:7.2vmin;gap:1.2vmin;padding-left:1vmin;min-width:0}.pp .wg .cki{width:5vmin;height:5vmin;font-size:3.6vmin}.pp .wg .dki{width:4.6vmin;height:4.6vmin}.pp .wg .dki svg{width:2.8vmin;height:2.8vmin}
 .pp .dki{flex:none;width:5.6vmin;height:5.6vmin;border-radius:50%;border:0;background:transparent;color:var(--navy);opacity:.4;display:grid;place-items:center;padding:0;cursor:pointer}
 .pp .dki svg{width:3.2vmin;height:3.2vmin;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-.pp .ww{position:relative;align-self:stretch;padding:0 7vmin;margin-top:3.2vmin}.pp .ww .dki{position:absolute;top:0;right:0}
+.pp .ww{align-self:stretch;display:flex;justify-content:center;padding:0 10vmin;margin-top:1.4vmin}.pp .wb{position:relative;display:inline-block;max-width:100%;padding-right:6vmin}.pp .ww .wd{padding:0}.pp .ww .dki{position:absolute;top:0;right:0}
 .pp .cki{flex:none;width:5.6vmin;height:5.6vmin;border-radius:1.4vmin;border:.5vmin solid rgba(20,20,58,.55);background:rgba(255,255,255,.5);color:#14143a;font-size:4vmin;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;font-family:var(--f)}
 .pp .wr.ok .cki{background:#1f9d57;border-color:#1f9d57;color:#fff}.pp .wr.ok .wd{color:#1f9d57}.pp .wg .wd{cursor:pointer}
 .pp .dki:active{transform:translateY(.3vmin)}
@@ -188,7 +188,7 @@ function popup(d){
   const RF='<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
   const BK='<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
   const rf=`<button class="rf" data-a="dice" aria-label="다른 주제로 바꾸기">${RF}</button>`;
-  const dkw=t=>`<div class="ww"><div class="wd">${t}</div><button class="dki" data-a="dict" data-i="0" aria-label="Dictionary">${BK}</button></div>`;
+  const dkw=t=>`<div class="ww"><div class="wb"><div class="wd">${t}</div><button class="dki" data-a="dict" data-i="0" aria-label="Dictionary">${BK}</button></div></div>`;
   const box=(inner,w,cat)=>`<div class="tb">${cat?`<div class="tl"><b>${cat}</b></div>`:''}${rf}${inner}</div>`;
   let top='', fr='';
   if(d.tp){
