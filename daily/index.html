@@ -79,8 +79,8 @@ button.topic:active{transform:translateY(.3vmin)}
 .d .cat{margin-top:auto;font-size:3.6vmin;color:var(--navy);font-family:Lilita,var(--f);background:rgba(255,255,255,.7);border-radius:2vmin;padding:.8vmin 1.6vmin;text-align:center}.d .cat b{font-weight:400;color:#c4165c}.d .cat+.tdb{margin-top:1vmin}
 .pp .rvi{width:100%;border:0;border-radius:2.4vmin;padding:1.6vmin 2vmin;font-family:var(--f);font-size:5vmin;color:var(--navy);background:#fff;outline:0;text-align:center;-webkit-user-select:text;user-select:text}
 .pp .stars{display:flex;justify-content:center;align-items:center;gap:1.4vmin}
-.pp .st{flex:1 1 0;border:0;border-radius:3vmin;background:rgba(255,255,255,.55);color:#d6d0c4;font-size:10vmin;line-height:1.1;padding:.6vmin 0;cursor:pointer;box-shadow:0 .5vmin 0 rgba(0,0,0,.14)}
-.pp .st.on{background:#fff}.pp .sg{color:#ffb400;display:inline-block}.pp .sv{align-self:center;font-family:Lilita,var(--f);font-size:4vmin;min-width:9vmin;text-align:center}
+.pp .st{flex:1 1 0;border:0;background:transparent;color:rgba(255,255,255,.8);font-size:12vmin;line-height:1.1;padding:.6vmin 0;cursor:pointer;box-shadow:none}
+.pp .st.on{background:transparent}.pp .sg{color:#ffb400;display:inline-block}.pp .sv{align-self:center;font-family:Lilita,var(--f);font-size:4vmin;min-width:9vmin;text-align:center}
 .pp .st:active{transform:translateY(.4vmin)}
 .pp .dnb{align-self:stretch;border:0;border-radius:3vmin;background:#14143a;color:#fff;font-family:Lilita,var(--f);font-size:6.6vmin;letter-spacing:.04em;padding:2.6vmin 2vmin;cursor:pointer;box-shadow:0 .8vmin 0 rgba(0,0,0,.3)}
 .pp .dnb:active{transform:translateY(.4vmin);box-shadow:0 .2vmin 0 rgba(0,0,0,.28)}
@@ -227,7 +227,7 @@ function popup(d){
   }else if(d.rv){
     const t=LS.get('rv.topic.'+dkey,''), n=LS.get('rv.stars.'+dkey,0), esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     entry=(t||'(no topic)')+(n?' — '+n+' / 5':'');
-    top=`<div class="tb"><div class="tl">Today's Topic</div><input id="rvt" class="rvi" type="text" enterkeyhint="done" maxlength="40" placeholder="Type what you review" autocomplete="off" value="${esc(t)}"></div><div class="stars">${[1,2,3,4,5].map(i=>`<button class="st${n>=i-.5?' on':''}" data-a="s${i}" aria-label="${i} stars"><span class="sg" style="${n>=i?'':n===i-.5?'background:linear-gradient(90deg,#ffb400 50%,#d6d0c4 50%);-webkit-background-clip:text;background-clip:text;color:transparent':'color:#d6d0c4'}">★</span></button>`).join('')}<div class="sv">${n?n+' / 5':''}</div></div>`;
+    top=`<div class="tb"><input id="rvt" class="rvi" type="text" enterkeyhint="done" maxlength="40" placeholder="Type what you review" autocomplete="off" value="${esc(t)}"></div><div class="stars">${[1,2,3,4,5].map(i=>`<button class="st${n>=i-.5?' on':''}" data-a="s${i}" aria-label="${i} stars"><span class="sg" style="${n>=i?'':n===i-.5?'background:linear-gradient(90deg,#ffb400 50%,rgba(255,255,255,.8) 50%);-webkit-background-clip:text;background-clip:text;color:transparent':'color:rgba(255,255,255,.8)'}">★</span></button>`).join('')}</div>`;
   }else fr=d.frame;
   const hd=`<div class="hd"><div><span class="nm">${d.nm}</span><span class="yo">${d.yo}</span></div><button class="x" data-a="close" aria-label="닫기">✕</button></div>`;
   if(dictI!=null&&curs[dictI]){const cur=curs[dictI];
