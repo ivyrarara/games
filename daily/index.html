@@ -74,6 +74,7 @@ button.topic:active{transform:translateY(.3vmin)}
 .pp .dk{border:0;border-radius:3vmin;padding:1vmin 2.4vmin;background:rgba(255,255,255,.18);color:#fff;font-family:var(--f);font-size:2.7vmin;display:flex;align-items:center;gap:1vmin;cursor:pointer}
 .pp .dk:active{transform:translateY(.3vmin)}
 .pp .pic{font-size:22vmin;line-height:1.1;text-align:center;background:#fff;border-radius:3.4vmin;padding:1.4vmin 0}
+.pp .pic.ph{padding:0;overflow:hidden;font-size:0;height:30vmin;display:flex;justify-content:center;background:#fff}.pp .pic.ph img{height:100%;width:100%;object-fit:contain}
 .pp .mean{font-size:5.2vmin;text-align:center;line-height:1.3}
 .d .cat{margin-top:auto;font-size:3.6vmin;color:var(--navy);font-family:Lilita,var(--f);background:rgba(255,255,255,.7);border-radius:2vmin;padding:.8vmin 1.6vmin;text-align:center}.d .cat b{font-weight:400;color:#c4165c}.d .cat+.tdb{margin-top:1vmin}
 .pp .rvi{width:100%;border:0;border-radius:2.4vmin;padding:1.6vmin 2vmin;font-family:var(--f);font-size:5vmin;color:var(--navy);background:#fff;outline:0;text-align:center;-webkit-user-select:text;user-select:text}
@@ -164,6 +165,20 @@ const pick=d=>{const n=d.list.length,r=LS.get('re.'+dkey+'.'+d.tp,0),b=Math.floo
 const getLog=()=>LS.get('log',[]);
 const isDone=d=>getLog().some(e=>e.k===dkey&&e.nm===d.nm);
 let entry='';
+/* 사전 사진: 위키백과 대표 사진(온라인일 때), 없으면 이모지 */
+const IMGQ={'brush my teeth':'Tooth brushing','wash my hands':'Hand washing','tie my shoes':'Shoelaces','build a snowman':'Snowman','fold a paper airplane':'Paper plane','pack my backpack':'Backpack','make my bed':'Bed making','put on socks':'Sock','fry an egg':'Fried egg','fly a kite':'Kite','plant a seed':'Seed','draw a cat':'Cat','make hot chocolate':'Hot chocolate','cook ramen':'Ramen','make a sandwich':'Sandwich','make toast':'Toast','rainy days':'Rain','taking a bath':'Bathing','cleaning my room':'Housekeeping','the school bus':'School bus','stuffed animals':'Stuffed toy','winter holidays':'Christmas','riding a bike':'Cycling','the beach':'Beach','the piano':'Piano','video games':'Video game','cold weather':'Winter','sunny':'Sunshine','sharks':'Shark','spiders':'Spider','dogs':'Dog','birthdays':'Birthday cake'};
+const imgQ=w=>IMGQ[w]||w.replace(/^(a|an|the|my)\s+/i,'');
+const imgCache={};
+async function loadImg(w){
+  const q=imgQ(w), ck='img.'+q; let u=LS.get(ck,null); if(u!==null) return u||'';
+  if(q in imgCache) return imgCache[q];
+  imgCache[q]=(async()=>{try{
+    const res=await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=700&format=json&origin=*');
+    const j=await res.json(), pg=Object.values((j.query||{}).pages||{}).filter(x=>x.thumbnail).sort((a,b)=>a.index-b.index);
+    const url=pg.length?pg[0].thumbnail.source:''; LS.set(ck,url); return url;
+  }catch(e){return '';}})();
+  return imgCache[q];
+}
 const sel={like:null,choose:null}; let dictI=null;
 let open=null, curs=[], doneKeys=[];
 const grid=document.getElementById('grid'), ov=document.getElementById('ov');
@@ -216,7 +231,8 @@ function popup(d){
   }else fr=d.frame;
   const hd=`<div class="hd"><div><span class="nm">${d.nm}</span><span class="yo">${d.yo}</span></div><button class="x" data-a="close" aria-label="닫기">✕</button></div>`;
   if(dictI!=null&&curs[dictI]){const cur=curs[dictI];
-    ov.innerHTML=`<div class="pp" style="--bg:${d.bg}"><div class="hd"><div><span class="nm">Dictionary</span></div><button class="x" data-a="back" aria-label="돌아가기">✕</button></div><div class="pic">${cur.em}</div><div class="tb"><div class="wd" style="font-size:6.4vmin">${cur.w}</div><div class="mean">${KO[cur.w]||''}</div></div></div>`;
+    ov.innerHTML=`<div class="pp" style="--bg:${d.bg}"><div class="hd"><div><span class="nm">Dictionary</span></div><button class="x" data-a="back" aria-label="돌아가기">✕</button></div><div class="pic" id="pic">${cur.em}</div><div class="tb"><div class="wd" style="font-size:6.4vmin">${cur.w}</div><div class="mean">${KO[cur.w]||''}</div></div></div>`;
+    const di=dictI; loadImg(cur.w).then(u=>{const el=document.getElementById('pic'); if(u&&el&&dictI===di){const im=new Image(); im.onload=()=>{if(document.getElementById('pic')===el&&dictI===di){el.classList.add('ph');el.innerHTML='';el.appendChild(im);}}; im.alt=cur.w; im.src=u;}});
   }else ov.innerHTML=`<div class="pp" style="--bg:${d.bg}">${hd}<div class="wh">${d.what}</div>${top}<button class="dnb" data-a="done">✓ Done</button></div>`;
   ov.classList.add('on');
 }
