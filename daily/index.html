@@ -189,7 +189,7 @@ function popup(d){
   const BK='<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
   const rf=`<button class="rf" data-a="dice" aria-label="다른 주제로 바꾸기">${RF}</button>`;
   const dkw=t=>`<div class="ww"><div class="wd">${t}</div><button class="dki" data-a="dict" data-i="0" aria-label="Dictionary">${BK}</button></div>`;
-  const box=(inner,w,cat)=>`<div class="tb"><div class="tl">Today's Topic${cat?` · <b>${cat}</b>`:''}</div>${rf}${inner}</div>`;
+  const box=(inner,w,cat)=>`<div class="tb">${cat?`<div class="tl"><b>${cat}</b></div>`:''}${rf}${inner}</div>`;
   let top='', fr='';
   if(d.tp){
     const it=d.tp==='riddle'?null:pick(d); doneKeys=d.tp==='riddle'?[]:[itKey(d.tp,it)];
