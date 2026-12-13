@@ -219,26 +219,29 @@ const vents=(p,c,x,y,z,n=4,w=.4,gap=.07)=>{for(let i=0;i<n;i++)A(p,Bx(w,.03,.03)
 const hyd=(p,c,a,b,r=.05)=>{rod(p,a,b,r*1.6,c.k,8);const m=V().addVectors(a,b).multiplyScalar(.5);rod(p,m,b,r,c.m,8);};
 
 const HEADS=[
- {id:'skull',set:'b',n:'해골 머리',d:'무서운 해골. 공격력이 조금 올라요',atk:.10,lock:0,build(c){const h=new THREE.Group();
-  A(h,Bx(.9,.62,.84),c.b,0,.5,0);A(h,Bx(.74,.24,.7),c.d,0,.1,.06);
-  for(const s of[-1,1]){A(h,Bx(.26,.2,.1),c.d,s*.22,.52,.43);A(h,Sp(.1,8,6),c.g,s*.22,.52,.47);A(h,Kn(.1,.4,5),c.d,s*.38,.95,-.05,0,0,-s*.45);}
-  for(const i of[-1.5,-.5,.5,1.5])A(h,Bx(.09,.12,.06),c.m,i*.14,.12,.43);return h;}},
- {id:'cyclops',set:'t',n:'외눈 괴물',d:'커다란 한 개의 눈. 체력이 올라요',hp:20,atk:.04,lock:0,build(c){const h=new THREE.Group();
-  A(h,Sp(.55,10,8),c.b,0,.5,0).scale.set(1,.85,1);A(h,Cy(.3,.3,.14,12),c.d,0,.5,.5,Math.PI/2);A(h,Sp(.2,10,8),c.g,0,.5,.56);
-  A(h,Cy(.04,.04,.5,5),c.d,.3,1.05,0);A(h,Sp(.08,6,5),c.g,.3,1.32,0);A(h,Bx(.9,.15,.7),c.d,0,.1,.05);return h;}},
- {id:'horn',set:'b',n:'악마 뿔',d:'뿔 달린 악마 투구. 공격력이 많이 올라요',atk:.22,lock:1,build(c){const h=new THREE.Group();
-  A(h,Bx(.86,.7,.8),c.b,0,.5,0);A(h,Bx(.7,.2,.6),c.d,0,.1,.05);A(h,Bx(.4,.12,.05),c.d,0,.18,.42);
-  for(const s of[-1,1]){A(h,Kn(.16,.7,6),c.m,s*.5,.98,0,0,0,-s*.55);A(h,Kn(.1,.5,6),c.m,s*.86,1.5,0,0,0,-s*.2);A(h,Bx(.28,.08,.05),c.g,s*.2,.55,.41,0,0,-s*.3);}return h;}},
- {id:'visor',set:'m',n:'기사 투구',d:'단단한 투구. 체력과 공격이 올라요',hp:25,atk:.14,lock:5,build(c){const h=new THREE.Group();
-  A(h,Bx(.92,.78,.9),c.b,0,.5,0);A(h,Bx(.14,.45,.8),c.d,0,1.0,0);A(h,Bx(.74,.12,.06),c.g,0,.55,.46);
-  for(const s of[-1,1])A(h,Bx(.08,.4,.5),c.d,s*.5,.4,-.05);return h;}}
+ {id:'skull',set:'b',n:'센서 터렛',d:'낮은 감시 터렛. 공격력이 조금 올라요',atk:.10,lock:0,build(c){const h=new THREE.Group();
+  A(h,Cy(.5,.58,.18,14),c.d,0,.1,0);A(h,Sp(.46,16,10),c.b,0,.18,0).scale.set(1,.55,1.1);A(h,Bx(.5,.2,.16),c.k,0,.22,.46);A(h,Sp(.1,10,8),c.g,0,.22,.54);
+  for(const s of[-1,1]){A(h,Bx(.1,.16,.3),c.d,s*.42,.2,.1);vents(h,c,s*.3,.36,.1,3,.12,.05);}A(h,Cy(.015,.015,.8,5),c.m,.28,.65,-.2);return h;}},
+ {id:'cyclops',set:'t',n:'외눈 렌즈',d:'커다란 한 개의 렌즈. 체력이 올라요',hp:20,atk:.04,lock:0,build(c){const h=new THREE.Group();
+  A(h,Cy(.46,.52,.16,14),c.d,0,.08,0);A(h,Bx(.8,.4,.7),c.b,0,.3,0);A(h,Cy(.27,.3,.28,18),c.k,0,.3,.42,Math.PI/2);A(h,Cy(.2,.2,.1,18),c.g,0,.3,.58,Math.PI/2);A(h,Tr(.29,.04,6,18),c.m,0,.3,.56);
+  bolts(h,c,[[.34,.42,.34],[-.34,.42,.34]]);A(h,Cy(.015,.015,.7,5),c.m,-.3,.7,-.1);return h;}},
+ {id:'horn',set:'b',n:'안테나 뿔',d:'날카로운 안테나 뿔. 공격력이 많이 올라요',atk:.22,lock:1,build(c){const h=new THREE.Group();
+  A(h,Cy(.5,.56,.16,12),c.d,0,.08,0);A(h,Bx(.9,.36,.76),c.b,0,.3,0);A(h,Bx(.62,.12,.1),c.g,0,.3,.4);A(h,Bx(.5,.1,.5),c.d,0,.5,-.1);
+  for(const s of[-1,1]){A(h,Kn(.12,.9,5),c.m,s*.4,.9,-.1,0,0,-s*.25);A(h,Kn(.07,.55,5),c.d,s*.62,.78,-.1,0,0,-s*.7);}return h;}},
+ {id:'visor',set:'m',n:'장갑 캐노피',d:'단단한 캐노피. 체력과 공격이 올라요',hp:25,atk:.14,lock:5,build(c){const h=new THREE.Group();
+  A(h,Cy(.52,.58,.16,12),c.d,0,.08,0);A(h,Bx(.9,.4,.9),c.b,0,.32,0);A(h,Bx(.94,.18,.5),c.b,0,.56,.12,-.35,0,0);A(h,Bx(.7,.14,.06),c.g,0,.36,.46);
+  for(const s of[-1,1])A(h,Bx(.1,.34,.7),c.d,s*.48,.32,-.02);bolts(h,c,[[.38,.5,.3],[-.38,.5,.3]]);return h;}}
 ];
 const TORSOS=[
- {id:'plate',set:'m',n:'강철 갑옷',d:'튼튼한 기본 몸통',hp:50,lock:0,h:1.2,w:1.5,dp:.9,build(c){const t=new THREE.Group();
-  A(t,Bx(1.4,.34,.84),c.d,0,.16,0);A(t,Bx(1.5,.86,.9),c.b,0,.64,0);A(t,Bx(1.3,.5,.5),c.b,0,1.0,.3,-.55,0,0);A(t,Bx(1.0,.34,.7),c.d,0,1.06,-.12);
-  for(const s of[-1,1]){A(t,Cy(.4,.45,.82,6),c.b,s*.98,.98,0,Math.PI/2,0,0);A(t,Bx(.66,.14,.9),c.d,s*.98,1.34,0,0,0,s*.12);A(t,Bx(.2,.5,.74),c.d,s*.78,.5,0);A(t,Cy(.12,.12,.2,10),c.k,s*.4,.3,.5,Math.PI/2);A(t,Bx(.42,.52,.06),c.d,s*.45,.65,.47);vents(t,c,s*.45,.82,.51,4,.34);}
-  A(t,Bx(.9,.5,.1),c.d,0,.62,.46);chev(t,c,0,.62,.52,.42);bolts(t,c,[[.6,.95,.4],[-.6,.95,.4],[.7,.3,.46],[-.7,.3,.46]]);
-  for(const s of[-1,1]){A(t,Bx(.1,.1,.4),c.k,s*.2,1.3,-.12);}A(t,Cy(.02,.02,.7,5),c.m,-.5,1.5,-.2);return t;}},
+ {id:'plate',set:'m',n:'강철 갑옷',d:'넓고 튼튼한 장갑 몸통',hp:50,lock:0,h:1.2,w:1.9,dp:1.1,build(c){const t=new THREE.Group();
+  A(t,Cy(.62,.72,.3,18),c.d,0,.15,0);A(t,Bx(1.7,.52,1.02),c.b,0,.52,0);A(t,Bx(1.92,.5,1.1),c.b,0,.98,-.02);
+  A(t,Bx(1.7,.5,.6),c.b,0,.96,.62,.5,0,0);A(t,Bx(.86,.44,.12),c.d,0,.74,.9,.2,0,0);A(t,Cy(.15,.17,.1,16),c.g,0,.8,.97,Math.PI/2);A(t,Tr(.2,.03,6,16),c.m,0,.8,.96);
+  for(const s of[-1,1]){A(t,Bx(.14,.84,1.06),c.d,s*1.0,.7,0);A(t,Bx(.1,.5,.7),c.b,s*1.07,.72,0);chev(t,c,s*1.13,.72,0,.4,s*Math.PI/2);
+   A(t,Bx(.66,.44,.96),c.b,s*.7,1.42,-.06);A(t,Bx(.7,.08,1.0),c.d,s*.7,1.2,-.06);
+   for(const x of[-.14,.14])for(const y of[-.1,.1])A(t,Bx(.22,.15,.06),c.k,s*.7+x,1.42+y,.44);bolts(t,c,[[s*.45,1.58,.4],[s*.95,1.58,.4]]);
+   vents(t,c,s*.45,.62,.86,3,.3,.06);A(t,Bx(.2,.5,.1),c.g,s*.78,.58,.56);}
+  A(t,Cy(.28,.28,.12,14),c.d,0,1.26,-.1);A(t,Cy(.015,.015,.9,5),c.m,-.2,1.7,-.4);A(t,Bx(.9,.3,.1),c.d,0,.8,-.58);vents(t,c,0,.86,-.64,4,.6,.06);
+  chev(t,c,0,.62,.9,.3);bolts(t,c,[[.6,1.1,.84],[-.6,1.1,.84],[.8,.4,.5],[-.8,.4,.5]]);return t;}},
  {id:'core',set:'t',n:'붉은 코어',d:'가슴의 에너지 코어. 체력과 공격이 올라요',hp:35,atk:.08,lock:0,h:1.2,w:1.5,dp:.9,build(c){const t=new THREE.Group();
   A(t,Bx(1.5,1.2,.9),c.b,0,.6,0);A(t,Bx(1.52,.18,.92),c.d,0,.1,0);A(t,Sp(.26,10,8),c.g,0,.75,.5);A(t,Tr(.37,.07,6,14),c.d,0,.75,.48);
   for(const s of[-1,1])A(t,Sp(.42,8,6),c.b,s*.95,1.05,0);return t;}},
@@ -263,13 +266,13 @@ const ARMS=[
 ];
 const LEGS=[
  {id:'walk',set:'m',n:'두 다리',d:'걸어 다니는 기본 다리',hp:10,lock:0,top:2.0,build(c){const L=new THREE.Group();L.userData.leg=[];
-  for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.55,2.0,0);
+  for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.7,2.0,0);
    A(l,Cy(.28,.28,.36,16),c.d,0,0,0,0,0,Math.PI/2);A(l,Bx(.52,.3,.64),c.b,0,-.12,.06);
-   A(l,Bx(.48,.95,.6),c.b,0,-.62,.14,-.22,0,0);A(l,Bx(.52,.6,.3),c.d,0,-.45,-.2,-.22,0,0);A(l,Bx(.5,.16,.66),c.d,0,-.2,.1);
+   A(l,Bx(.62,.95,.7),c.b,0,-.62,.14,-.22,0,0);A(l,Bx(.14,.75,.5),c.d,s*.38,-.66,.12,-.22,0,0);A(l,Bx(.52,.6,.3),c.d,0,-.45,-.2,-.22,0,0);A(l,Bx(.5,.16,.66),c.d,0,-.2,.1);
    A(l,Cy(.32,.32,.48,18),c.d,0,-1.14,.36,0,0,Math.PI/2);A(l,Cy(.18,.18,.54,12),c.k,0,-1.14,.36,0,0,Math.PI/2);
-   A(l,Bx(.52,.46,.12),c.b,0,-1.14,.68);chev(l,c,0,-1.14,.745,.36);
+   A(l,Cy(.36,.36,.14,18),c.b,0,-1.14,.7,Math.PI/2);chev(l,c,0,-1.14,.78,.4);A(l,Cy(.38,.38,.16,18),c.d,s*.36,-1.14,.36,0,0,Math.PI/2);
    hyd(l,c,V(0,-.15,-.32),V(0,-1.0,-.12),.05);
-   A(l,Bx(.34,.92,.38),c.b,0,-1.55,.0,.3,0,0);A(l,Bx(.42,.16,.44),c.d,0,-1.15,.1);A(l,Bx(.1,.6,.08),c.k,s*.2,-1.5,-.12,.3,0,0);
+   A(l,Bx(.4,.92,.44),c.b,0,-1.55,.0,.3,0,0);A(l,Bx(.12,.8,.5),c.b,s*.28,-1.5,.0,.3,0,0);A(l,Bx(.42,.16,.44),c.d,0,-1.15,.1);A(l,Bx(.1,.6,.08),c.k,s*.2,-1.5,-.12,.3,0,0);
    A(l,Sp(.16,10,8),c.d,0,-1.86,-.12);A(l,Bx(.64,.14,.96),c.b,0,-1.93,.16);A(l,Bx(.58,.1,.3),c.k,0,-1.92,.7);A(l,Bx(.66,.06,.96),c.k,0,-1.98,.16);
    bolts(l,c,[[.2,-.62,.5],[-.2,-.62,.5],[.2,-1.14,.62],[-.2,-1.14,.62]]);L.add(l);L.userData.leg.push(l);}return L;}},
  {id:'tread',set:'m',n:'캐터필러',d:'튼튼한 바퀴 다리. 체력이 올라요',hp:35,spd:-.05,lock:0,top:1.5,build(c){const L=new THREE.Group();L.scale.y=1.35;
@@ -323,12 +326,12 @@ function buildRobot(cf){
   const lg=find(LEGS,cf.legs),to=find(TORSOS,cf.torso),hd=find(HEADS,cf.head),al=find(ARMS,cf.armL),ar=find(ARMS,cf.armR),bk=find(BACKS,cf.back);
   const legs=lg.build(c);R.add(legs);
   const tor=to.build(c);tor.position.y=lg.top;R.add(tor);
-  const head=hd.build(c);head.scale.setScalar(.72);head.position.y=lg.top+to.h;R.add(head);
+  const head=hd.build(c);head.scale.setScalar(.8);head.position.set(0,lg.top+to.h+.05,to.id==='plate'?.1:0);R.add(head);
   const sy=lg.top+to.h*.82,sx=to.w/2+.32;
   const armL=al.build(c);armL.position.set(-sx,sy,0);R.add(armL);
   const armR=ar.build(c);armR.position.set(sx,sy,0);R.add(armR);
   const back=bk.build(c);back.position.set(0,lg.top+to.h*.55,-to.dp/2-.12);R.add(back);
-  R.userData={legs,tor,head,armL,armR,back,bk,al,ar,H:lg.top+to.h+1,anc:{head:V(0,lg.top+to.h+.38,0),torso:V(0,lg.top+to.h*.5,0),armL:V(-sx,sy-.7,0),armR:V(sx,sy-.7,0),legs:V(0,lg.top*.5,0),back:V(0,lg.top+to.h*.55,-to.dp/2-.45)}};
+  R.userData={legs,tor,head,armL,armR,back,bk,al,ar,H:lg.top+to.h+1,anc:{head:V(0,lg.top+to.h+.3,0),torso:V(0,lg.top+to.h*.5,0),armL:V(-sx,sy-.7,0),armR:V(sx,sy-.7,0),legs:V(0,lg.top*.5,0),back:V(0,lg.top+to.h*.55,-to.dp/2-.45)}};
   return R;
 }
 
