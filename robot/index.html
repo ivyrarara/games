@@ -120,6 +120,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #res h2{margin:0;font-size:11vmin;text-shadow:0 0 3vmin currentColor}
 #res h2.w{color:#ffd54a}#res h2.l{color:#ff4a3a}
 #res p{margin:0;font-size:3.6vmin;max-width:80vmin;line-height:1.3}
+#desc small{opacity:.8;font-size:.82em}#desc #mg{display:block;margin-top:.8vmin;border:0;border-radius:2vmin;background:#ffb020;color:#2a1600;font-size:3vmin;padding:.8vmin 2.4vmin;box-shadow:0 .5vmin 0 #7a4a00}.lvb{font-size:.62em;color:#ffd54a;opacity:.95}
 #res .rw{color:#7dffb0;font-size:4vmin}
 #res .bs{display:flex;gap:2vmin;margin-top:1vmin}
 #res .bs button{border:0;border-radius:2.6vmin;font-size:4vmin;padding:1.4vmin 3.4vmin;background:#3a2a46}
@@ -254,7 +255,13 @@ const find=(a,id)=>a.find(p=>p.id===id)||a[0];
 const DEF={head:'skull',torso:'plate',armL:'blade',armR:'cannon',legs:'walk',back:'none',col:COLORS[0][1],glow:GLOWS[0][1]};
 const SLOTK=['head','torso','armL','armR','legs','back'],SLOTN={head:'머리',torso:'몸통',armL:'왼팔',armR:'오른팔',legs:'다리',back:'등'};
 let Q=Object.assign({head:.5,torso:.5,armL:.5,armR:.5,legs:.5,back:.5},LS.get('q',{})),AL=Object.assign({head:.6,torso:.6,armL:.6,armR:.6,legs:.6,back:.6},LS.get('al',{}));
-const saveQ=()=>{LS.set('q',Q);LS.set('al',AL);}, mq=s=>.55+.45*Q[s];
+const saveQ=()=>{LS.set('q',Q);LS.set('al',AL);}, mq=s=>(.55+.45*Q[s])*(1+.3*(lvOf(cfg[s])-1));
+const INV=LS.get('inv',{}),MAXLV=4,saveInv=()=>LS.set('inv',INV),
+ allP=()=>CATS.filter((c,i)=>i!==3).flatMap(c=>c[2]).filter(p=>p.id!=='none'),
+ ensureInv=()=>{allP().forEach(p=>{if(p.lock<=cleared&&!INV[p.id])INV[p.id]=[2,0,0,0];});saveInv();},
+ lvOf=id=>{const c=INV[id];if(!c)return 1;for(let i=MAXLV-1;i>=0;i--)if(c[i]>0)return i+1;return 1;},
+ mergeLv=id=>{const c=INV[id];if(!c)return -1;for(let i=0;i<MAXLV-1;i++)if(c[i]>=3)return i;return -1;},
+ dropParts=n=>{const L=allP().filter(p=>p.lock<=cleared),o=[];for(let i=0;i<n;i++){const p=L[Math.floor(Math.random()*L.length)];INV[p.id][0]++;o.push(p.n);}saveInv();return o;};
 let cleared=LS.get('cleared',0), cfg=Object.assign({},DEF,LS.get('cfg',{}));
 CATS.forEach(([k,,L])=>{const p=find(L,cfg[k]);if(p.lock>cleared)cfg[k]=DEF[k];});if(!GLOWS.some(x=>x[1]===cfg.glow))cfg.glow=DEF.glow;if(!COLORS.some(x=>x[1]===cfg.col))cfg.col=DEF.col;
 const SETN={b:'짐승',m:'기계',t:'첨단'};
@@ -403,16 +410,17 @@ addEventListener('resize',resize);new ResizeObserver(resize).observe(stg);
 /* ================= 공방 ================= */
 let tab=0;
 function showRobot(){if(robot)scene.remove(robot);robot=buildRobot(cfg);robot.rotation.y=rotY;robot.scale.setScalar(1.6);scene.add(robot);}
-function drawWork(){
+function drawWork(){ensureInv();
   const [k,,L]=CATS[tab];
   $('#tabs').innerHTML=CATS.map((c,i)=>`<button class="${i===tab?'on':''}" data-t="${i}">${c[1]}</button>`).join('');
-  $('#grid').innerHTML=L.map(p=>{const lk=p.lock>cleared,on=cfg[k]===p.id;const sp=p.sp?`<small>특수: ${p.sp.n}</small>`:'';return `<button class="pt${on?' on':''}${lk?' lk':''}" data-id="${p.id}">${lk?'🔒 '+p.lock+'번째 몬스터':p.n}${lk?'':sp}</button>`;}).join('');
-  const cur=find(L,cfg[k]);$('#desc').textContent=cur.n+' — '+cur.d;
+  $('#grid').innerHTML=L.map(p=>{const lk=p.lock>cleared,on=cfg[k]===p.id;const sp=p.sp?`<small>특수: ${p.sp.n}</small>`:'';return `<button class="pt${on?' on':''}${lk?' lk':''}" data-id="${p.id}">${lk?'🔒 '+p.lock+'번째 몬스터':p.n}${lk?'':sp}${lk||p.id==='none'?'':`<small class="lvb">Lv${lvOf(p.id)}${mergeLv(p.id)>=0?' ⬆합치기':''}</small>`}</button>`;}).join('');
+  const cur=find(L,cfg[k]);{const c=INV[cur.id],ml=mergeLv(cur.id);$('#desc').innerHTML=cur.n+' — '+cur.d+(c&&cur.id!=='none'?`<br><small>Lv${lvOf(cur.id)} (효과 +${(lvOf(cur.id)-1)*30}%) · 보유 ${c.map((n,i)=>n?`Lv${i+1}×${n}`:'').filter(Boolean).join(' ')||'-'} · 같은 부품 3개를 합치면 업그레이드!</small>`:'')+(ml>=0?`<button id="mg">Lv${ml+1} 3개 → Lv${ml+2} 합치기!</button>`:'');}
   $('#swb').innerHTML='<span>몸</span>'+COLORS.map(c=>`<button data-c="${c[1]}" class="${cfg.col===c[1]?'on':''}" style="background:${c[1]}" aria-label="${c[0]}"></button>`).join('');
   $('#swg').innerHTML='<span>속성</span>'+GLOWS.map(c=>`<button data-g="${c[1]}" class="${cfg.glow===c[1]?'on':''}" style="background:${c[1]}" aria-label="${c[0]}"></button><em style="font-style:normal;font-size:2.3vmin;margin-right:.6vmin">${c[0]}</em>`).join('');
   const s=stats(cfg);$('#sbn').textContent='속성: '+ELN[s.el]+(s.sb?'  ·  '+s.sb:'');$('#s1').style.width=Math.min(100,s.hp/3.4)+'%';$('#s2').style.width=Math.min(100,s.atk/1.7*100)+'%';$('#s3').style.width=Math.min(100,s.spd/1.35*100)+'%';$('#s4').style.width=Math.round(s.asm*100)+'%';$('#hint').textContent=hintTxt;
 }
 function setCfg(){LS.set('cfg',cfg);showRobot();drawWork();}
+$('#desc').addEventListener('click',e=>{if(!e.target.closest('#mg'))return;const id=find(CATS[tab][2],cfg[CATS[tab][0]]).id,l=mergeLv(id);if(l<0)return;INV[id][l]-=3;INV[id][l+1]++;saveInv();sfx('win');setCfg();});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=+b.dataset.t;drawWork();}});
 let noClick=0,dg=null,gz=null;
 const hintTxt='부품을 끌어서 로봇의 빛나는 자리에 놓고, 볼트를 조여요! (탭하면 대충 조립돼요)';
@@ -563,10 +571,10 @@ function win(){if(B.over)return;B.over=true;$('#warn').style.display='none';unfl
   later(.5,()=>T(1,p=>{g.position.y=-mon.def.h*.9*p;g.scale.setScalar(1-.35*p);}));
   later(1.9,()=>{const first=B.si>=cleared;if(first){mapAnim=[B.si,Math.min(B.si+1,MONS.length-1)];cleared=B.si+1;LS.set('cleared',cleared);}
     const nw=[];CATS.forEach(([k,,L],ci)=>{if(ci===3)return;L.forEach(p=>{if(first&&p.lock===B.si+1)nw.push(p.n);});});
-    sfx('win');showRes(true,nw);});}
+    ensureInv();const dr=dropParts((B.si+1)%5===0?3:2);sfx('win');showRes(true,nw,dr);});}
 function lose(){if(B.over)return;B.over=true;$('#warn').style.display='none';sfx('boom');shk(.7);burst(aimP(),0xff8a1f,24,6);T(.7,p=>{robot.rotation.z=1.4*p;robot.position.y=-.3*p;});later(1.4,()=>showRes(false,[]));}
-function showRes(w,nw){const r=$('#res'),last=B.si>=MONS.length-1;
-  r.innerHTML=`<h2 class="${w?'w':'l'}">${w?'승리!':'패배...'}</h2><p>${w?`${B.def.n}을(를) 쓰러뜨렸어요!`:'로봇이 부서졌어요. 파츠를 바꿔서 다시 도전해요!'}</p>${nw.length?`<p class="rw">새 파츠 획득: ${nw.join(', ')}</p>`:''}<div class="bs">${w&&!last?'<button class="pr" data-r="next">다음 몬스터</button>':''}${!w?'<button class="pr" data-r="again">다시 도전</button>':''}<button data-r="work">공방으로</button><button data-r="list">지도로</button></div>`;
+function showRes(w,nw,dr){const r=$('#res'),last=B.si>=MONS.length-1;
+  r.innerHTML=`<h2 class="${w?'w':'l'}">${w?'승리!':'패배...'}</h2><p>${w?`${B.def.n}을(를) 쓰러뜨렸어요!`:'로봇이 부서졌어요. 파츠를 바꿔서 다시 도전해요!'}</p>${nw.length?`<p class="rw">새 파츠 획득: ${nw.join(', ')}</p>`:''}${dr&&dr.length?`<p class="rw" style="font-size:3.2vmin">부품 획득: ${dr.join(', ')}<br><small style="opacity:.8">공방에서 같은 부품 3개를 합치면 업그레이드!</small></p>`:''}<div class="bs">${w&&!last?'<button class="pr" data-r="next">다음 몬스터</button>':''}${!w?'<button class="pr" data-r="again">다시 도전</button>':''}<button data-r="work">공방으로</button><button data-r="list">지도로</button></div>`;
   r.classList.add('on');}
 $('#res').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r,si=B?B.si:0;$('#res').classList.remove('on');
   if(k==='next')startBattle(Math.min(MONS.length-1,si+1));else if(k==='again')startBattle(si);else{endBattle();if(k==='work'){setMode('work');showRobot();drawWork();}else{openMap();}}});
