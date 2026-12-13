@@ -79,6 +79,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .sc.cl{border-color:#ffd54a}
 .sc button{margin-top:1.2vmin;border:0;border-radius:2.4vmin;background:var(--red);font-size:3.4vmin;padding:1vmin 3vmin;box-shadow:0 .5vmin 0 #6b0e10}
 .bk{display:block;margin:2.4vmin auto 0;border:.35vmin solid var(--ln);background:#251a2d;border-radius:3vmin;font-size:3vmin;padding:1vmin 3vmin}
+#mt{display:flex;gap:1.6vmin;justify-content:center;margin:0 0 1.6vmin}#mt button{border:.4vmin solid #8a6a3a;border-radius:1.4vmin;background:#e9d3a0;color:#4a2f16;font-size:3vmin;padding:.8vmin 2.4vmin;transform:rotate(-1.2deg);box-shadow:0 .5vmin 0 #5a3a1a}#mt button:nth-child(2){transform:rotate(1.2deg)}#mt button.on{background:#fff0c4;border-color:#3b9a96;transform:scale(1.06)}#mt button.lk{opacity:.5;filter:grayscale(.6)}#mt small{opacity:.7;font-size:.8em}
 #mw{display:flex;gap:2vmin;align-items:center;max-width:170vmin;margin:0 auto}
 #map{flex:1.7;min-width:0;border:.5vmin solid var(--ln);border-radius:3vmin;overflow:hidden;background:radial-gradient(#f1deb0,#d9b87a 70%,#b98f55);box-shadow:inset 0 0 6vmin #8a5a2a}
 #map svg{display:block;width:100%;height:auto}
@@ -152,7 +153,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div id="cols"><div class="sw" id="swb"><span>몸</span></div><div class="sw" id="swg"><span>빛</span></div></div>
     <div id="wbtn"><button id="rand">랜덤</button><button id="go">⚔ 싸우러 가기</button></div>
   </div>
-  <div id="stages"><h1>몬스터 지도</h1><div id="mw"><div id="map"></div><div id="mi"></div></div><button class="bk" id="sback">← 공방으로</button></div>
+  <div id="stages"><h1>몬스터 지도</h1><div id="mt"></div><div id="mw"><div id="map"></div><div id="mi"></div></div><button class="bk" id="sback">← 공방으로</button></div>
   <div id="res"></div>
 </div>
 <script src="three.min.js"></script>
@@ -404,11 +405,10 @@ SLOTK.forEach(k=>{const d=document.createElement('div');d.className='slot';d.dat
 function updSlots(){if(!robot||!robot.userData.anc)return;robot.updateMatrixWorld(true);const a=robot.userData.anc;SLOTK.forEach(k=>{const el=$('#slots [data-s="'+k+'"]'),w=robot.localToWorld(a[k].clone()),[x,y]=scr(w);el.style.left=x+'px';el.style.top=y+'px';const q=Q[k];el.className='slot '+(q<.5?'lo':q<.85?'mid':'hi')+(el.classList.contains('hot')?' hot':'')+(el.classList.contains('dim')?' dim':'');el.innerHTML=`<em>${SLOTN[k]}</em><b>${Math.round(q*100)}%</b>`;});}
 $('#cols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)cfg.col=b.dataset.c;if(b.dataset.g)cfg.glow=b.dataset.g;setCfg();});
 $('#rand').addEventListener('click',()=>{SLOTK.forEach(k=>{AL[k]=.6;Q[k]=.35;});saveQ();CATS.forEach(([k,,L])=>{const ok=L.filter(p=>p.lock<=cleared);cfg[k]=ok[(Math.random()*ok.length)|0].id;});cfg.col=COLORS[(Math.random()*COLORS.length)|0][1];cfg.glow=GLOWS[(Math.random()*GLOWS.length)|0][1];setCfg();});
-$('#go').addEventListener('click',()=>{sfx('atk');drawStages();setMode('stages');});
+$('#go').addEventListener('click',()=>{sfx('atk');openMap();});
 
 
 /* ================= 스테이지 ================= */
-const NODES=[[21.7,54.6],[20.4,39.1],[41.8,26.3],[77.8,21.0],[114.7,25.3],[138.3,37.4],[139.6,52.9],[118.2,65.7],[82.2,71.0],[45.3,66.7]];
 let selN=0,mapAnim=null;
 const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','뼈 군단의 왕. 유령 불꽃을 쏘고 크게 내리쳐요','꽁꽁 언 늑대! 얼음 가시를 쏘고 빠르게 물어요','번개 낫을 휘두르는 사마귀. 공격 속도가 빨라요','머리가 셋! 독을 번갈아 뿜어요','거대한 강철 몸. 느리지만 주먹과 빔이 아파요','진짜 마지막 보스! 모든 공격을 섞어서 써요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
 const NICO=[
@@ -424,16 +424,29 @@ const NICO=[
  `<rect x="-6" y="-4" width="12" height="10" fill="#5a6270"/><rect x="-4" y="-9" width="8" height="5" fill="#7a8290"/><rect x="-3" y="-7" width="6" height="1.4" fill="#ff2a2a"/><circle cx="0" cy="1.5" r="2" fill="#35e0ff"/>`,
  `<path d="M-8 6L0 -3L8 6Z" fill="#1a1020"/><circle cx="0" cy="-3" r="3.4" fill="#8a2a3a"/><path d="M-3 -5L-6 -10M3 -5L6 -10" stroke="#ff2a6a" stroke-width="1.6" fill="none"/><circle cx="-1.2" cy="-3.2" r=".7" fill="#ffe02a"/><circle cx="1.2" cy="-3.2" r=".7" fill="#ffe02a"/>`
 ];
+const MAPS=[{n:'안개 숲 섬',ang:[160,230,300,10,80]},{n:'화염 성 섬',ang:[200,270,340,50,120]}];
+const mapOf=i=>Math.min(MAPS.length-1,Math.floor(i/5)),
+ npos=i=>{const a=MAPS[mapOf(i)].ang[i%5]*Math.PI/180;return [+(80+62*Math.cos(a)).toFixed(1),+(46+25*Math.sin(a)).toFixed(1)];};
+let curMap=0;
+const BGS=[
+ `<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#e8cd93" stroke="#a87c44" stroke-width="1" opacity=".9"/><path d="M130 10c3-5 7-3 9-6 2 3 6 1 9 5M128 14c4 2 8-1 11 1" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#3b9a96" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#5a9a50" opacity=".7"><path d="M60 40l3 -7l3 7zM66 44l3 -7l3 7zM96 54l3 -7l3 7zM88 36l3 -7l3 7z"/></g><g transform="translate(14 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`,
+ `<path d="M12 46C10 28 30 12 56 14C74 6 100 12 116 10C140 8 156 30 150 50C146 70 120 80 96 74C72 80 44 80 28 72C16 66 12 56 12 46Z" fill="#dcb888" stroke="#9a6a3a" stroke-width="1" opacity=".92"/><path d="M122 70c3 4 7 2 9 5 2-3 6-1 9-5M14 70c4 2 8-1 11 2" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#c0402a" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#a8402a" opacity=".55"><path d="M62 38l4 -9l4 9zM96 52l4 -9l4 9z"/><path d="M70 55q4 -4 8 0t8 0" stroke="#c0402a" stroke-width="1" fill="none"/></g><g transform="translate(146 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`];
 function drawStages(){
   const st=stats(cfg),cur=Math.min(cleared,MONS.length-1);
-  if(mapAnim){selN=mapAnim[1];}else if(selN>cleared||selN>=MONS.length)selN=cur;
-  const segs=NODES.slice(0,-1).map((a,i)=>{const b=NODES[i+1];return `<path d="M${a[0]} ${a[1]}A62 25 0 0 1 ${b[0]} ${b[1]}" fill="none" stroke="${i<cleared?'#c0402a':'#3b9a96'}" stroke-width="${i<cleared?2:1.5}" ${i<cleared?'':'stroke-dasharray="3 3"'} stroke-linecap="round"/>`;}).join('');
-  const nodes=NODES.map((n,i)=>{const lk=i>cleared,cl=i<cleared,c=i===cleared;return `<g class="nd" data-n="${i}" transform="translate(${n[0]} ${n[1]}) scale(.72)" opacity="${lk?.5:1}">${c?`<circle r="9" fill="none" stroke="#ff5a4a" stroke-width="1.2"><animate attributeName="r" values="9;13" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle r="10" fill="${i===selN?'#f7e6b8':'#e9d3a0'}" stroke="${cl?'#c0402a':i===selN?'#3b9a96':'#8a6a3a'}" stroke-width="${i===selN?1.8:1.2}"/><g ${lk?'style="filter:grayscale(1)"':''}>${NICO[i]}</g>${cl?'<text y="-12.5" text-anchor="middle" font-size="6" fill="#d9a020" stroke="#7a5a10" stroke-width=".3">★</text>':''}${lk?'<text y="3" text-anchor="middle" font-size="9" fill="#6a4a2a" opacity=".9">?</text>':''}${i===selN&&!lk?`<text y="19" text-anchor="middle" font-size="6" fill="#4a2f16" stroke="#f1deb0" stroke-width="1.6" paint-order="stroke" style="font-family:var(--f)">${MONS[i].n}</text>`:''}${lk?'':`<text x="8" y="9" text-anchor="middle" font-size="6.5">${ELE[MONS[i].weak]}</text>`}</g>`;}).join('');
-  const from=mapAnim?mapAnim[0]:cur,to=mapAnim?mapAnim[1]:cur;
-  $('#map').innerHTML=`<svg viewBox="0 0 160 92" xmlns="http://www.w3.org/2000/svg"><path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#e8cd93" stroke="#a87c44" stroke-width="1" opacity=".9"/><path d="M130 10c3-5 7-3 9-6 2 3 6 1 9 5M128 14c4 2 8-1 11 1" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#3b9a96" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/><path d="M-4 5L4 5" /></g><g transform="translate(14 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>${segs}${nodes}<g id="mk" style="transform:translate(${NODES[from][0]}px,${NODES[from][1]-11}px)"><path d="M0 0V-9" stroke="#4a2f16" stroke-width=".8"/><path d="M0 -9L6 -7L0 -5Z" fill="#d8352a"/></g></svg>`;
-  if(mapAnim){const t=to;setTimeout(()=>{const mk=$('#mk');if(mk)mk.style.transform=`translate(${NODES[t][0]}px,${NODES[t][1]-11}px)`;},600);mapAnim=null;}
+  let from=cur,to=cur;
+  if(mapAnim){selN=mapAnim[1];curMap=mapOf(selN);from=mapOf(mapAnim[0])===curMap?mapAnim[0]:selN;to=selN;}
+  const base=curMap*5;
+  if(selN<base||selN>=base+5||selN>cleared)selN=Math.max(base,Math.min(cur,base+4));
+  const segs=[0,1,2,3].map(j=>{const i=base+j,a=npos(i),b=npos(i+1);return `<path d="M${a[0]} ${a[1]}A62 25 0 0 1 ${b[0]} ${b[1]}" fill="none" stroke="${i<cleared?'#c0402a':'#3b9a96'}" stroke-width="${i<cleared?2:1.5}" ${i<cleared?'':'stroke-dasharray="3 3"'} stroke-linecap="round"/>`;}).join('');
+  const nodes=[0,1,2,3,4].map(j=>{const i=base+j,n=npos(i),lk=i>cleared,cl=i<cleared,c=i===cleared;return `<g class="nd" data-n="${i}" transform="translate(${n[0]} ${n[1]}) scale(.9)" opacity="${lk?.5:1}">${c?`<circle r="9" fill="none" stroke="#ff5a4a" stroke-width="1.2"><animate attributeName="r" values="9;13" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle r="10" fill="${i===selN?'#f7e6b8':'#e9d3a0'}" stroke="${cl?'#c0402a':i===selN?'#3b9a96':'#8a6a3a'}" stroke-width="${i===selN?1.8:1.2}"/><g ${lk?'style="filter:grayscale(1)"':''}>${NICO[i]}</g>${cl?'<text y="-12.5" text-anchor="middle" font-size="6" fill="#d9a020" stroke="#7a5a10" stroke-width=".3">★</text>':''}${lk?'<text y="3" text-anchor="middle" font-size="9" fill="#6a4a2a" opacity=".9">?</text>':''}${i===selN&&!lk?`<text y="19" text-anchor="middle" font-size="6" fill="#4a2f16" stroke="#f1deb0" stroke-width="1.6" paint-order="stroke" style="font-family:var(--f)">${MONS[i].n}</text>`:''}${lk?'':`<text x="8" y="9" text-anchor="middle" font-size="6.5">${ELE[MONS[i].weak]}</text>`}</g>`;}).join('');
+  const f=npos(from),t=npos(to);
+  $('#map').innerHTML=`<svg viewBox="0 0 160 92" xmlns="http://www.w3.org/2000/svg">${BGS[curMap]}${segs}${nodes}<g id="mk" style="transform:translate(${f[0]}px,${f[1]-11}px)"><path d="M0 0V-9" stroke="#4a2f16" stroke-width=".8"/><path d="M0 -9L6 -7L0 -5Z" fill="#d8352a"/></g></svg>`;
+  if(mapAnim){setTimeout(()=>{const mk=$('#mk');if(mk)mk.style.transform=`translate(${t[0]}px,${t[1]-11}px)`;},600);mapAnim=null;}
+  $('#mt').innerHTML=MAPS.map((m,k)=>{const lk=k*5>cleared,d=Math.max(0,Math.min(5,cleared-k*5));return `<button class="${k===curMap?'on':''}${lk?' lk':''}" data-mp="${k}">${lk?'🔒 ':''}${m.n} <small>${d}/5</small></button>`;}).join('');
   drawInfo(st);
 }
+function openMap(){const c=Math.min(cleared,MONS.length-1);if(!mapAnim){curMap=mapOf(c);selN=c;}drawStages();setMode('stages');}
+$('#mt').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const k=+b.dataset.mp;if(k*5>cleared){sfx('warn');return;}curMap=k;selN=Math.min(cleared,k*5+4);sfx('block');drawStages();});
 function drawInfo(st){const m=MONS[selN],lk=selN>cleared,cl=selN<cleared;st=st||stats(cfg);
   $('#mi').innerHTML=lk?`<div class="n">${selN+1}번째</div><div class="nm">???</div><div class="n">앞 몬스터를 먼저 이겨요</div>`:`<div class="n">${selN+1}번째 ${cl?'· 처치 완료 ★':''}</div><div class="nm">${m.n}</div><div class="sk">${'☠'.repeat(selN+1)}</div><div class="n" style="font-size:2.3vmin;opacity:1;color:#ffe9b0">${MF[selN]||''}</div><div class="n">체력 ${m.hp} · 공격 ${m.atks.length}종</div><div class="n">약점 <b style="color:#ffd54a">${ELE[m.weak]} ${ELN[m.weak]}</b> · 내성 ${ELE[m.res]} ${ELN[m.res]}</div><div class="n" style="color:${st.el===m.weak?'#7dffb0':st.el===m.res?'#ff8a7a':'#fff9'}">내 속성 ${ELN[st.el]}: ${st.el===m.weak?'약점 공격!':st.el===m.res?'효과 약함':'보통'}</div><button data-s="${selN}">${cl?'다시 싸우기':'싸우러 가기!'}</button>`;}
 $('#map').addEventListener('click',e=>{const n=e.target.closest('[data-n]');if(!n)return;selN=+n.dataset.n;sfx('block');drawStages();});
@@ -518,7 +531,7 @@ function showRes(w,nw){const r=$('#res'),last=B.si>=MONS.length-1;
   r.innerHTML=`<h2 class="${w?'w':'l'}">${w?'승리!':'패배...'}</h2><p>${w?`${B.def.n}을(를) 쓰러뜨렸어요!`:'로봇이 부서졌어요. 파츠를 바꿔서 다시 도전해요!'}</p>${nw.length?`<p class="rw">새 파츠 획득: ${nw.join(', ')}</p>`:''}<div class="bs">${w&&!last?'<button class="pr" data-r="next">다음 몬스터</button>':''}${!w?'<button class="pr" data-r="again">다시 도전</button>':''}<button data-r="work">공방으로</button><button data-r="list">지도로</button></div>`;
   r.classList.add('on');}
 $('#res').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r,si=B?B.si:0;$('#res').classList.remove('on');
-  if(k==='next')startBattle(Math.min(MONS.length-1,si+1));else if(k==='again')startBattle(si);else{endBattle();if(k==='work'){setMode('work');showRobot();drawWork();}else{drawStages();setMode('stages');}}});
+  if(k==='next')startBattle(Math.min(MONS.length-1,si+1));else if(k==='again')startBattle(si);else{endBattle();if(k==='work'){setMode('work');showRobot();drawWork();}else{openMap();}}});
 function endBattle(){tw.length=0;prj.forEach(p=>scene.remove(p.m));prj.length=0;if(mon){scene.remove(mon.g);mon=null;}if(shield)shield.visible=false;B=null;$('#warn').style.display='none';rim.color.setHex(0xff3a1a);if(robot){scene.remove(robot);robot=null;}showRobot();}
 
 /* ================= 루프 ================= */
