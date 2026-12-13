@@ -311,7 +311,39 @@ const MONS=[
    A(g,Sp(1.5,12,10),bn,0,4.0,0).scale.set(1,1.05,1);A(g,Bx(1.5,.5,1.2),bn,0,3.0,.5);for(let i=-2;i<=2;i++)A(g,Bx(.18,.25,.15),bn,i*.28,3.3,1.12);
    for(const s of[-1,1]){A(g,Sp(.45,8,6),dk,s*.55,4.1,1.05).scale.z=.6;A(g,Sp(.22,8,6),gl,s*.55,4.1,1.3);A(g,Bx(.9,.3,1.0),bn,s*3.2,2.3,.8);for(let i=0;i<4;i++)A(g,Bx(.13,.13,.8),bn,s*3.2+(i-1.5)*.22,2.3,1.6);}
    A(g,Kn(.2,.4,3),dk,0,3.6,1.45,Math.PI);for(let i=0;i<7;i++){const a=(i/7-.5)*Math.PI*1.1;A(g,Kn(.2,.9,4),gd,Math.sin(a)*1.1,5.25+Math.cos(a)*.3,Math.cos(a)*.5-.2);}
-   A(g,Kn(2.6,3.4,10),cl,0,1.5,-.2,Math.PI);return {g,mouth:V(0,3.8,1.7)};}}
+   A(g,Kn(2.6,3.4,10),cl,0,1.5,-.2,Math.PI);return {g,mouth:V(0,3.8,1.7)};}},
+ {n:'서리 늑대',weak:'fire',res:'ice',hp:1150,reach:2.8,h:3.4,x:4.2,col:0x35e0ff,gap:[.9,1.5],atks:[{k:'melee',tele:1.1,dmg:22},{k:'proj',tele:1.3,dmg:18,pc:0x9ff0ff,ps:.5},{k:'melee',tele:1.3,dmg:28}],
+  build(){const g=new THREE.Group(),fr=MS(0x3a5a78),dk=MS(0x16243a),ic=GL(0x35e0ff),gl=GL(0xff2a2a);
+   A(g,Sp(1,10,8),fr,0,2.0,-.3).scale.set(.85,.9,1.7);A(g,Sp(.62,9,7),fr,0,2.6,1.5);A(g,Bx(.5,.42,.9),fr,0,2.35,2.2);A(g,Bx(.52,.1,.5),dk,0,2.12,2.3);
+   for(const s of[-1,1]){A(g,Sp(.09,6,5),gl,s*.3,2.8,1.95);A(g,Kn(.16,.6,4),dk,s*.32,3.25,1.3);for(const z of[.7,-1.2]){rod(g,V(s*.55,1.8,z),V(s*.6,.1,z+.15),.17,dk);A(g,Bx(.3,.15,.5),dk,s*.6,.08,z+.3);}}
+   for(let i=0;i<6;i++)A(g,Kn(.14,.8,4),ic,0,3.0-Math.abs(i-2.5)*.1,-1.5+i*.5);rod(g,V(0,2.3,-1.9),V(0,2.9,-3.1),.2,fr,6);A(g,Kn(.2,.7,4),ic,0,3.0,-3.35,-Math.PI/2);
+   return {g,mouth:V(0,2.3,2.7)};}},
+ {n:'번개 사마귀',weak:'poison',res:'bolt',hp:1350,reach:3.1,h:5.0,x:4.2,col:0xffd21a,gap:[.8,1.4],atks:[{k:'melee',tele:.95,dmg:24},{k:'proj',tele:1.2,dmg:20,pc:0xffe94a,ps:.75},{k:'melee',tele:1.4,dmg:34}],
+  build(){const g=new THREE.Group(),sh=MS(0x4a4210),dk=MS(0x1a1606),gl=GL(0xffd21a);
+   A(g,Sp(.9,9,7),sh,0,1.8,-1.4).scale.set(.8,.8,1.7);rod(g,V(0,2.0,-.4),V(0,3.7,.5),.38,sh,7);A(g,Sp(.5,8,6),sh,0,4.0,.8).scale.set(1.1,.8,.9);
+   for(const s of[-1,1]){A(g,Sp(.17,6,5),gl,s*.32,4.1,1.15);A(g,Kn(.06,.9,4),dk,s*.2,4.6,.8,-.5,0,s*.3);rod(g,V(s*.4,3.5,.5),V(s*1.0,4.3,1.6),.16,dk);rod(g,V(s*1.0,4.3,1.6),V(s*.8,2.5,2.5),.13,dk);A(g,Kn(.14,1.0,4),gl,s*.8,1.9,2.55,Math.PI);
+    for(const z of[-.6,-1.6,-2.2]){rod(g,V(s*.5,1.8,z),V(s*1.5,2.5,z+.1),.1,dk);rod(g,V(s*1.5,2.5,z+.1),V(s*2.2,0,z+.3),.08,dk);}}
+   return {g,mouth:V(0,3.9,1.4)};}},
+ {n:'독 히드라',weak:'ice',res:'poison',hp:1650,reach:3.4,h:5.0,x:4.4,col:0x3dff7a,gap:[.8,1.4],atks:[{k:'proj',tele:1.1,dmg:22,pc:0x3dff7a,ps:.55},{k:'melee',tele:1.3,dmg:28},{k:'proj',tele:1.6,dmg:30,pc:0x7dff3a,ps:.8},{k:'melee',tele:1.7,dmg:38}],
+  build(){const g=new THREE.Group(),sh=MS(0x1f4a2a),dk=MS(0x0c2412),gl=GL(0xffe02a),pg=GL(0x3dff7a);
+   A(g,Sp(1.5,10,8),sh,0,1.6,-.4).scale.set(1.2,.85,1.5);for(let i=0;i<6;i++)A(g,Sp(.55-i*.07,7,6),sh,0,.8,-2.2-i*.7).scale.y=.7;
+   for(const i of[-1,0,1]){const y=i===0?.6:0;rod(g,V(i*.7,2.2,.2),V(i*1.4,3.9,.7+y),.32,sh,7);rod(g,V(i*1.4,3.9,.7+y),V(i*1.7,5.1+y,1.5),.27,sh,7);
+    A(g,Sp(.5,8,6),sh,i*1.7,5.25+y,1.9).scale.set(1,.8,1.4);A(g,Bx(.4,.12,.6),dk,i*1.7,4.95+y,2.4);for(const s of[-1,1])A(g,Sp(.09,6,5),gl,i*1.7+s*.25,5.45+y,2.2);A(g,Kn(.1,.5,4),pg,i*1.7,5.7+y,1.7);}
+   for(const s of[-1,1])for(const z of[.6,-1.2])A(g,Bx(.6,1.1,.7),dk,s*1.3,.5,z);
+   g.scale.setScalar(.82);return {g,mouth:V(0,5.2,2.8).multiplyScalar(.82)};}},
+ {n:'강철 거인',weak:'bolt',res:'ice',hp:1950,reach:3.5,h:6.6,x:4.6,col:0x35e0ff,gap:[1.0,1.6],atks:[{k:'melee',tele:1.6,dmg:34},{k:'proj',tele:1.3,dmg:26,pc:0x35e0ff,ps:.8},{k:'melee',tele:1.9,dmg:42}],
+  build(){const g=new THREE.Group(),st=MS(0x5a6270,{metalness:.5,roughness:.5}),dk=MS(0x232830,{metalness:.4}),gl=GL(0x35e0ff),rd=GL(0xff2a2a);
+   A(g,Bx(2.6,2.4,1.6),st,0,4.0,0);A(g,Bx(1.1,.9,1.1),st,0,5.75,.1);A(g,Bx(.9,.14,.1),rd,0,5.8,.7);A(g,Sp(.42,8,6),gl,0,4.2,.85);A(g,Bx(.08,.8,.08),dk,.4,6.5,0);A(g,Sp(.1,5,4),rd,.4,6.95,0);
+   for(const s of[-1,1]){A(g,Bx(1.1,1.0,1.2),dk,s*1.9,5.0,0);A(g,Kn(.25,.7,4),st,s*1.9,5.7,0);A(g,Bx(.7,1.8,.75),st,s*2.1,3.5,.1);A(g,Bx(1.1,1.0,1.1),dk,s*2.1,2.0,.5);A(g,Bx(.9,2.3,.95),st,s*.75,1.15,0);A(g,Bx(1.1,.3,1.5),dk,s*.75,.15,.3);}
+   A(g,Bx(2.2,.5,1.4),dk,0,2.6,0);return {g,mouth:V(0,4.3,1.0)};}},
+ {n:'마왕',weak:'ice',res:'bolt',hp:2500,reach:3.6,h:5.4,x:4.4,col:0xff2a6a,gap:[.7,1.3],float:1,atks:[{k:'melee',tele:1.2,dmg:34},{k:'proj',tele:1.2,dmg:28,pc:0xff2a6a,ps:.75},{k:'proj',tele:1.9,dmg:46,pc:0xb24bff,ps:1},{k:'melee',tele:1.4,dmg:40},{k:'proj',tele:1.5,dmg:32,pc:0xff7a1a,ps:.9}],
+  build(){const g=new THREE.Group(),bk=MS(0x1a1020,{metalness:.2}),sk=MS(0x6a1a2a),hn=MS(0x2a0a0e),gl=GL(0xff2a6a),gd=MS(0xb48a1a,{metalness:.8,roughness:.4}),wm=MS(0x3a0f24,{side:THREE.DoubleSide});
+   A(g,Kn(2.2,4.2,10),bk,0,2.2,-.1,Math.PI);A(g,Bx(2.2,1.4,1.2),bk,0,4.4,0);A(g,Sp(.75,10,8),sk,0,5.6,.3);A(g,Bx(.8,.3,.5),hn,0,5.2,.8);
+   for(const s of[-1,1]){A(g,Sp(.14,6,5),gl,s*.3,5.75,.95);rod(g,V(s*.5,6.1,.1),V(s*1.4,6.9,-.1),.2,hn,6);rod(g,V(s*1.4,6.9,-.1),V(s*1.3,7.9,.2),.14,hn,6);
+    rod(g,V(s*1.2,4.6,.1),V(s*2.2,3.8,1.0),.28,bk,6);rod(g,V(s*2.2,3.8,1.0),V(s*2.6,3.0,1.9),.22,bk,6);for(let i=0;i<3;i++)A(g,Kn(.07,.6,4),gl,s*(2.6+(i-1)*.18),2.6,2.1,Math.PI/2+.4);
+    const w=new THREE.Mesh(wingGeo(s),wm);w.position.set(s*.5,4.2,-.5);w.scale.setScalar(1.15);g.add(w);}
+   for(let i=0;i<5;i++){const a=(i/4-.5)*Math.PI*.9;A(g,Kn(.14,.55,4),gd,Math.sin(a)*.55,6.3+Math.cos(a)*.15,.3);}A(g,Sp(.35,8,6),gl,0,4.5,.65);
+   g.scale.setScalar(.72);return {g,mouth:V(0,5.5,1.2).multiplyScalar(.72)};}}
 ];
 
 /* ================= 효과/유틸 ================= */
@@ -376,24 +408,30 @@ $('#go').addEventListener('click',()=>{sfx('atk');drawStages();setMode('stages')
 
 
 /* ================= 스테이지 ================= */
-const NODES=[[25.5,54.2],[42.7,27.6],[109.0,25.2],[137.1,50.2],[90.1,69.6]];
+const NODES=[[21.7,54.6],[20.4,39.1],[41.8,26.3],[77.8,21.0],[114.7,25.3],[138.3,37.4],[139.6,52.9],[118.2,65.7],[82.2,71.0],[45.3,66.7]];
 let selN=0,mapAnim=null;
-const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','마지막 보스! 모든 공격을 섞어서 써요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
+const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','뼈 군단의 왕. 유령 불꽃을 쏘고 크게 내리쳐요','꽁꽁 언 늑대! 얼음 가시를 쏘고 빠르게 물어요','번개 낫을 휘두르는 사마귀. 공격 속도가 빨라요','머리가 셋! 독을 번갈아 뿜어요','거대한 강철 몸. 느리지만 주먹과 빔이 아파요','진짜 마지막 보스! 모든 공격을 섞어서 써요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
 const NICO=[
  `<path d="M-9 4L-5 -6L-1 4ZM-2 5L3 -8L8 5ZM5 4L8 -3L11 4Z" fill="#3c8a45"/><circle cx="0" cy="6" r="1.2" fill="#ff2a2a"/>`,
  `<path d="M-9 6V-1Q0 -12 9 -1V6Z" fill="#4a4358"/><path d="M-4 6V1Q0 -4 4 1V6Z" fill="#0b0710"/><circle cx="-1.4" cy="3" r=".9" fill="#ff2a4a"/><circle cx="1.4" cy="3" r=".9" fill="#ff2a4a"/>`,
  `<path d="M-10 6L-3 -8H3L10 6Z" fill="#5a3a30"/><path d="M-3 -8L-5 -5H5L3 -8Z" fill="#ff7a1a"/><path d="M0 -5V3M-3 0L0 2" stroke="#ff7a1a" stroke-width="1.2" fill="none"/>`,
  `<path d="M-11 6L-4 -4L0 -1L5 -9L11 6Z" fill="#6a2020"/><path d="M5 -9L3 -4H7Z" fill="#fff"/><circle cx="1" cy="1" r="1.1" fill="#ffc01a"/><circle cx="4" cy="1" r="1.1" fill="#ffc01a"/>`,
  `<path d="M-9 6V-3L-5 -6L-1 -3L3 -6L7 -3L9 6Z" fill="#2a2038"/><circle cx="0" cy="-1" r="4.5" fill="#d8d0bc"/><circle cx="-1.8" cy="-1.5" r="1.2" fill="#ff2a6a"/><circle cx="1.8" cy="-1.5" r="1.2" fill="#ff2a6a"/><path d="M-3 2H3" stroke="#2a2038" stroke-width="1"/>`
+,
+ `<path d="M-9 5L-6 -3L-3 -1L-1 -7L2 -1L5 -3L9 5Z" fill="#6a8cae"/><circle cx="-3" cy="0" r=".9" fill="#ff2a2a"/><circle cx="3" cy="0" r=".9" fill="#ff2a2a"/>`,
+ `<path d="M0 6V-3M0 -3L-7 -8M0 -3L7 -8" stroke="#c9b02a" stroke-width="2.2" fill="none"/><circle cx="0" cy="-4" r="2.4" fill="#4a4210"/><path d="M-3 2L0 -1L3 2" stroke="#ffd21a" stroke-width="1" fill="none"/>`,
+ `<path d="M-9 6C-9 0 -5 0 -5 -6M0 6V-8M9 6C9 0 5 0 5 -6" stroke="#2e7a3e" stroke-width="2.4" fill="none"/><circle cx="-5" cy="-7" r="2.2" fill="#3dff7a"/><circle cx="0" cy="-9" r="2.2" fill="#3dff7a"/><circle cx="5" cy="-7" r="2.2" fill="#3dff7a"/>`,
+ `<rect x="-6" y="-4" width="12" height="10" fill="#5a6270"/><rect x="-4" y="-9" width="8" height="5" fill="#7a8290"/><rect x="-3" y="-7" width="6" height="1.4" fill="#ff2a2a"/><circle cx="0" cy="1.5" r="2" fill="#35e0ff"/>`,
+ `<path d="M-8 6L0 -3L8 6Z" fill="#1a1020"/><circle cx="0" cy="-3" r="3.4" fill="#8a2a3a"/><path d="M-3 -5L-6 -10M3 -5L6 -10" stroke="#ff2a6a" stroke-width="1.6" fill="none"/><circle cx="-1.2" cy="-3.2" r=".7" fill="#ffe02a"/><circle cx="1.2" cy="-3.2" r=".7" fill="#ffe02a"/>`
 ];
 function drawStages(){
   const st=stats(cfg),cur=Math.min(cleared,MONS.length-1);
   if(mapAnim){selN=mapAnim[1];}else if(selN>cleared||selN>=MONS.length)selN=cur;
-  const segs=NODES.slice(0,-1).map((a,i)=>{const b=NODES[i+1];return `<path d="M${a[0]} ${a[1]}A58 24 0 0 1 ${b[0]} ${b[1]}" fill="none" stroke="${i<cleared?'#c0402a':'#3b9a96'}" stroke-width="${i<cleared?2:1.5}" ${i<cleared?'':'stroke-dasharray="3 3"'} stroke-linecap="round"/>`;}).join('');
-  const nodes=NODES.map((n,i)=>{const lk=i>cleared,cl=i<cleared,c=i===cleared;return `<g class="nd" data-n="${i}" transform="translate(${n[0]} ${n[1]})" opacity="${lk?.5:1}">${c?`<circle r="9" fill="none" stroke="#ff5a4a" stroke-width="1.2"><animate attributeName="r" values="9;13" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle r="10" fill="${i===selN?'#f7e6b8':'#e9d3a0'}" stroke="${cl?'#c0402a':i===selN?'#3b9a96':'#8a6a3a'}" stroke-width="${i===selN?1.8:1.2}"/><g ${lk?'style="filter:grayscale(1)"':''}>${NICO[i]}</g>${cl?'<text y="-12.5" text-anchor="middle" font-size="6" fill="#d9a020" stroke="#7a5a10" stroke-width=".3">★</text>':''}${lk?'<text y="3" text-anchor="middle" font-size="9" fill="#6a4a2a" opacity=".9">?</text>':''}<text y="17" text-anchor="middle" font-size="4.6" fill="#4a2f16" style="font-family:var(--f)">${lk?'???':MONS[i].n}</text>${lk?'':`<text y="22" text-anchor="middle" font-size="4" fill="#4a2f16">약점 ${ELE[MONS[i].weak]}</text>`}</g>`;}).join('');
+  const segs=NODES.slice(0,-1).map((a,i)=>{const b=NODES[i+1];return `<path d="M${a[0]} ${a[1]}A62 25 0 0 1 ${b[0]} ${b[1]}" fill="none" stroke="${i<cleared?'#c0402a':'#3b9a96'}" stroke-width="${i<cleared?2:1.5}" ${i<cleared?'':'stroke-dasharray="3 3"'} stroke-linecap="round"/>`;}).join('');
+  const nodes=NODES.map((n,i)=>{const lk=i>cleared,cl=i<cleared,c=i===cleared;return `<g class="nd" data-n="${i}" transform="translate(${n[0]} ${n[1]}) scale(.72)" opacity="${lk?.5:1}">${c?`<circle r="9" fill="none" stroke="#ff5a4a" stroke-width="1.2"><animate attributeName="r" values="9;13" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle r="10" fill="${i===selN?'#f7e6b8':'#e9d3a0'}" stroke="${cl?'#c0402a':i===selN?'#3b9a96':'#8a6a3a'}" stroke-width="${i===selN?1.8:1.2}"/><g ${lk?'style="filter:grayscale(1)"':''}>${NICO[i]}</g>${cl?'<text y="-12.5" text-anchor="middle" font-size="6" fill="#d9a020" stroke="#7a5a10" stroke-width=".3">★</text>':''}${lk?'<text y="3" text-anchor="middle" font-size="9" fill="#6a4a2a" opacity=".9">?</text>':''}${i===selN&&!lk?`<text y="19" text-anchor="middle" font-size="6" fill="#4a2f16" stroke="#f1deb0" stroke-width="1.6" paint-order="stroke" style="font-family:var(--f)">${MONS[i].n}</text>`:''}${lk?'':`<text x="8" y="9" text-anchor="middle" font-size="6.5">${ELE[MONS[i].weak]}</text>`}</g>`;}).join('');
   const from=mapAnim?mapAnim[0]:cur,to=mapAnim?mapAnim[1]:cur;
-  $('#map').innerHTML=`<svg viewBox="0 0 160 92" xmlns="http://www.w3.org/2000/svg"><path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#e8cd93" stroke="#a87c44" stroke-width="1" opacity=".9"/><path d="M130 10c3-5 7-3 9-6 2 3 6 1 9 5M128 14c4 2 8-1 11 1" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#3b9a96" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/><path d="M-4 5L4 5" /></g><g transform="translate(14 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>${segs}${nodes}<g id="mk" style="transform:translate(${NODES[from][0]}px,${NODES[from][1]-13}px)"><path d="M0 0V-9" stroke="#4a2f16" stroke-width=".8"/><path d="M0 -9L6 -7L0 -5Z" fill="#d8352a"/></g></svg>`;
-  if(mapAnim){const t=to;setTimeout(()=>{const mk=$('#mk');if(mk)mk.style.transform=`translate(${NODES[t][0]}px,${NODES[t][1]-13}px)`;},600);mapAnim=null;}
+  $('#map').innerHTML=`<svg viewBox="0 0 160 92" xmlns="http://www.w3.org/2000/svg"><path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#e8cd93" stroke="#a87c44" stroke-width="1" opacity=".9"/><path d="M130 10c3-5 7-3 9-6 2 3 6 1 9 5M128 14c4 2 8-1 11 1" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#3b9a96" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/><path d="M-4 5L4 5" /></g><g transform="translate(14 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>${segs}${nodes}<g id="mk" style="transform:translate(${NODES[from][0]}px,${NODES[from][1]-11}px)"><path d="M0 0V-9" stroke="#4a2f16" stroke-width=".8"/><path d="M0 -9L6 -7L0 -5Z" fill="#d8352a"/></g></svg>`;
+  if(mapAnim){const t=to;setTimeout(()=>{const mk=$('#mk');if(mk)mk.style.transform=`translate(${NODES[t][0]}px,${NODES[t][1]-11}px)`;},600);mapAnim=null;}
   drawInfo(st);
 }
 function drawInfo(st){const m=MONS[selN],lk=selN>cleared,cl=selN<cleared;st=st||stats(cfg);
