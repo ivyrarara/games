@@ -180,30 +180,43 @@ const rnd=(a,b)=>a+Math.random()*(b-a), V=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 /* ================= three 기본 ================= */
 const cv=$('#cv'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-ren.setPixelRatio(Math.min(devicePixelRatio||1,2)); ren.setClearColor(0x0b0710);
+ren.setPixelRatio(Math.min(devicePixelRatio||1,2)); ren.setClearColor(0x0b0710);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x0b0710,15,42);
 const cam=new THREE.PerspectiveCamera(42,1,.1,100);
-scene.add(new THREE.HemisphereLight(0xb4bce0,0x2a1a22,1.5));
-const key=new THREE.DirectionalLight(0xffffff,1.7); key.position.set(-3,8,9); scene.add(key);
+scene.add(new THREE.HemisphereLight(0xb4bce0,0x2a1a22,1.15));
+const key=new THREE.DirectionalLight(0xffffff,1.25); key.position.set(-3,8,9);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:32});key.shadow.bias=-.0006;scene.add(key);
 const rim=new THREE.PointLight(0xff3a1a,1.5,28); rim.position.set(7,4,-5); scene.add(rim);
 const rim2=new THREE.PointLight(0x5a6bff,.9,28); rim2.position.set(-8,3,-4); scene.add(rim2);
 const floor=new THREE.Mesh(new THREE.CircleGeometry(16,48),new THREE.MeshStandardMaterial({color:0x1d1722,metalness:.3,roughness:.85,flatShading:true}));
-floor.rotation.x=-Math.PI/2; scene.add(floor);
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true; scene.add(floor);
 [3,6,9.5].forEach((r,i)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.06,48),new THREE.MeshBasicMaterial({color:0x6a2020,transparent:true,opacity:.55-i*.12}));m.rotation.x=-Math.PI/2;m.position.y=.01;scene.add(m);});
 for(let i=0;i<16;i++){const a=Math.PI+.25+i/16*(Math.PI-.5)+rnd(-.05,.05),r=rnd(12,15);const k=new THREE.Mesh(new THREE.ConeGeometry(rnd(.5,1.1),rnd(3,7),5),new THREE.MeshStandardMaterial({color:0x140d19,flatShading:true}));k.position.set(Math.cos(a)*r,1.5,Math.sin(a)*r-3);scene.add(k);}
 
-const A=(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);p.add(o);return o;};
+const A=(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;o.position.set(x,y,z);o.rotation.set(rx,ry,rz);p.add(o);return o;};
 const Bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d), Cy=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s), Kn=(r,h,s=6)=>new THREE.ConeGeometry(r,h,s), Sp=(r,a=10,b=8)=>new THREE.SphereGeometry(r,a,b), Tr=(r,t,a=6,b=12)=>new THREE.TorusGeometry(r,t,a,b);
 const MS=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.55,roughness:.5,flatShading:true},o));
 const GL=c=>new THREE.MeshBasicMaterial({color:c});
 const _up=V(0,1,0);
-function rod(p,a,b,r,m,seg=6){const d=new THREE.Vector3().subVectors(b,a),L=d.length();const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.8,L,seg),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(_up,d.normalize());p.add(o);return o;}
+function rod(p,a,b,r,m,seg=6){const d=new THREE.Vector3().subVectors(b,a),L=d.length();const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.8,L,seg),m);o.castShadow=true;o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(_up,d.normalize());p.add(o);return o;}
 
 /* ================= 파츠 ================= */
-const COLORS=[['건메탈','#5b6270'],['블랙','#2c2c37'],['녹슨 빨강','#9a352c'],['강철 파랑','#3e6290'],['올리브','#5f6e40'],['뼈 흰색','#cfc8b2']];
+const COLORS=[['올리브','#7c8566'],['사막','#a08e68'],['건메탈','#6a7280'],['블랙','#34363e'],['눈빛 회색','#b4bab8'],['녹슨 빨강','#a24a3a']];
 const GLOWS=[['불','#ff3b2b','fire'],['얼음','#35e0ff','ice'],['번개','#ffd21a','bolt'],['독','#3dff7a','poison']];
 const ELN={fire:'불',ice:'얼음',bolt:'번개',poison:'독'}, elOf=g=>(GLOWS.find(x=>x[1]===g)||GLOWS[0])[2], elHex=g=>parseInt(g.slice(1),16);
-const mats=cfg=>{const b=new THREE.Color(cfg.col);return {b:MS(b),d:MS(b.clone().multiplyScalar(.45),{metalness:.6}),g:GL(cfg.glow),m:MS(0xaab0ba,{metalness:.9,roughness:.3})};};
+const TX=(()=>{const cvs=document.createElement('canvas');cvs.width=cvs.height=256;const g=cvs.getContext('2d');g.fillStyle='#f4f4f1';g.fillRect(0,0,256,256);
+ for(let i=0;i<2600;i++){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*.035})`;g.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*3);}
+ g.strokeStyle='rgba(30,30,28,.16)';g.lineWidth=1.5;g.strokeRect(3,3,250,250);
+ g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;for(let i=0;i<14;i++){const x=Math.random()*256,y=Math.random()*256,l=8+Math.random()*30,a=Math.random()*Math.PI;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+ for(let i=0;i<10;i++){const x=Math.random()*256,gr=g.createLinearGradient(x,0,x+4,200);gr.addColorStop(0,'rgba(60,40,20,.12)');gr.addColorStop(1,'rgba(60,40,20,0)');g.fillStyle=gr;g.fillRect(x,0,3,40+Math.random()*160);}
+ for(const [x,y] of[[12,12],[244,12],[12,244],[244,244],[96,60],[170,190]]){g.fillStyle='rgba(20,20,20,.3)';g.beginPath();g.arc(x,y,2,0,7);g.fill();}
+ const t=new THREE.CanvasTexture(cvs);t.anisotropy=4;return t;})();
+const DCH=(()=>{const cvs=document.createElement('canvas');cvs.width=cvs.height=128;const g=cvs.getContext('2d');g.strokeStyle='#ebe6cf';g.lineWidth=11;g.lineCap='round';g.lineJoin='round';for(const y of[32,66]){g.beginPath();g.moveTo(26,y);g.lineTo(64,y+30);g.lineTo(102,y);g.stroke();}return new THREE.CanvasTexture(cvs);})();
+const mats=cfg=>{const b=new THREE.Color(cfg.col),W=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,map:TX,bumpMap:TX,bumpScale:.25,metalness:.3,roughness:.7},o));return {b:W(b),d:W(b.clone().multiplyScalar(.5),{metalness:.45,roughness:.6}),g:GL(cfg.glow),m:MS(0x9aa0a8,{metalness:.85,roughness:.35,flatShading:false}),k:MS(0x1c1e23,{metalness:.25,roughness:.75,flatShading:false}),ch:new THREE.MeshBasicMaterial({map:DCH,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})};};
+// 디테일 헬퍼
+const bolts=(p,c,pts,r=.035)=>pts.forEach(q=>A(p,Sp(r,6,4),c.m,q[0],q[1],q[2]));
+const chev=(p,c,x,y,z,w=.5,ry=0)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,w),c.ch);o.position.set(x,y,z);o.rotation.y=ry;p.add(o);return o;};
+const vents=(p,c,x,y,z,n=4,w=.4,gap=.07)=>{for(let i=0;i<n;i++)A(p,Bx(w,.03,.03),c.k,x,y-i*gap,z);};
+const hyd=(p,c,a,b,r=.05)=>{rod(p,a,b,r*1.6,c.k,8);const m=V().addVectors(a,b).multiplyScalar(.5);rod(p,m,b,r,c.m,8);};
 
 const HEADS=[
  {id:'skull',set:'b',n:'해골 머리',d:'무서운 해골. 공격력이 조금 올라요',atk:.10,lock:0,build(c){const h=new THREE.Group();
@@ -222,8 +235,10 @@ const HEADS=[
 ];
 const TORSOS=[
  {id:'plate',set:'m',n:'강철 갑옷',d:'튼튼한 기본 몸통',hp:50,lock:0,h:1.2,w:1.5,dp:.9,build(c){const t=new THREE.Group();
-  A(t,Bx(1.5,1.2,.9),c.b,0,.6,0);A(t,Bx(1.1,.7,.12),c.d,0,.7,.5);A(t,Bx(1.52,.18,.92),c.d,0,.1,0);
-  for(const s of[-1,1])A(t,Sp(.42,8,6),c.b,s*.95,1.05,0);return t;}},
+  A(t,Bx(1.4,.34,.84),c.d,0,.16,0);A(t,Bx(1.5,.86,.9),c.b,0,.64,0);A(t,Bx(1.3,.5,.5),c.b,0,1.0,.3,-.55,0,0);A(t,Bx(1.0,.34,.7),c.d,0,1.06,-.12);
+  for(const s of[-1,1]){A(t,Cy(.4,.45,.82,6),c.b,s*.98,.98,0,Math.PI/2,0,0);A(t,Bx(.66,.14,.9),c.d,s*.98,1.34,0,0,0,s*.12);A(t,Bx(.2,.5,.74),c.d,s*.78,.5,0);A(t,Cy(.12,.12,.2,10),c.k,s*.4,.3,.5,Math.PI/2);A(t,Bx(.42,.52,.06),c.d,s*.45,.65,.47);vents(t,c,s*.45,.82,.51,4,.34);}
+  A(t,Bx(.9,.5,.1),c.d,0,.62,.46);chev(t,c,0,.62,.52,.42);bolts(t,c,[[.6,.95,.4],[-.6,.95,.4],[.7,.3,.46],[-.7,.3,.46]]);
+  for(const s of[-1,1]){A(t,Bx(.1,.1,.4),c.k,s*.2,1.3,-.12);}A(t,Cy(.02,.02,.7,5),c.m,-.5,1.5,-.2);return t;}},
  {id:'core',set:'t',n:'붉은 코어',d:'가슴의 에너지 코어. 체력과 공격이 올라요',hp:35,atk:.08,lock:0,h:1.2,w:1.5,dp:.9,build(c){const t=new THREE.Group();
   A(t,Bx(1.5,1.2,.9),c.b,0,.6,0);A(t,Bx(1.52,.18,.92),c.d,0,.1,0);A(t,Sp(.26,10,8),c.g,0,.75,.5);A(t,Tr(.37,.07,6,14),c.d,0,.75,.48);
   for(const s of[-1,1])A(t,Sp(.42,8,6),c.b,s*.95,1.05,0);return t;}},
@@ -236,10 +251,10 @@ const TORSOS=[
   for(const s of[-1,1]){A(t,Bx(.5,.8,.6),c.d,s*1.1,.9,0);A(t,Cy(.12,.14,.7,6),c.m,s*.6,1.7,-.3);}A(t,Sp(.24,8,6),c.g,0,.9,.62);return t;}}
 ];
 const WEAP={blade:{dmg:17,cd:.9,t:'melee'},cannon:{dmg:12,cd:.7,t:'range'},claw:{dmg:26,cd:1.5,t:'melee'},saw:{dmg:9,cd:1.4,t:'saw'},hammer:{dmg:44,cd:2.3,t:'melee',stun:1}};
-function armBase(c){const g=new THREE.Group();A(g,Sp(.27,8,6),c.d);A(g,Bx(.3,.7,.3),c.b,0,-.38,0);A(g,Sp(.2,8,6),c.d,0,-.75,0);const f=new THREE.Group();f.position.set(0,-.75,0);g.add(f);A(f,Bx(.3,.3,.7),c.b,0,0,.35);return [g,f];}
+function armBase(c){const g=new THREE.Group();A(g,Cy(.3,.3,.42,16),c.d,0,0,0,0,0,Math.PI/2);A(g,Bx(.46,.26,.56),c.b,0,.2,0);A(g,Bx(.36,.7,.38),c.b,0,-.38,0);A(g,Bx(.1,.5,.06),c.k,.19,-.4,.1);hyd(g,c,V(-.22,-.1,-.2),V(-.2,-.62,-.1),.04);A(g,Cy(.2,.2,.38,12),c.d,0,-.75,0,0,0,Math.PI/2);bolts(g,c,[[.15,.18,.28],[-.15,.18,.28]]);const f=new THREE.Group();f.position.set(0,-.75,0);g.add(f);A(f,Bx(.34,.34,.72),c.b,0,0,.38);A(f,Bx(.2,.1,.5),c.k,0,.19,.4);return [g,f];}
 const ARMS=[
  {id:'blade',set:'m',n:'검',d:'가까이 가서 베어요 · 빠른 공격',lock:0,build(c){const [g,f]=armBase(c);A(f,Bx(.1,.38,1.2),c.m,0,0,1.25);A(f,Kn(.19,.55,4),c.m,0,0,2.1,Math.PI/2);A(f,Bx(.03,.05,1.1),c.g,0,.2,1.25);A(f,Bx(.45,.5,.12),c.d,0,0,.72);g.userData.tip=V(0,-.75,1.8);return g;}},
- {id:'cannon',set:'m',n:'대포',d:'멀리서 쏘아요 · 연사가 빨라요',lock:0,build(c){const [g,f]=armBase(c);A(f,Cy(.2,.25,1.3,10),c.d,0,0,1.15,Math.PI/2);A(f,Cy(.29,.29,.16,10),c.b,0,0,1.8,Math.PI/2);A(f,Sp(.13,8,6),c.g,0,0,1.88);g.userData.tip=V(0,-.75,2);return g;}},
+ {id:'cannon',set:'m',n:'대포',d:'멀리서 쏘아요 · 연사가 빨라요',lock:0,build(c){const [g,f]=armBase(c);A(f,Cy(.17,.19,1.4,14),c.m,0,0,1.2,Math.PI/2);A(f,Cy(.27,.27,.7,14),c.d,0,0,.95,Math.PI/2);for(const z of[1.25,1.5])A(f,Cy(.23,.23,.1,14),c.k,0,0,z,Math.PI/2);A(f,Bx(.34,.26,.3),c.d,0,0,1.92);A(f,Sp(.1,8,6),c.g,0,0,1.96);A(f,Bx(.3,.3,.45),c.k,.3,-.08,.7);bolts(f,c,[[.14,.18,.7],[-.14,.18,.7]]);g.userData.tip=V(0,-.75,2);return g;}},
  {id:'claw',set:'b',n:'갈고리 발톱',d:'발톱으로 크게 할퀴어요 · 강한 한 방',lock:1,build(c){const [g,f]=armBase(c);A(f,Bx(.5,.4,.4),c.d,0,0,.85);
   for(const i of[-1,0,1]){A(f,Kn(.09,.95,5),c.m,i*.2,0,1.55,Math.PI/2,0,0).rotation.y=i*.12;A(f,Sp(.06,5,4),c.g,i*.2,0,1.2);}g.userData.tip=V(0,-.75,1.9);return g;}},
  {id:'saw',set:'t',n:'회전 톱',d:'세 번 연속으로 갈아요',lock:2,build(c){const [g,f]=armBase(c);A(f,Bx(.22,.22,.5),c.d,0,0,.8);const D=new THREE.Group();D.position.set(0,0,1.25);f.add(D);
@@ -248,7 +263,15 @@ const ARMS=[
 ];
 const LEGS=[
  {id:'walk',set:'m',n:'두 다리',d:'걸어 다니는 기본 다리',hp:10,lock:0,top:1.2,build(c){const L=new THREE.Group();L.userData.leg=[];
-  for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.5,1.2,0);A(l,Bx(.42,.65,.46),c.b,0,-.32,0);A(l,Sp(.22,7,6),c.d,0,-.7,0);A(l,Bx(.36,.6,.4),c.d,0,-1.0,0);A(l,Bx(.6,.18,.85),c.b,0,-1.1,.12);L.add(l);L.userData.leg.push(l);}return L;}},
+  for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.5,1.2,0);
+   A(l,Cy(.27,.27,.34,16),c.d,0,0,0,0,0,Math.PI/2);A(l,Bx(.5,.3,.62),c.b,0,-.12,.06);
+   A(l,Bx(.46,.72,.6),c.b,0,-.46,.12,-.3,0,0);A(l,Bx(.5,.5,.3),c.d,0,-.3,-.18,-.3,0,0);
+   A(l,Cy(.3,.3,.46,18),c.d,0,-.78,.3,0,0,Math.PI/2);A(l,Cy(.17,.17,.5,12),c.k,0,-.78,.3,0,0,Math.PI/2);
+   A(l,Bx(.5,.42,.12),c.b,s*.0,-.78,.6);chev(l,c,0,-.78,.665,.34);
+   hyd(l,c,V(s*.0,-.1,-.3),V(0,-.7,-.12),.045);
+   A(l,Bx(.34,.66,.36),c.b,0,-1.0,.0,.25,0,0);A(l,Bx(.4,.14,.42),c.d,0,-.62,.02);
+   A(l,Sp(.15,10,8),c.d,0,-1.28,-.06);A(l,Bx(.62,.14,.9),c.b,0,-1.17,.18);A(l,Bx(.56,.1,.3),c.k,0,-1.16,.66);A(l,Bx(.64,.06,.9),c.k,0,-1.23,.18);
+   bolts(l,c,[[.2,-.46,.46],[-.2,-.46,.46],[.2,-.78,.58],[-.2,-.78,.58]]);L.add(l);L.userData.leg.push(l);}return L;}},
  {id:'tread',set:'m',n:'캐터필러',d:'튼튼한 바퀴 다리. 체력이 올라요',hp:35,spd:-.05,lock:0,top:1.1,build(c){const L=new THREE.Group();
   for(const s of[-1,1]){A(L,Bx(.7,.75,1.9),c.d,s*.85,.4,0);for(const z of[-.7,0,.7])A(L,Cy(.34,.34,.78,8),c.b,s*.85,.38,z,0,0,Math.PI/2);}A(L,Bx(1.9,.3,1.3),c.b,0,.95,0);return L;}},
  {id:'spider',set:'b',n:'거미 다리',d:'다리가 네 개! 조금 더 빨라요',hp:15,spd:.08,lock:2,top:1.15,build(c){const L=new THREE.Group();A(L,Bx(1.3,.35,.9),c.d,0,1.0,0);
@@ -259,8 +282,9 @@ const BACKS=[
  {id:'none',n:'없음',d:'가볍고 체력이 조금 올라요',hp:25,lock:0,build(){return new THREE.Group();}},
  {id:'jet',set:'t',n:'제트 부스터',d:'특수: 순식간에 피해요 (잠깐 무적)',spd:.05,lock:0,sp:{n:'순간 회피',cd:3.5},build(c){const g=new THREE.Group();g.userData.fl=[];
   for(const s of[-1,1]){A(g,Cy(.2,.24,.9,8),c.d,s*.38,.1,-.2);A(g,Cy(.26,.2,.14,8),c.b,s*.38,-.4,-.2);g.userData.fl.push(A(g,Kn(.16,.7,6),c.g,s*.38,-.85,-.2,Math.PI));}return g;}},
- {id:'missile',set:'t',n:'미사일 포드',d:'특수: 미사일 3발을 날려요',atk:.05,lock:3,sp:{n:'미사일',cd:6},build(c){const g=new THREE.Group();const P=new THREE.Group();P.rotation.x=-.5;P.position.set(0,.3,-.2);g.add(P);A(P,Bx(1.3,.7,.5),c.d);
-  for(const x of[-.4,0,.4])for(const y of[-.17,.17]){A(P,Cy(.1,.1,.4,6),c.m,x,y,.28,Math.PI/2);A(P,Kn(.1,.25,6),c.g,x,y,.53,Math.PI/2);}return g;}},
+ {id:'missile',set:'t',n:'미사일 포드',d:'특수: 미사일 3발을 날려요',atk:.05,lock:3,sp:{n:'미사일',cd:6},build(c){const g=new THREE.Group();const P=new THREE.Group();P.rotation.x=-.5;P.position.set(0,.3,-.2);g.add(P);A(P,Bx(1.36,.8,.6),c.b);A(P,Bx(1.4,.1,.64),c.d,0,.42,0);A(P,Bx(1.4,.1,.64),c.d,0,-.42,0);
+  for(const x of[-.34,.34])for(const y of[-.17,.17]){A(P,Bx(.58,.3,.1),c.k,x,y,.31);A(P,Cy(.1,.1,.3,8),c.m,x,y,.38,Math.PI/2);A(P,Kn(.09,.22,8),c.g,x,y,.55,Math.PI/2);}
+  bolts(P,c,[[.62,.34,.31],[-.62,.34,.31],[.62,-.34,.31],[-.62,-.34,.31]]);return g;}},
  {id:'spikes',set:'b',n:'가시 날개',d:'특수: 잠깐 피해를 줄이고 되돌려줘요',hp:20,lock:4,sp:{n:'가시 방어막',cd:9},build(c){const g=new THREE.Group();A(g,Bx(1.3,.25,.3),c.d,0,.0,-.15);
   for(let i=-2;i<=2;i++)A(g,Kn(.12,.95-Math.abs(i)*.1,5),c.m,i*.3,.55,-.3,-.3,0,-i*.18);return g;}}
 ];
