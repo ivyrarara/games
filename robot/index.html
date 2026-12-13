@@ -424,11 +424,11 @@ const DEF={head:'skull',torso:'plate',armL:'blade',armR:'cannon',legs:'walk',bac
 const SLOTK=['head','torso','armL','armR','legs','back'],SLOTN={head:'머리',torso:'몸통',armL:'왼팔',armR:'오른팔',legs:'다리',back:'등'};
 let Q=Object.assign({head:.5,torso:.5,armL:.5,armR:.5,legs:.5,back:.5},LS.get('q',{})),AL=Object.assign({head:.6,torso:.6,armL:.6,armR:.6,legs:.6,back:.6},LS.get('al',{}));
 const saveQ=()=>{LS.set('q',Q);LS.set('al',AL);}, mq=s=>(.55+.45*Q[s])*(1+.3*(lvOf(cfg[s])-1));
-const INV=LS.get('inv',{}),MAXLV=4,saveInv=()=>LS.set('inv',INV),
+const INV=LS.get('inv',{}),MAXLV=15,saveInv=()=>LS.set('inv',INV),
  allP=()=>CATS.filter((c,i)=>i!==3).flatMap(c=>c[2]).filter(p=>p.id!=='none'),
  ensureInv=()=>{allP().forEach(p=>{if(p.lock<=cleared&&!INV[p.id])INV[p.id]=[2,0,0,0];});saveInv();},
  lvOf=id=>{const c=INV[id];if(!c)return 1;for(let i=MAXLV-1;i>=0;i--)if(c[i]>0)return i+1;return 1;},
- mergeLv=id=>{const c=INV[id];if(!c)return -1;for(let i=0;i<MAXLV-1;i++)if(c[i]>=3)return i;return -1;},
+ mergeLv=id=>{const c=INV[id];if(!c||cleared>=15)return -1;for(let i=0;i<MAXLV-1;i++)if(c[i]>=3)return i;return -1;},
  dropParts=n=>{const L=allP().filter(p=>p.lock<=cleared),o=[];for(let i=0;i<n;i++){const p=L[Math.floor(Math.random()*L.length)];INV[p.id][0]++;o.push(p.n);}saveInv();return o;};
 let cleared=LS.get('cleared',0), cfg=Object.assign({},DEF,LS.get('cfg',{}));
 CATS.forEach(([k,,L])=>{const p=find(L,cfg[k]);if(p.lock>cleared)cfg[k]=DEF[k];});if(!GLOWS.some(x=>x[1]===cfg.glow))cfg.glow=DEF.glow;if(!COLORS.some(x=>x[1]===cfg.col))cfg.col=DEF.col;
@@ -652,7 +652,7 @@ function drawWork(){ensureInv();
   const s=stats(cfg);$('#sbn').textContent='속성: '+ELN[s.el]+(s.sb?'  ·  '+s.sb:'');$('#s1').style.width=Math.min(100,s.hp/3.4)+'%';$('#s2').style.width=Math.min(100,s.atk/1.7*100)+'%';$('#s3').style.width=Math.min(100,s.spd/1.35*100)+'%';$('#s4').style.width=Math.round(s.asm*100)+'%';$('#hint').textContent=CATS[tab][0]==='back'?'↔ 화면을 좌우로 끌어서 로봇을 돌려요! 등 쪽 자리에 조립해요':hintTxt;
 }
 function setCfg(){LS.set('cfg',cfg);showRobot();drawWork();}
-$('#desc').addEventListener('click',e=>{if(!e.target.closest('#mg'))return;const id=find(CATS[tab][2],cfg[CATS[tab][0]]).id,l=mergeLv(id);if(l<0)return;INV[id][l]-=3;INV[id][l+1]++;saveInv();sfx('win');setCfg();});
+$('#desc').addEventListener('click',e=>{if(!e.target.closest('#mg'))return;const id=find(CATS[tab][2],cfg[CATS[tab][0]]).id,l=mergeLv(id);if(l<0)return;INV[id][l]-=3;INV[id][l+1]=(INV[id][l+1]||0)+1;saveInv();sfx('win');setCfg();});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=+b.dataset.t;drawWork();}});
 let noClick=0,dg=null,gz=null;
 const hintTxt='부품을 끌어서 로봇의 빛나는 자리에 놓고, 볼트를 조여요! (탭하면 대충 조립돼요) · 화면을 끌면 로봇이 돌아가요';
