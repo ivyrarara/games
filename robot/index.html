@@ -442,11 +442,12 @@ $('#desc').addEventListener('click',e=>{if(!e.target.closest('#mg'))return;const
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=+b.dataset.t;drawWork();}});
 let noClick=0,dg=null,gz=null;
 const hintTxt='부품을 끌어서 로봇의 빛나는 자리에 놓고, 볼트를 조여요! (탭하면 대충 조립돼요) · 화면을 끌면 로봇이 돌아가요';
-function place(slot,id,a){cfg[slot]=id;AL[slot]=a;Q[slot]=.2*a;saveQ();LS.set('cfg',cfg);showRobot();drawWork();sfx('atk');fasten(slot);}
+let gzQ=[];
+function place(slot,id,a){if(gz)return;cfg[slot]=id;AL[slot]=a;Q[slot]=.2*a;saveQ();LS.set('cfg',cfg);showRobot();drawWork();sfx('atk');fasten(slot);}
 function fasten(slot){gz={slot,t0:performance.now()};$('#fz').classList.add('on');$('#fzt').textContent=SLOTN[slot]+' 볼트를 조여요! 흰 막대가 초록에 올 때 탭!';$('#fzr').textContent='';$('#fzbtn').style.display='';}
 const gzPos=()=>.5+.5*Math.sin((performance.now()-gz.t0)/1000*2.5-Math.PI/2);
 function fzHit(){if(!gz||gz.done)return;const d=Math.abs(gzPos()-.5),b=d<.18?1:d<.36?.85:.6,sl=gz.slot,q=Math.min(1,AL[sl]*b);gz.done=1;Q[sl]=Math.max(Q[sl],q);saveQ();sfx(b===1?'win':'block');
-  $('#fzr').textContent=(b===1?'완벽!':b>.7?'좋아요!':'헐거워요...')+'  '+Math.round(Q[sl]*100)+'%';$('#fzbtn').style.display='none';drawWork();setTimeout(()=>{$('#fz').classList.remove('on');gz=null;},800);}
+  $('#fzr').textContent=(b===1?'완벽!':b>.7?'좋아요!':'헐거워요...')+'  '+Math.round(Q[sl]*100)+'%';$('#fzbtn').style.display='none';drawWork();setTimeout(()=>{$('#fz').classList.remove('on');gz=null;if(gzQ.length)fasten(gzQ.shift());},800);}
 $('#fzbtn').addEventListener('pointerdown',e=>{e.preventDefault();fzHit();});$('#fz').addEventListener('pointerdown',e=>{if(e.target.id!=='fzbtn')fzHit();});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b||b.classList.contains('lk')||performance.now()<noClick)return;place(CATS[tab][0],b.dataset.id,.8);});
 $('#grid').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-id]');if(!b||b.classList.contains('lk')||mode!=='work')return;dg={b,id:b.dataset.id,x0:e.clientX,y0:e.clientY,on:false};});
@@ -462,7 +463,7 @@ $('#slots').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b&
 SLOTK.forEach(k=>{const d=document.createElement('div');d.className='slot';d.dataset.s=k;$('#slots').appendChild(d);});
 function updSlots(){if(!robot||!robot.userData.anc)return;robot.updateMatrixWorld(true);const a=robot.userData.anc;SLOTK.forEach(k=>{const el=$('#slots [data-s="'+k+'"]'),w=robot.localToWorld(a[k].clone()),[x,y]=scr(w);el.style.left=x+'px';el.style.top=y+'px';const q=Q[k];el.className='slot '+(q<.5?'lo':q<.85?'mid':'hi')+(el.classList.contains('hot')?' hot':'')+(el.classList.contains('dim')?' dim':'')+(w.z<robot.position.z-.35?' far':'');el.innerHTML=`<em>${SLOTN[k]}</em><b>${Math.round(q*100)}%</b>`;});}
 $('#cols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c)cfg.col=b.dataset.c;if(b.dataset.g)cfg.glow=b.dataset.g;setCfg();});
-$('#rand').addEventListener('click',()=>{SLOTK.forEach(k=>{AL[k]=.6;Q[k]=.35;});saveQ();CATS.forEach(([k,,L])=>{const ok=L.filter(p=>p.lock<=cleared);cfg[k]=ok[(Math.random()*ok.length)|0].id;});cfg.col=COLORS[(Math.random()*COLORS.length)|0][1];cfg.glow=GLOWS[(Math.random()*GLOWS.length)|0][1];setCfg();});
+$('#rand').addEventListener('click',()=>{if(gz)return;const old=Object.assign({},cfg);CATS.forEach(([k,,L])=>{const ok=L.filter(p=>p.lock<=cleared);cfg[k]=ok[(Math.random()*ok.length)|0].id;});gzQ=SLOTK.filter(k=>cfg[k]!==old[k]);gzQ.forEach(k=>{AL[k]=.6;Q[k]=.12;});saveQ();cfg.col=COLORS[(Math.random()*COLORS.length)|0][1];cfg.glow=GLOWS[(Math.random()*GLOWS.length)|0][1];setCfg();if(gzQ.length)fasten(gzQ.shift());});
 $('#go').addEventListener('click',()=>{sfx('atk');openMap();});
 
 
