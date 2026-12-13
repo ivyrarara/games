@@ -262,21 +262,21 @@ const ARMS=[
  {id:'hammer',set:'m',n:'파괴 망치',d:'아주 강하고 몬스터를 기절시켜요',lock:5,build(c){const [g,f]=armBase(c);A(f,Cy(.07,.07,1.3,6),c.d,0,0,.9,Math.PI/2);A(f,Bx(.9,.6,.6),c.b,0,0,1.65);A(f,Bx(.92,.14,.62),c.g,0,0,1.65);g.userData.tip=V(0,-.75,1.9);return g;}}
 ];
 const LEGS=[
- {id:'walk',set:'m',n:'두 다리',d:'걸어 다니는 기본 다리',hp:10,lock:0,top:1.2,build(c){const L=new THREE.Group();L.userData.leg=[];
-  for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.5,1.2,0);
-   A(l,Cy(.27,.27,.34,16),c.d,0,0,0,0,0,Math.PI/2);A(l,Bx(.5,.3,.62),c.b,0,-.12,.06);
-   A(l,Bx(.46,.72,.6),c.b,0,-.46,.12,-.3,0,0);A(l,Bx(.5,.5,.3),c.d,0,-.3,-.18,-.3,0,0);
-   A(l,Cy(.3,.3,.46,18),c.d,0,-.78,.3,0,0,Math.PI/2);A(l,Cy(.17,.17,.5,12),c.k,0,-.78,.3,0,0,Math.PI/2);
-   A(l,Bx(.5,.42,.12),c.b,s*.0,-.78,.6);chev(l,c,0,-.78,.665,.34);
-   hyd(l,c,V(s*.0,-.1,-.3),V(0,-.7,-.12),.045);
-   A(l,Bx(.34,.66,.36),c.b,0,-1.0,.0,.25,0,0);A(l,Bx(.4,.14,.42),c.d,0,-.62,.02);
-   A(l,Sp(.15,10,8),c.d,0,-1.28,-.06);A(l,Bx(.62,.14,.9),c.b,0,-1.17,.18);A(l,Bx(.56,.1,.3),c.k,0,-1.16,.66);A(l,Bx(.64,.06,.9),c.k,0,-1.23,.18);
-   bolts(l,c,[[.2,-.46,.46],[-.2,-.46,.46],[.2,-.78,.58],[-.2,-.78,.58]]);L.add(l);L.userData.leg.push(l);}return L;}},
- {id:'tread',set:'m',n:'캐터필러',d:'튼튼한 바퀴 다리. 체력이 올라요',hp:35,spd:-.05,lock:0,top:1.1,build(c){const L=new THREE.Group();
+ {id:'walk',set:'m',n:'두 다리',d:'걸어 다니는 기본 다리',hp:10,lock:0,top:2.0,build(c){const L=new THREE.Group();L.userData.leg=[];
+  for(const s of[-1,1]){const l=new THREE.Group();l.position.set(s*.55,2.0,0);
+   A(l,Cy(.28,.28,.36,16),c.d,0,0,0,0,0,Math.PI/2);A(l,Bx(.52,.3,.64),c.b,0,-.12,.06);
+   A(l,Bx(.48,.95,.6),c.b,0,-.62,.14,-.22,0,0);A(l,Bx(.52,.6,.3),c.d,0,-.45,-.2,-.22,0,0);A(l,Bx(.5,.16,.66),c.d,0,-.2,.1);
+   A(l,Cy(.32,.32,.48,18),c.d,0,-1.14,.36,0,0,Math.PI/2);A(l,Cy(.18,.18,.54,12),c.k,0,-1.14,.36,0,0,Math.PI/2);
+   A(l,Bx(.52,.46,.12),c.b,0,-1.14,.68);chev(l,c,0,-1.14,.745,.36);
+   hyd(l,c,V(0,-.15,-.32),V(0,-1.0,-.12),.05);
+   A(l,Bx(.34,.92,.38),c.b,0,-1.55,.0,.3,0,0);A(l,Bx(.42,.16,.44),c.d,0,-1.15,.1);A(l,Bx(.1,.6,.08),c.k,s*.2,-1.5,-.12,.3,0,0);
+   A(l,Sp(.16,10,8),c.d,0,-1.86,-.12);A(l,Bx(.64,.14,.96),c.b,0,-1.93,.16);A(l,Bx(.58,.1,.3),c.k,0,-1.92,.7);A(l,Bx(.66,.06,.96),c.k,0,-1.98,.16);
+   bolts(l,c,[[.2,-.62,.5],[-.2,-.62,.5],[.2,-1.14,.62],[-.2,-1.14,.62]]);L.add(l);L.userData.leg.push(l);}return L;}},
+ {id:'tread',set:'m',n:'캐터필러',d:'튼튼한 바퀴 다리. 체력이 올라요',hp:35,spd:-.05,lock:0,top:1.5,build(c){const L=new THREE.Group();L.scale.y=1.35;
   for(const s of[-1,1]){A(L,Bx(.7,.75,1.9),c.d,s*.85,.4,0);for(const z of[-.7,0,.7])A(L,Cy(.34,.34,.78,8),c.b,s*.85,.38,z,0,0,Math.PI/2);}A(L,Bx(1.9,.3,1.3),c.b,0,.95,0);return L;}},
- {id:'spider',set:'b',n:'거미 다리',d:'다리가 네 개! 조금 더 빨라요',hp:15,spd:.08,lock:2,top:1.15,build(c){const L=new THREE.Group();A(L,Bx(1.3,.35,.9),c.d,0,1.0,0);
+ {id:'spider',set:'b',n:'거미 다리',d:'다리가 네 개! 조금 더 빨라요',hp:15,spd:.08,lock:2,top:1.6,build(c){const L=new THREE.Group();L.scale.y=1.4;A(L,Bx(1.3,.35,.9),c.d,0,1.0,0);
   for(const sx of[-1,1])for(const sz of[-1,1]){const a=V(sx*.5,1,sz*.3),k=V(sx*1.15,1.5,sz*.9),f=V(sx*1.7,.06,sz*1.15);rod(L,a,k,.09,c.m);rod(L,k,f,.07,c.m);A(L,Sp(.1,5,4),c.g,k.x,k.y,k.z);}return L;}},
- {id:'hover',set:'t',n:'호버 디스크',d:'떠서 움직여요. 가장 빨라요',spd:.2,lock:4,top:1.0,build(c){const L=new THREE.Group();L.userData.hover=1;A(L,Cy(1.0,.7,.35,12),c.d,0,.8,0);A(L,Tr(.8,.06,6,16),c.g,0,.58,0,Math.PI/2);return L;}}
+ {id:'hover',set:'t',n:'호버 디스크',d:'떠서 움직여요. 가장 빨라요',spd:.2,lock:4,top:1.4,build(c){const L=new THREE.Group();L.scale.y=1.3;L.userData.hover=1;A(L,Cy(1.0,.7,.35,12),c.d,0,.8,0);A(L,Tr(.8,.06,6,16),c.g,0,.58,0,Math.PI/2);return L;}}
 ];
 const BACKS=[
  {id:'none',n:'없음',d:'가볍고 체력이 조금 올라요',hp:25,lock:0,build(){return new THREE.Group();}},
@@ -285,6 +285,14 @@ const BACKS=[
  {id:'missile',set:'t',n:'미사일 포드',d:'특수: 미사일 3발을 날려요',atk:.05,lock:3,sp:{n:'미사일',cd:6},build(c){const g=new THREE.Group();const P=new THREE.Group();P.rotation.x=-.5;P.position.set(0,.3,-.2);g.add(P);A(P,Bx(1.36,.8,.6),c.b);A(P,Bx(1.4,.1,.64),c.d,0,.42,0);A(P,Bx(1.4,.1,.64),c.d,0,-.42,0);
   for(const x of[-.34,.34])for(const y of[-.17,.17]){A(P,Bx(.58,.3,.1),c.k,x,y,.31);A(P,Cy(.1,.1,.3,8),c.m,x,y,.38,Math.PI/2);A(P,Kn(.09,.22,8),c.g,x,y,.55,Math.PI/2);}
   bolts(P,c,[[.62,.34,.31],[-.62,.34,.31],[.62,-.34,.31],[-.62,-.34,.31]]);return g;}},
+ {id:'bazooka',set:'m',n:'바주카포',d:'특수: 어깨 위에서 큰 포탄 한 방! (아주 강해요)',atk:.04,lock:2,sp:{n:'바주카',cd:7.5},build(c){const g=new THREE.Group();
+  const og=MS(0xe8741a,{metalness:.3,roughness:.5,flatShading:false}),dk=MS(0x1f2227,{metalness:.5,roughness:.45,flatShading:false}),yl=MS(0xf2c21a,{metalness:.2,roughness:.5,flatShading:false});
+  A(g,Bx(.46,.34,.5),dk,.52,.12,.05);A(g,Bx(.14,.55,.14),dk,.52,.5,-.12);A(g,Bx(.14,.5,.14),dk,.52,.45,.5);
+  const T=new THREE.Group();T.position.set(.52,.95,.35);T.rotation.x=Math.PI/2-.1;g.add(T);
+  A(T,Cy(.27,.27,2.6,18),og);for(const y of[-.9,-.2,.55,1.1]){A(T,Cy(.31,.31,.12,18),dk,0,y,0);}A(T,Cy(.29,.29,.1,18),yl,0,1.2,0);A(T,Cy(.29,.29,.1,18),yl,0,-1.0,0);
+  A(T,Cy(.34,.28,.34,18),dk,0,1.4,0);A(T,Cy(.36,.3,.32,18),dk,0,-1.4,0);A(T,Cy(.2,.14,.3,14),c.m,0,-1.6,0);
+  A(g,Bx(.18,.2,.5),dk,.52,1.3,.2);A(g,Sp(.09,8,6),c.g,.52,1.38,.46);A(g,Bx(.22,.22,.3),dk,.8,.95,.5);
+  bolts(g,c,[[.52,1.22,-.1],[.52,1.22,.5]]);return g;}},
  {id:'spikes',set:'b',n:'가시 날개',d:'특수: 잠깐 피해를 줄이고 되돌려줘요',hp:20,lock:4,sp:{n:'가시 방어막',cd:9},build(c){const g=new THREE.Group();A(g,Bx(1.3,.25,.3),c.d,0,.0,-.15);
   for(let i=-2;i<=2;i++)A(g,Kn(.12,.95-Math.abs(i)*.1,5),c.m,i*.3,.55,-.3,-.3,0,-i*.18);return g;}}
 ];
@@ -315,12 +323,12 @@ function buildRobot(cf){
   const lg=find(LEGS,cf.legs),to=find(TORSOS,cf.torso),hd=find(HEADS,cf.head),al=find(ARMS,cf.armL),ar=find(ARMS,cf.armR),bk=find(BACKS,cf.back);
   const legs=lg.build(c);R.add(legs);
   const tor=to.build(c);tor.position.y=lg.top;R.add(tor);
-  const head=hd.build(c);head.position.y=lg.top+to.h;R.add(head);
+  const head=hd.build(c);head.scale.setScalar(.72);head.position.y=lg.top+to.h;R.add(head);
   const sy=lg.top+to.h*.82,sx=to.w/2+.32;
   const armL=al.build(c);armL.position.set(-sx,sy,0);R.add(armL);
   const armR=ar.build(c);armR.position.set(sx,sy,0);R.add(armR);
   const back=bk.build(c);back.position.set(0,lg.top+to.h*.55,-to.dp/2-.12);R.add(back);
-  R.userData={legs,tor,head,armL,armR,back,bk,al,ar,H:lg.top+to.h+1,anc:{head:V(0,lg.top+to.h+.5,0),torso:V(0,lg.top+to.h*.5,0),armL:V(-sx,sy-.7,0),armR:V(sx,sy-.7,0),legs:V(0,lg.top*.5,0),back:V(0,lg.top+to.h*.55,-to.dp/2-.45)}};
+  R.userData={legs,tor,head,armL,armR,back,bk,al,ar,H:lg.top+to.h+1,anc:{head:V(0,lg.top+to.h+.38,0),torso:V(0,lg.top+to.h*.5,0),armL:V(-sx,sy-.7,0),armR:V(sx,sy-.7,0),legs:V(0,lg.top*.5,0),back:V(0,lg.top+to.h*.55,-to.dp/2-.45)}};
   return R;
 }
 
@@ -451,7 +459,7 @@ let rdg=null;
 stg.addEventListener('pointerdown',e=>{if(mode!=='work'||e.target.closest('.slot'))return;rdg={x:e.clientX,r:rotY};});
 addEventListener('pointermove',e=>{if(!rdg||mode!=='work')return;rotY=rdg.r+(e.clientX-rdg.x)*.013;lastDrag=performance.now();});
 addEventListener('pointerup',()=>{rdg=null;});addEventListener('pointercancel',()=>{rdg=null;});
-function showRobot(){if(robot)scene.remove(robot);robot=buildRobot(cfg);robot.rotation.y=rotY;robot.scale.setScalar(1.6);scene.add(robot);}
+function showRobot(){if(robot)scene.remove(robot);robot=buildRobot(cfg);robot.rotation.y=rotY;robot.scale.setScalar(1.38);scene.add(robot);}
 function drawWork(){ensureInv();
   const [k,,L]=CATS[tab];
   $('#tabs').innerHTML=CATS.map((c,i)=>`<button class="${i===tab?'on':''}" data-t="${i}">${c[1]}</button>`).join('');
@@ -549,7 +557,7 @@ function startBattle(si){
   const def=MONS[si],built=def.build(),holder=new THREE.Group();holder.add(built.g);holder.position.set(def.x,0,0);holder.rotation.y=-Math.PI/2+.35;scene.add(holder);
   mon={def,g:holder,mouth:built.mouth};
   {const sg=new THREE.Group(),k=def.h*.62;sg.add(new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshBasicMaterial({color:def.col,transparent:true,opacity:.26,side:THREE.DoubleSide,depthWrite:false})));sg.add(new THREE.Mesh(new THREE.SphereGeometry(1.01,12,8),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.35})));sg.scale.set(k*1.25,k,k*1.25);sg.position.set(0,def.h*.46,0);sg.visible=false;holder.add(sg);mon.sh=sg;}
-  robot=buildRobot(cfg);robot.position.set(HOME,0,0);robot.rotation.y=Math.PI/2-.4;robot.scale.setScalar(1.3);scene.add(robot);
+  robot=buildRobot(cfg);robot.position.set(HOME,0,0);robot.rotation.y=Math.PI/2-.4;robot.scale.setScalar(1.15);scene.add(robot);
   rim.color.setHex(def.col);
   const s=stats(cfg),W=find(ARMS,cfg.armL),W2=find(ARMS,cfg.armR),bk=find(BACKS,cfg.back);
   B={el:s.el,col:elHex(cfg.glow),si,def,ph:s.hp,pmax:s.hp,mh:def.hp,mmax:def.hp,atk:s.atk,spd:s.spd,bar:0,barUsed:false,en:100,shT:0,shOn:0,shC:null,rs:{L:null,R:null},cd:{L:0,R:0,S:0,G:0},cm:{L:1,R:1,S:1,G:1},guard:0,inv:0,shield:0,stun:0,ms:'idle',mt:1.6,a:null,over:false,tx:HOME,shake:0,t:0,bk};
@@ -576,7 +584,7 @@ function dealM(d,o={}){if(B.over)return;if(B.shOn>0){ftxt('막혔다!',aimM().ad
   ftxt(d+(em>1?' 약점!':em<1?' 약함':''),aimM().add(V(rnd(-.8,.8),rnd(0,1),1)),crit||em>1?'c':em<1?'m':'');flash(mon.g);later(.1,()=>unflash(mon.g));burst(aimM().add(V(-1.2,0,1)),B.col,8,3.5);B.mshk=.25;sfx('hit');
   if(o.stun&&B.mh>0){B.stun=1.0;if(B.ms==='tele'){B.ms='idle';B.mt=1.2;$('#warn').style.display='none';mon.g.scale.setScalar(1);}ftxt('기절!',aimM().add(V(0,2.5,1)),'m');}
   if(B.mh<=0)win();}
-const ICO={dome:`<svg class="ic" viewBox="0 0 24 24"><path d="M2 19C2 9 6.5 4 12 4s10 5 10 15z" fill-opacity=".9"/><path d="M7 19c0-5 2-9 5-10 3 1 5 5 5 10z" fill="#0005"/><rect x="1" y="19" width="22" height="3" rx="1.5"/></svg>`,blade:`<svg class="ic" viewBox="0 0 24 24"><path d="M21 2l1 1-1 5-10 10-3-3L19 3z"/><path d="M7.5 13.5l3 3-2 2-3-3z"/><path d="M5 17l2 2-3.5 3.5L1.5 20.5z"/><path d="M11 17l2-2 1 1-2 2z"/></svg>`,cannon:`<svg class="ic" viewBox="0 0 24 24"><rect x="1" y="9" width="15" height="6.5" rx="2"/><rect x="14" y="7" width="5" height="10.5" rx="1.2"/><rect x="19.5" y="9.5" width="3" height="5.5" rx="1"/><circle cx="7" cy="19" r="2.6"/><circle cx="14" cy="19" r="2.6"/></svg>`,claw:`<svg class="ic" viewBox="0 0 24 24"><path d="M4 3c4 4 6 9 4 19-3-6-5-13-4-19zM10 2c4 5 6 11 3 20-3-7-5-14-3-20zM16 3c4 4 5 10 2 19-3-6-4-13-2-19z"/></svg>`,saw:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1l2 3.5 4-1.2.4 4.2 4 1.6-2 3.7 2.6 3.3-3.6 2.2.2 4.2-4.2-.6L12 23l-1.4-3.2-4.2.6.2-4.2-3.6-2.2L5.6 10.6l-2-3.7 4-1.6.4-4.2 4 1.2z"/><circle cx="12" cy="12" r="3.4" fill="#0007"/></svg>`,hammer:`<svg class="ic" viewBox="0 0 24 24"><g transform="rotate(35 12 12)"><rect x="3" y="2" width="18" height="8.5" rx="1.5"/><rect x="10.3" y="10" width="3.4" height="13" rx="1.2"/></g></svg>`,jet:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1c4 3 5 8 4 13H8c-1-5 0-10 4-13z"/><path d="M8 13l-4 5 5-1zM16 13l4 5-5-1z"/><path d="M10.5 16h3l-1.5 7z"/><circle cx="12" cy="8" r="1.8" fill="#0007"/></svg>`,missile:`<svg class="ic" viewBox="0 0 24 24"><path d="M5 3l2.5 4.5V19h-5V7.5zM12 1l2.5 4.5V21h-5V5.5zM19 3l2.5 4.5V19h-5V7.5z"/></svg>`,spikes:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 0l2.4 6.5L21 4l-3 6.2L24 12l-6 1.8 3 6.2-6.6-2.5L12 24l-2.4-6.5L3 20l3-6.2L0 12l6-1.8L3 4l6.6 2.5z"/><circle cx="12" cy="12" r="3.4" fill="#0007"/></svg>`,guard:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1l9 3.2V12c0 5.4-4 9.2-9 11C7 21.2 3 17.4 3 12V4.2z"/><path d="M12 5v14c3-1.4 5.2-4 5.2-7V6.4z" fill="#0004"/></svg>`};
+const ICO={bazooka:`<svg class="ic" viewBox="0 0 24 24"><rect x="1" y="8" width="20" height="6.5" rx="3"/><rect x="18" y="6.5" width="4.5" height="9.5" rx="1.5"/><rect x="7" y="14" width="3" height="6" rx=".8"/><rect x="11" y="4.5" width="5" height="3" rx="1"/><circle cx="3" cy="11" r="1.6" fill="#0007"/></svg>`,dome:`<svg class="ic" viewBox="0 0 24 24"><path d="M2 19C2 9 6.5 4 12 4s10 5 10 15z" fill-opacity=".9"/><path d="M7 19c0-5 2-9 5-10 3 1 5 5 5 10z" fill="#0005"/><rect x="1" y="19" width="22" height="3" rx="1.5"/></svg>`,blade:`<svg class="ic" viewBox="0 0 24 24"><path d="M21 2l1 1-1 5-10 10-3-3L19 3z"/><path d="M7.5 13.5l3 3-2 2-3-3z"/><path d="M5 17l2 2-3.5 3.5L1.5 20.5z"/><path d="M11 17l2-2 1 1-2 2z"/></svg>`,cannon:`<svg class="ic" viewBox="0 0 24 24"><rect x="1" y="9" width="15" height="6.5" rx="2"/><rect x="14" y="7" width="5" height="10.5" rx="1.2"/><rect x="19.5" y="9.5" width="3" height="5.5" rx="1"/><circle cx="7" cy="19" r="2.6"/><circle cx="14" cy="19" r="2.6"/></svg>`,claw:`<svg class="ic" viewBox="0 0 24 24"><path d="M4 3c4 4 6 9 4 19-3-6-5-13-4-19zM10 2c4 5 6 11 3 20-3-7-5-14-3-20zM16 3c4 4 5 10 2 19-3-6-4-13-2-19z"/></svg>`,saw:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1l2 3.5 4-1.2.4 4.2 4 1.6-2 3.7 2.6 3.3-3.6 2.2.2 4.2-4.2-.6L12 23l-1.4-3.2-4.2.6.2-4.2-3.6-2.2L5.6 10.6l-2-3.7 4-1.6.4-4.2 4 1.2z"/><circle cx="12" cy="12" r="3.4" fill="#0007"/></svg>`,hammer:`<svg class="ic" viewBox="0 0 24 24"><g transform="rotate(35 12 12)"><rect x="3" y="2" width="18" height="8.5" rx="1.5"/><rect x="10.3" y="10" width="3.4" height="13" rx="1.2"/></g></svg>`,jet:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1c4 3 5 8 4 13H8c-1-5 0-10 4-13z"/><path d="M8 13l-4 5 5-1zM16 13l4 5-5-1z"/><path d="M10.5 16h3l-1.5 7z"/><circle cx="12" cy="8" r="1.8" fill="#0007"/></svg>`,missile:`<svg class="ic" viewBox="0 0 24 24"><path d="M5 3l2.5 4.5V19h-5V7.5zM12 1l2.5 4.5V21h-5V5.5zM19 3l2.5 4.5V19h-5V7.5z"/></svg>`,spikes:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 0l2.4 6.5L21 4l-3 6.2L24 12l-6 1.8 3 6.2-6.6-2.5L12 24l-2.4-6.5L3 20l3-6.2L0 12l6-1.8L3 4l6.6 2.5z"/><circle cx="12" cy="12" r="3.4" fill="#0007"/></svg>`,guard:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1l9 3.2V12c0 5.4-4 9.2-9 11C7 21.2 3 17.4 3 12V4.2z"/><path d="M12 5v14c3-1.4 5.2-4 5.2-7V6.4z" fill="#0004"/></svg>`};
 const TP=1.15,ECOST={blade:9,cannon:7,claw:16,saw:15,hammer:26};
 function noEn(){ftxt('에너지 부족!',aimP().add(V(0,2.3,0)),'m');sfx('warn');const e=$('#enP');e.classList.add('lo');setTimeout(()=>e.classList.remove('lo'),300);}
 function ringSc(k,now){if(B.rs[k]==null)return 1;return 1.55-1.2*(((now-B.rs[k])/1000%TP)/TP);}
@@ -590,6 +598,7 @@ function useArm(side){if(!B||B.over||B.cd[side]>0)return;if(B.en<B.cost[side]){n
 function useSpecial(){if(!B||B.over||B.cd.S>0||!B.bk.sp)return;if(B.en<B.cost.S){noEn();return;}B.en-=B.cost.S;const id=B.bk.id;B.cd.S=B.cm.S=B.bk.sp.cd*(1.45-.45*Q.back);
   if(id==='jet'){B.inv=.9;sfx('boom');B.tx=HOME-1.8;B.back=.45;burst(robot.position.clone().setY(1),0x6fd0ff,16,5);ftxt('회피!',aimP().add(V(0,1.4,0)),'m');}
   else if(id==='missile'){for(let i=0;i<3;i++)later(i*.18,()=>{if(B.over)return;sfx('shoot');const f=wpos(robot.userData.back,V(rnd(-.4,.4),.7,-.4));projectile(f,aimM().add(V(rnd(-.5,.5),rnd(-.6,.8),0)),{c:B.col,r:.24,d:.55,arc:3.5,hit:()=>dealM(15*mq('back'),{})});});}
+  else if(id==='bazooka'){sfx('boom');shk(.35);const f=wpos(robot.userData.back,V(.52,1.35,1.6));burst(f,0xffb040,14,5);projectile(f,aimM(),{c:0xff9a1a,r:.42,d:.7,arc:1.8,hit:()=>{if(B.over)return;burst(aimM().add(V(-1.2,0,1)),0xff6a00,24,7);shk(.5);dealM(70*mq('back'),{stun:.5});}});}
   else if(id==='spikes'){B.shield=3.6;sfx('block');}
 }
 const BARD=3.5;let bsh=null;
