@@ -79,6 +79,16 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .sc.cl{border-color:#ffd54a}
 .sc button{margin-top:1.2vmin;border:0;border-radius:2.4vmin;background:var(--red);font-size:3.4vmin;padding:1vmin 3vmin;box-shadow:0 .5vmin 0 #6b0e10}
 .bk{display:block;margin:2.4vmin auto 0;border:.35vmin solid var(--ln);background:#251a2d;border-radius:3vmin;font-size:3vmin;padding:1vmin 3vmin}
+#mw{display:flex;gap:2vmin;align-items:center;max-width:170vmin;margin:0 auto}
+#map{flex:1.7;min-width:0;border:.5vmin solid var(--ln);border-radius:3vmin;overflow:hidden;background:radial-gradient(#2a1830,#120a18)}
+#map svg{display:block;width:100%;height:auto}
+#map g.nd{cursor:pointer}
+#mi{flex:1;min-width:0;border:.5vmin solid var(--ln);border-radius:3vmin;background:linear-gradient(#2a1830,#150c1b);padding:2.2vmin;text-align:center;font-size:3vmin}
+#mi .nm{font-size:4.2vmin;margin:.4vmin 0}#mi .n{font-size:2.5vmin;opacity:.85;margin:.4vmin 0}#mi .sk{color:#ff5a4a;font-size:3.4vmin}
+#mi button{margin-top:1.2vmin;border:0;border-radius:2.6vmin;background:var(--red);font-size:4vmin;padding:1.2vmin 4vmin;box-shadow:0 .6vmin 0 #6b0e10}
+@media(orientation:portrait){#mw{flex-direction:column}#map{width:100%;flex:none}#mi{width:100%}}
+#mk{transition:transform .9s cubic-bezier(.5,0,.3,1)}
+@keyframes pr{to{r:11;opacity:0}}
 /* 전투 */
 #hud{position:absolute;inset:0;pointer-events:none;display:none;z-index:4}
 #app[data-m=battle] #hud{display:block}
@@ -142,7 +152,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div id="cols"><div class="sw" id="swb"><span>몸</span></div><div class="sw" id="swg"><span>빛</span></div></div>
     <div id="wbtn"><button id="rand">랜덤</button><button id="go">⚔ 싸우러 가기</button></div>
   </div>
-  <div id="stages"><h1>어떤 몬스터와 싸울까?</h1><div id="sl"></div><button class="bk" id="sback">← 공방으로</button></div>
+  <div id="stages"><h1>몬스터 지도</h1><div id="mw"><div id="map"></div><div id="mi"></div></div><button class="bk" id="sback">← 공방으로</button></div>
   <div id="res"></div>
 </div>
 <script src="three.min.js"></script>
@@ -366,10 +376,29 @@ $('#go').addEventListener('click',()=>{sfx('atk');drawStages();setMode('stages')
 
 
 /* ================= 스테이지 ================= */
+const NODES=[[16,66],[46,30],[78,62],[110,26],[142,58]];
+let selN=0,mapAnim=null;
+const NICO=[
+ `<path d="M-9 4L-5 -6L-1 4ZM-2 5L3 -8L8 5ZM5 4L8 -3L11 4Z" fill="#3c8a45"/><circle cx="0" cy="6" r="1.2" fill="#ff2a2a"/>`,
+ `<path d="M-9 6V-1Q0 -12 9 -1V6Z" fill="#4a4358"/><path d="M-4 6V1Q0 -4 4 1V6Z" fill="#0b0710"/><circle cx="-1.4" cy="3" r=".9" fill="#ff2a4a"/><circle cx="1.4" cy="3" r=".9" fill="#ff2a4a"/>`,
+ `<path d="M-10 6L-3 -8H3L10 6Z" fill="#5a3a30"/><path d="M-3 -8L-5 -5H5L3 -8Z" fill="#ff7a1a"/><path d="M0 -5V3M-3 0L0 2" stroke="#ff7a1a" stroke-width="1.2" fill="none"/>`,
+ `<path d="M-11 6L-4 -4L0 -1L5 -9L11 6Z" fill="#6a2020"/><path d="M5 -9L3 -4H7Z" fill="#fff"/><circle cx="1" cy="1" r="1.1" fill="#ffc01a"/><circle cx="4" cy="1" r="1.1" fill="#ffc01a"/>`,
+ `<path d="M-9 6V-3L-5 -6L-1 -3L3 -6L7 -3L9 6Z" fill="#2a2038"/><circle cx="0" cy="-1" r="4.5" fill="#d8d0bc"/><circle cx="-1.8" cy="-1.5" r="1.2" fill="#ff2a6a"/><circle cx="1.8" cy="-1.5" r="1.2" fill="#ff2a6a"/><path d="M-3 2H3" stroke="#2a2038" stroke-width="1"/>`
+];
 function drawStages(){
-  $('#sl').innerHTML=MONS.map((m,i)=>{const lk=i>cleared,cl=i<cleared;return `<div class="sc${lk?' lk':''}${cl?' cl':''}"><div class="n">${i+1}번째</div><div class="nm">${lk?'???':m.n}</div><div class="sk">${'☠'.repeat(i+1)}</div>${lk?'':`<div class="n">약점 <b style="color:#ffd54a">${ELN[m.weak]}</b> · 내성 ${ELN[m.res]}</div><div class="n" style="color:${stats(cfg).el===m.weak?'#7dffb0':stats(cfg).el===m.res?'#ff8a7a':'#fff9'}">내 속성 ${ELN[stats(cfg).el]}: ${stats(cfg).el===m.weak?'약점 공격!':stats(cfg).el===m.res?'효과 약함':'보통'}</div>`}${lk?'<div class="n">앞 몬스터를 먼저 이겨요</div>':`<button data-s="${i}">${cl?'다시 싸우기':'도전!'}</button>`}${cl?'<div class="n" style="color:#ffd54a">처치 완료 ★</div>':''}</div>`;}).join('');
+  const st=stats(cfg),cur=Math.min(cleared,MONS.length-1);
+  if(mapAnim){selN=mapAnim[1];}else if(selN>cleared||selN>=MONS.length)selN=cur;
+  const segs=NODES.slice(0,-1).map((a,i)=>{const b=NODES[i+1],mx=(a[0]+b[0])/2;return `<path d="M${a[0]} ${a[1]}C${mx} ${a[1]} ${mx} ${b[1]} ${b[0]} ${b[1]}" fill="none" stroke="${i<cleared?'#ffd54a':'#5a4a66'}" stroke-width="${i<cleared?2.2:1.6}" ${i<cleared?'':'stroke-dasharray="3 3"'} stroke-linecap="round"/>`;}).join('');
+  const nodes=NODES.map((n,i)=>{const lk=i>cleared,cl=i<cleared,c=i===cleared;return `<g class="nd" data-n="${i}" transform="translate(${n[0]} ${n[1]})" opacity="${lk?.5:1}">${c?`<circle r="9" fill="none" stroke="#ff5a4a" stroke-width="1.2"><animate attributeName="r" values="9;13" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.2s" repeatCount="indefinite"/></circle>`:''}<circle r="10" fill="${i===selN?'#4a1d22':'#1a1220'}" stroke="${cl?'#ffd54a':i===selN?'#ff8a7a':'#6a5a76'}" stroke-width="${i===selN?1.8:1.2}"/><g ${lk?'style="filter:grayscale(1)"':''}>${NICO[i]}</g>${cl?'<text y="-12.5" text-anchor="middle" font-size="6" fill="#ffd54a">★</text>':''}${lk?'<text y="3" text-anchor="middle" font-size="9" fill="#fff" opacity=".9">?</text>':''}<text y="17" text-anchor="middle" font-size="4.4" fill="#fff" style="font-family:var(--f)">${lk?'???':MONS[i].n}</text></g>`;}).join('');
+  const from=mapAnim?mapAnim[0]:cur,to=mapAnim?mapAnim[1]:cur;
+  $('#map').innerHTML=`<svg viewBox="0 0 160 84" xmlns="http://www.w3.org/2000/svg">${segs}${nodes}<g id="mk" style="transform:translate(${NODES[from][0]}px,${NODES[from][1]-13}px)"><rect x="-4" y="-4" width="8" height="7" rx="1.5" fill="#6a7284" stroke="#fff" stroke-width=".6"/><rect x="-2.6" y="-1.8" width="1.8" height="1.6" fill="#ff2a2a"/><rect x=".8" y="-1.8" width="1.8" height="1.6" fill="#ff2a2a"/><path d="M-3 -4L-4 -7L-1.5 -4ZM3 -4L4 -7L1.5 -4Z" fill="#aab0ba"/></g></svg>`;
+  if(mapAnim){const t=to;setTimeout(()=>{const mk=$('#mk');if(mk)mk.style.transform=`translate(${NODES[t][0]}px,${NODES[t][1]-13}px)`;},600);mapAnim=null;}
+  drawInfo(st);
 }
-$('#sl').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)startBattle(+b.dataset.s);});
+function drawInfo(st){const m=MONS[selN],lk=selN>cleared,cl=selN<cleared;st=st||stats(cfg);
+  $('#mi').innerHTML=lk?`<div class="n">${selN+1}번째</div><div class="nm">???</div><div class="n">앞 몬스터를 먼저 이겨요</div>`:`<div class="n">${selN+1}번째 ${cl?'· 처치 완료 ★':''}</div><div class="nm">${m.n}</div><div class="sk">${'☠'.repeat(selN+1)}</div><div class="n">약점 <b style="color:#ffd54a">${ELN[m.weak]}</b> · 내성 ${ELN[m.res]}</div><div class="n" style="color:${st.el===m.weak?'#7dffb0':st.el===m.res?'#ff8a7a':'#fff9'}">내 속성 ${ELN[st.el]}: ${st.el===m.weak?'약점 공격!':st.el===m.res?'효과 약함':'보통'}</div><button data-s="${selN}">${cl?'다시 싸우기':'싸우러 가기!'}</button>`;}
+$('#map').addEventListener('click',e=>{const n=e.target.closest('[data-n]');if(!n)return;selN=+n.dataset.n;sfx('block');drawStages();});
+$('#mi').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)startBattle(+b.dataset.s);});
 $('#sback').addEventListener('click',()=>{setMode('work');});
 
 /* ================= 전투 ================= */
@@ -442,12 +471,12 @@ const shk=v=>{if(B)B.shake=Math.max(B.shake,v);};
 function win(){if(B.over)return;B.over=true;$('#warn').style.display='none';unflash(mon.g);mon.g.scale.setScalar(1);mon.g.rotation.z=0;sfx('boom');shk(.8);
   const g=mon.g;for(let i=0;i<5;i++)later(i*.18,()=>burst(g.position.clone().add(V(rnd(-2,2),rnd(.5,mon.def.h),rnd(-1,1))),i%2?0xffb040:mon.def.col,14,6));
   later(.5,()=>T(1,p=>{g.position.y=-mon.def.h*.9*p;g.scale.setScalar(1-.35*p);}));
-  later(1.9,()=>{const first=B.si>=cleared;if(first){cleared=B.si+1;LS.set('cleared',cleared);}
+  later(1.9,()=>{const first=B.si>=cleared;if(first){mapAnim=[B.si,Math.min(B.si+1,MONS.length-1)];cleared=B.si+1;LS.set('cleared',cleared);}
     const nw=[];CATS.forEach(([k,,L],ci)=>{if(ci===3)return;L.forEach(p=>{if(first&&p.lock===B.si+1)nw.push(p.n);});});
     sfx('win');showRes(true,nw);});}
 function lose(){if(B.over)return;B.over=true;$('#warn').style.display='none';sfx('boom');shk(.7);burst(aimP(),0xff8a1f,24,6);T(.7,p=>{robot.rotation.z=1.4*p;robot.position.y=-.3*p;});later(1.4,()=>showRes(false,[]));}
 function showRes(w,nw){const r=$('#res'),last=B.si>=MONS.length-1;
-  r.innerHTML=`<h2 class="${w?'w':'l'}">${w?'승리!':'패배...'}</h2><p>${w?`${B.def.n}을(를) 쓰러뜨렸어요!`:'로봇이 부서졌어요. 파츠를 바꿔서 다시 도전해요!'}</p>${nw.length?`<p class="rw">새 파츠 획득: ${nw.join(', ')}</p>`:''}<div class="bs">${w&&!last?'<button class="pr" data-r="next">다음 몬스터</button>':''}${!w?'<button class="pr" data-r="again">다시 도전</button>':''}<button data-r="work">공방으로</button><button data-r="list">몬스터 고르기</button></div>`;
+  r.innerHTML=`<h2 class="${w?'w':'l'}">${w?'승리!':'패배...'}</h2><p>${w?`${B.def.n}을(를) 쓰러뜨렸어요!`:'로봇이 부서졌어요. 파츠를 바꿔서 다시 도전해요!'}</p>${nw.length?`<p class="rw">새 파츠 획득: ${nw.join(', ')}</p>`:''}<div class="bs">${w&&!last?'<button class="pr" data-r="next">다음 몬스터</button>':''}${!w?'<button class="pr" data-r="again">다시 도전</button>':''}<button data-r="work">공방으로</button><button data-r="list">지도로</button></div>`;
   r.classList.add('on');}
 $('#res').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r,si=B?B.si:0;$('#res').classList.remove('on');
   if(k==='next')startBattle(Math.min(MONS.length-1,si+1));else if(k==='again')startBattle(si);else{endBattle();if(k==='work'){setMode('work');showRobot();drawWork();}else{drawStages();setMode('stages');}}});
