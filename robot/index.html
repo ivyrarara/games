@@ -61,7 +61,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #fz.on{display:block}
 #fzt{font-size:4vmin;margin-bottom:1.6vmin}
 .fzb{position:relative;height:5vmin;border-radius:2.5vmin;background:#3a2a46;overflow:hidden}
-.fzb i{position:absolute;top:0;bottom:0}.fzb .y{left:26%;right:26%;background:#8a7a1a}.fzb .g{left:39%;right:39%;background:#2fbf5a}
+.fzb i{position:absolute;top:0;bottom:0}.fzb .y{left:14%;right:14%;background:#8a7a1a}.fzb .g{left:32%;right:32%;background:#2fbf5a}
 .fzb b{position:absolute;top:-.6vmin;bottom:-.6vmin;width:1.4vmin;margin-left:-.7vmin;background:#fff;border-radius:1vmin;box-shadow:0 0 1.4vmin #fff}
 #fzbtn{margin-top:2vmin;border:0;border-radius:2.6vmin;background:linear-gradient(#ff4a38,#c01a1a);font-size:4.4vmin;padding:1.4vmin 8vmin;box-shadow:0 .6vmin 0 #6b0e10}
 #fzr{margin-top:1.2vmin;font-size:4.2vmin;min-height:5vmin;color:#ffd54a}
@@ -438,19 +438,19 @@ let noClick=0,dg=null,gz=null;
 const hintTxt='부품을 끌어서 로봇의 빛나는 자리에 놓고, 볼트를 조여요! (탭하면 대충 조립돼요)';
 function place(slot,id,a){cfg[slot]=id;AL[slot]=a;Q[slot]=.2*a;saveQ();LS.set('cfg',cfg);showRobot();drawWork();sfx('atk');fasten(slot);}
 function fasten(slot){gz={slot,t0:performance.now()};$('#fz').classList.add('on');$('#fzt').textContent=SLOTN[slot]+' 볼트를 조여요! 흰 막대가 초록에 올 때 탭!';$('#fzr').textContent='';$('#fzbtn').style.display='';}
-const gzPos=()=>.5+.5*Math.sin((performance.now()-gz.t0)/1000*3.6-Math.PI/2);
-function fzHit(){if(!gz||gz.done)return;const d=Math.abs(gzPos()-.5),b=d<.11?1:d<.24?.75:.45,sl=gz.slot,q=Math.min(1,AL[sl]*b);gz.done=1;Q[sl]=Math.max(Q[sl],q);saveQ();sfx(b===1?'win':'block');
+const gzPos=()=>.5+.5*Math.sin((performance.now()-gz.t0)/1000*2.5-Math.PI/2);
+function fzHit(){if(!gz||gz.done)return;const d=Math.abs(gzPos()-.5),b=d<.18?1:d<.36?.85:.6,sl=gz.slot,q=Math.min(1,AL[sl]*b);gz.done=1;Q[sl]=Math.max(Q[sl],q);saveQ();sfx(b===1?'win':'block');
   $('#fzr').textContent=(b===1?'완벽!':b>.7?'좋아요!':'헐거워요...')+'  '+Math.round(Q[sl]*100)+'%';$('#fzbtn').style.display='none';drawWork();setTimeout(()=>{$('#fz').classList.remove('on');gz=null;},800);}
 $('#fzbtn').addEventListener('pointerdown',e=>{e.preventDefault();fzHit();});$('#fz').addEventListener('pointerdown',e=>{if(e.target.id!=='fzbtn')fzHit();});
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b||b.classList.contains('lk')||performance.now()<noClick)return;place(CATS[tab][0],b.dataset.id,.6);});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b||b.classList.contains('lk')||performance.now()<noClick)return;place(CATS[tab][0],b.dataset.id,.8);});
 $('#grid').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-id]');if(!b||b.classList.contains('lk')||mode!=='work')return;dg={b,id:b.dataset.id,x0:e.clientX,y0:e.clientY,on:false};});
 function slotC(k){const el=$('#slots [data-s="'+k+'"]');if(!el)return null;const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
 addEventListener('pointermove',e=>{if(!dg)return;
   if(!dg.on){const dx=e.clientX-dg.x0,dy=e.clientY-dg.y0,port=innerHeight>innerWidth;if(port?(dy<-12&&-dy>Math.abs(dx)):(dx<-12&&-dx>Math.abs(dy))){dg.on=true;const g=$('#gh');g.textContent=dg.b.childNodes[0].textContent;g.style.display='block';const cat=CATS[tab][0];document.querySelectorAll('.slot').forEach(x=>{x.classList.toggle('hot',x.dataset.s===cat);x.classList.toggle('dim',x.dataset.s!==cat);});}}
   if(dg.on){const g=$('#gh');g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';}});
 function endDrag(e,ok){if(!dg)return;const d=dg;dg=null;if(!d.on)return;noClick=performance.now()+450;$('#gh').style.display='none';document.querySelectorAll('.slot').forEach(x=>x.classList.remove('hot','dim'));
-  if(!ok)return;const cat=CATS[tab][0],R=Math.min(innerWidth,innerHeight)*.13;let best=null,bd=1e9;SLOTK.forEach(k=>{const c=slotC(k);if(!c)return;const dd=Math.hypot(e.clientX-c[0],e.clientY-c[1]);if(dd<bd){bd=dd;best=k;}});
-  if(best===cat&&bd<=R)place(cat,d.id,Math.max(.5,1-.5*bd/R));else if(bd<=R){sfx('hit');$('#hint').textContent='여긴 '+SLOTN[best]+' 자리예요! 맞는 자리에 놓아요.';setTimeout(()=>$('#hint').textContent=hintTxt,1800);}}
+  if(!ok)return;const cat=CATS[tab][0],R=Math.min(innerWidth,innerHeight)*.2;let best=null,bd=1e9;SLOTK.forEach(k=>{const c=slotC(k);if(!c)return;const dd=Math.hypot(e.clientX-c[0],e.clientY-c[1]);if(dd<bd){bd=dd;best=k;}});
+  if(best===cat&&bd<=R)place(cat,d.id,Math.max(.75,1-.25*bd/R));else if(bd<=R){sfx('hit');$('#hint').textContent='여긴 '+SLOTN[best]+' 자리예요! 맞는 자리에 놓아요.';setTimeout(()=>$('#hint').textContent=hintTxt,1800);}}
 addEventListener('pointerup',e=>endDrag(e,true));addEventListener('pointercancel',e=>endDrag(e,false));
 $('#slots').addEventListener('click',e=>{const b=e.target.closest('.slot');if(b&&!gz)fasten(b.dataset.s);});
 SLOTK.forEach(k=>{const d=document.createElement('div');d.className='slot';d.dataset.s=k;$('#slots').appendChild(d);});
