@@ -255,7 +255,7 @@ const TE=new THREE.Group();TE.visible=false;scene.add(TE);
 TG=DUNG;
 const ENVS=[FO,DUNG,TE],THEMES=[{bg:0x2d3330},{bg:0x34312f},{bg:0x3e434b}];let curEnv=1;
 (function desat(){const seen=new Set(),hs={};ENVS.forEach(G=>G.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
-  if(m.isLineBasicMaterial){m.color.setHex(0xe6e8e6);m.opacity=Math.min(1,(m.opacity||1)*1.7+.12);m.transparent=true;}
+  if(m.isLineBasicMaterial){m.color.setHex(0xe6e8e6);m.opacity=Math.min(1,(m.opacity||1)*1.05+.02);m.transparent=true;}
   else if(m.color){m.color.getHSL(hs);const std=m.isMeshStandardMaterial;m.color.setHSL(hs.h,hs.s*(std?.1:.22),std?hs.l*.78:hs.l*.9);if(m.map)m.bumpScale=.08;}});}));})();
 
 
