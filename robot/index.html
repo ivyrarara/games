@@ -488,7 +488,7 @@ let gzQ=[];
 function place(slot,id,a){if(gz)return;cfg[slot]=id;AL[slot]=a;Q[slot]=.2*a;saveQ();LS.set('cfg',cfg);showRobot();drawWork();sfx('atk');fasten(slot);}
 function fasten(slot){gz={slot,t0:performance.now()};$('#fz').classList.add('on');$('#fzt').textContent=SLOTN[slot]+' 볼트를 조여요! 흰 막대가 초록에 올 때 탭!';$('#fzr').textContent='';$('#fzbtn').style.display='';}
 const gzPos=()=>.5+.5*Math.sin((performance.now()-gz.t0)/1000*2.5-Math.PI/2);
-function fzHit(){if(!gz||gz.done)return;const d=Math.abs(gzPos()-.5),b=d<.18?1:d<.36?.85:.6,sl=gz.slot,q=Math.min(1,AL[sl]*b);gz.done=1;Q[sl]=Math.max(Q[sl],q);saveQ();sfx(b===1?'win':'block');
+function fzHit(){if(!gz||gz.done)return;const d=Math.abs(gzPos()-.5),b=d<.18?1:d<.36?.85:.6,sl=gz.slot,q=b===1?1:Math.min(1,AL[sl]*b);gz.done=1;Q[sl]=Math.max(Q[sl],q);saveQ();sfx(b===1?'win':'block');
   $('#fzr').textContent=(b===1?'완벽!':b>.7?'좋아요!':'헐거워요...')+'  '+Math.round(Q[sl]*100)+'%';$('#fzbtn').style.display='none';drawWork();setTimeout(()=>{$('#fz').classList.remove('on');gz=null;if(gzQ.length)fasten(gzQ.shift());},800);}
 $('#fzbtn').addEventListener('pointerdown',e=>{e.preventDefault();fzHit();});$('#fz').addEventListener('pointerdown',e=>{if(e.target.id!=='fzbtn')fzHit();});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b||b.classList.contains('lk')||performance.now()<noClick)return;place(CATS[tab][0],b.dataset.id,.8);});
