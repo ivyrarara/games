@@ -79,7 +79,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .sc.cl{border-color:#ffd54a}
 .sc button{margin-top:1.2vmin;border:0;border-radius:2.4vmin;background:var(--red);font-size:3.4vmin;padding:1vmin 3vmin;box-shadow:0 .5vmin 0 #6b0e10}
 .bk{display:block;margin:2.4vmin auto 0;border:.35vmin solid var(--ln);background:#251a2d;border-radius:3vmin;font-size:3vmin;padding:1vmin 3vmin}
-#mt{display:flex;gap:1.6vmin;justify-content:center;margin:0 0 1.6vmin}#mt button{border:.4vmin solid #8a6a3a;border-radius:1.4vmin;background:#e9d3a0;color:#4a2f16;font-size:3vmin;padding:.8vmin 2.4vmin;transform:rotate(-1.2deg);box-shadow:0 .5vmin 0 #5a3a1a}#mt button:nth-child(2){transform:rotate(1.2deg)}#mt button.on{background:#fff0c4;border-color:#3b9a96;transform:scale(1.06)}#mt button.lk{opacity:.5;filter:grayscale(.6)}#mt small{opacity:.7;font-size:.8em}
+#mt{display:flex;flex-wrap:wrap;gap:1.6vmin;justify-content:center;margin:0 0 1.6vmin}#mt button{border:.4vmin solid #8a6a3a;border-radius:1.4vmin;background:#e9d3a0;color:#4a2f16;font-size:3vmin;padding:.8vmin 2.4vmin;transform:rotate(-1.2deg);box-shadow:0 .5vmin 0 #5a3a1a}#mt button:nth-child(2){transform:rotate(1.2deg)}#mt button:nth-child(3){transform:rotate(-.8deg)}#mt button.on{background:#fff0c4;border-color:#3b9a96;transform:scale(1.06)}#mt button.lk{opacity:.5;filter:grayscale(.6)}#mt small{opacity:.7;font-size:.8em}
 #mw{display:flex;gap:2vmin;align-items:center;max-width:170vmin;margin:0 auto}
 #map{flex:1.7;min-width:0;border:.5vmin solid var(--ln);border-radius:3vmin;overflow:hidden;background:radial-gradient(#f1deb0,#d9b87a 70%,#b98f55);box-shadow:inset 0 0 6vmin #8a5a2a}
 #map svg{display:block;width:100%;height:auto}
@@ -344,7 +344,39 @@ const MONS=[
     rod(g,V(s*1.2,4.6,.1),V(s*2.2,3.8,1.0),.28,bk,6);rod(g,V(s*2.2,3.8,1.0),V(s*2.6,3.0,1.9),.22,bk,6);for(let i=0;i<3;i++)A(g,Kn(.07,.6,4),gl,s*(2.6+(i-1)*.18),2.6,2.1,Math.PI/2+.4);
     const w=new THREE.Mesh(wingGeo(s),wm);w.position.set(s*.5,4.2,-.5);w.scale.setScalar(1.15);g.add(w);}
    for(let i=0;i<5;i++){const a=(i/4-.5)*Math.PI*.9;A(g,Kn(.14,.55,4),gd,Math.sin(a)*.55,6.3+Math.cos(a)*.15,.3);}A(g,Sp(.35,8,6),gl,0,4.5,.65);
-   g.scale.setScalar(.72);return {g,mouth:V(0,5.5,1.2).multiplyScalar(.72)};}}
+   g.scale.setScalar(.72);return {g,mouth:V(0,5.5,1.2).multiplyScalar(.72)};}},
+ {n:'유령 기사',weak:'fire',res:'poison',hp:2800,reach:3.3,h:5.4,x:4.4,col:0x7ad0ff,gap:[.8,1.3],float:1,atks:[{k:'melee',tele:1.1,dmg:36},{k:'proj',tele:1.2,dmg:30,pc:0x7ad0ff,ps:.8},{k:'melee',tele:1.5,dmg:46},{k:'proj',tele:1.7,dmg:40,pc:0xcfe8ff,ps:.9}],
+  build(){const g=new THREE.Group(),ar=MS(0x3a4a68,{metalness:.5,roughness:.5}),gh=MS(0x5a7ab8,{transparent:true,opacity:.7}),gl=GL(0x7ad0ff),gd=MS(0xb0b8c8,{metalness:.7,roughness:.3});
+   A(g,Kn(1.5,3.6,9),gh,0,1.9,0,Math.PI);A(g,Bx(1.7,1.6,1.1),ar,0,4.0,0);A(g,Bx(.95,.95,.95),ar,0,5.2,.1);A(g,Bx(.7,.1,.1),gl,0,5.25,.62);A(g,Kn(.16,.9,4),gl,0,6.0,0);
+   for(const s of[-1,1]){A(g,Bx(.9,.55,.9),ar,s*1.25,4.7,0);rod(g,V(s*1.3,4.5,0),V(s*1.5,3.4,.5),.2,ar,6);}
+   A(g,Bx(.14,.5,2.4),gd,1.5,3.4,1.9);A(g,Bx(.9,.16,.16),gd,1.5,3.4,.7);A(g,Bx(1.3,1.6,.16),ar,-1.6,3.6,.9);A(g,Sp(.25,6,5),gl,-1.6,3.6,1.0);
+   g.scale.setScalar(.78);return {g,mouth:V(0,5.0,1.0).multiplyScalar(.78)};}},
+ {n:'모래 전갈',weak:'ice',res:'fire',hp:3100,reach:3.2,h:4.6,x:4.3,col:0xff9a1a,gap:[.75,1.3],atks:[{k:'melee',tele:1.0,dmg:38},{k:'proj',tele:1.2,dmg:32,pc:0xb24bff,ps:.85},{k:'melee',tele:1.4,dmg:48},{k:'melee',tele:.9,dmg:36}],
+  build(){const g=new THREE.Group(),sh=MS(0x7a4a1a),dk=MS(0x34200c),gl=GL(0xb24bff),ey=GL(0xff2a2a);
+   A(g,Sp(1.2,10,8),sh,0,1.3,0).scale.set(1,.55,1.4);A(g,Sp(.6,8,6),sh,0,1.4,1.6).scale.set(1,.7,.9);for(const s of[-1,1])A(g,Sp(.09,6,5),ey,s*.25,1.65,2.1);
+   for(const s of[-1,1]){rod(g,V(s*.6,1.3,1.5),V(s*1.5,1.5,2.5),.2,dk,6);rod(g,V(s*1.5,1.5,2.5),V(s*1.4,1.5,3.4),.17,dk,6);A(g,Bx(.7,.3,.9),sh,s*1.3,1.5,3.5);A(g,Kn(.25,.8,4),dk,s*1.0,1.5,4.05,Math.PI/2);
+    for(let k=0;k<4;k++){const z=1.1-k*.6;rod(g,V(s*.9,1.2,z),V(s*1.9,1.6,z),.08,dk,5);rod(g,V(s*1.9,1.6,z),V(s*2.5,0,z+.1),.07,dk,5);}}
+   const T=[[0,1.4,-1.4],[0,2.4,-2.4],[0,3.5,-2.4],[0,4.4,-1.5],[0,4.5,-.5]];for(let i=0;i<4;i++)rod(g,V(...T[i]),V(...T[i+1]),.28-i*.04,sh,6);A(g,Kn(.2,.9,5),gl,0,4.35,.3,Math.PI*.75);A(g,Sp(.28,7,6),gl,0,4.5,-.5);
+   return {g,mouth:V(0,4.3,0)};}},
+ {n:'불사조',weak:'bolt',res:'fire',hp:3400,reach:3.5,h:5.8,x:4.4,col:0xffa01a,gap:[.7,1.2],float:1,atks:[{k:'proj',tele:1.1,dmg:36,pc:0xff6a00,ps:.8},{k:'melee',tele:1.1,dmg:42},{k:'proj',tele:1.5,dmg:38,pc:0xffd21a,ps:1},{k:'proj',tele:1.9,dmg:54,pc:0xff2a00,ps:1}],
+  build(){const g=new THREE.Group(),rd=MS(0xc23a10),yl=MS(0xffa01a),gl=GL(0xffd21a),wm=MS(0xe0560e,{side:THREE.DoubleSide}),fl=GL(0xff6a00);
+   A(g,Sp(1.1,10,8),rd,0,3.2,0).scale.set(.9,1,1.5);A(g,Sp(.55,9,7),rd,0,4.4,1.3);A(g,Kn(.2,.8,5),yl,0,4.3,2.1,Math.PI/2);for(const s of[-1,1]){A(g,Sp(.1,6,5),gl,s*.3,4.55,1.75);const w=new THREE.Mesh(wingGeo(s),wm);w.position.set(s*.5,3.6,-.2);w.scale.setScalar(.7);g.add(w);rod(g,V(s*.3,2.4,.2),V(s*.4,1.2,.6),.1,yl,5);}
+   for(let i=0;i<5;i++){const a=(i-2)*.25;rod(g,V(0,2.7,-1.4),V(Math.sin(a)*1.4,2.2-Math.abs(i-2)*.1,-3.6),.16,i%2?yl:fl,5);}A(g,Kn(.12,.7,4),fl,0,5.1,1.2);A(g,Kn(.1,.5,4),fl,.2,5.0,1.0);A(g,Kn(.1,.5,4),fl,-.2,5.0,1.0);
+   return {g,mouth:V(0,4.3,2.2)};}},
+ {n:'심해 크라켄',weak:'bolt',res:'ice',hp:3750,reach:3.6,h:5.6,x:4.4,col:0x3dd0b0,gap:[.7,1.2],atks:[{k:'melee',tele:1.2,dmg:44},{k:'proj',tele:1.2,dmg:36,pc:0x3dd0b0,ps:.85},{k:'melee',tele:1.6,dmg:54},{k:'proj',tele:1.4,dmg:40,pc:0x9ff0ff,ps:1}],
+  build(){const g=new THREE.Group(),sh=MS(0x1a5a64),dk=MS(0x0c2a30),gl=GL(0xffe02a),sc=GL(0x3dd0b0);
+   A(g,Sp(1.9,11,9),sh,0,3.4,0).scale.set(1,1.2,1);A(g,Sp(.3,7,6),gl,-.7,3.4,1.9);A(g,Sp(.3,7,6),gl,.7,3.4,1.9);A(g,Sp(.12,6,5),dk,-.7,3.4,2.15);A(g,Sp(.12,6,5),dk,.7,3.4,2.15);
+   for(let i=0;i<5;i++)A(g,Sp(.18,6,5),sc,(i-2)*.5,4.7+Math.cos((i-2)*.5)*.3,.9);
+   for(let k=0;k<8;k++){const a=k/8*Math.PI*2,c=Math.cos(a),n=Math.sin(a),h=k%2?2.0:1.4;rod(g,V(c*.9,1.7,n*.9),V(c*2.4,.9+h*.5,n*2.4),.34,dk,6);rod(g,V(c*2.4,.9+h*.5,n*2.4),V(c*3.3,.2,n*3.3),.2,sh,6);A(g,Sp(.16,6,5),sc,c*3.3,.2,n*3.3);}
+   return {g,mouth:V(0,3.0,2.3)};}},
+ {n:'혼돈의 용',weak:'poison',res:'ice',hp:4500,reach:3.8,h:5.4,x:4.5,col:0xb24bff,gap:[.6,1.1],atks:[{k:'proj',tele:1.0,dmg:42,pc:0xb24bff,ps:.9},{k:'melee',tele:1.0,dmg:48},{k:'proj',tele:1.4,dmg:44,pc:0xff2a6a,ps:1.1},{k:'melee',tele:1.3,dmg:56},{k:'proj',tele:2.0,dmg:64,pc:0xffffff,ps:1.2}],
+  build(){const g=new THREE.Group(),bk=MS(0x1c1230),pu=MS(0x4a1a7a),dk=MS(0x0c0818),gl=GL(0xff2aff),wm=MS(0x2a0f4a,{side:THREE.DoubleSide});
+   A(g,Sp(1.4,10,8),bk,0,2.6,-.2).scale.set(1,.95,1.7);for(const i of[-1,1]){rod(g,V(i*.5,3.1,1.1),V(i*1.0,4.5,1.7),.45,bk,7);rod(g,V(i*1.0,4.5,1.7),V(i*1.4,5.3,2.5),.36,bk,7);
+    A(g,Bx(.8,.65,1.2),bk,i*1.4,5.5,3.1);A(g,Bx(.7,.2,1.0),dk,i*1.4,5.1,3.1);A(g,Sp(.12,6,5),gl,i*1.4+.3,5.7,3.5);A(g,Sp(.12,6,5),gl,i*1.4-.3,5.7,3.5);A(g,Kn(.12,.9,5),pu,i*1.4+.35,6.0,2.5,-.8);A(g,Kn(.12,.9,5),pu,i*1.4-.35,6.0,2.5,-.8);
+    const w=new THREE.Mesh(wingGeo(i),wm);w.position.set(i*.5,3.6,-.4);w.scale.setScalar(1.25);g.add(w);
+    for(const z of[-1,1]){A(g,Bx(.65,1.8,.7),bk,i*1.0,1.0,z);A(g,Bx(.7,.2,1.0),dk,i*1.0,.12,z+.15);}}
+   for(let k=0;k<7;k++)A(g,Sp(.7-k*.08,7,6),bk,0,2.3-k*.04,-1.7-k*.8);for(let k=0;k<7;k++)A(g,Kn(.14,.7,4),pu,0,3.7-Math.abs(k-3)*.12,-1.4+k*.5);A(g,Sp(.4,8,6),gl,0,3.8,1.1);
+   g.scale.setScalar(.85);return {g,mouth:V(0,5.5,3.3).multiplyScalar(.85)};}}
 ];
 
 /* ================= 효과/유틸 ================= */
@@ -410,7 +442,7 @@ $('#go').addEventListener('click',()=>{sfx('atk');openMap();});
 
 /* ================= 스테이지 ================= */
 let selN=0,mapAnim=null;
-const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','뼈 군단의 왕. 유령 불꽃을 쏘고 크게 내리쳐요','꽁꽁 언 늑대! 얼음 가시를 쏘고 빠르게 물어요','번개 낫을 휘두르는 사마귀. 공격 속도가 빨라요','머리가 셋! 독을 번갈아 뿜어요','거대한 강철 몸. 느리지만 주먹과 빔이 아파요','진짜 마지막 보스! 모든 공격을 섞어서 써요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
+const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','뼈 군단의 왕. 유령 불꽃을 쏘고 크게 내리쳐요','꽁꽁 언 늑대! 얼음 가시를 쏘고 빠르게 물어요','번개 낫을 휘두르는 사마귀. 공격 속도가 빨라요','머리가 셋! 독을 번갈아 뿜어요','거대한 강철 몸. 느리지만 주먹과 빔이 아파요','섬을 지키는 대마왕! 공격이 매섭고 빨라요','하늘 신전의 문지기. 유령 칼과 방패를 써요','모래 속의 전갈. 집게로 잡고 독침을 쏴요','불꽃 날개로 날아다니며 불덩이를 쏴요','바다 괴물! 다리 여덟 개로 후려쳐요','진짜 마지막 보스! 보라 불꽃과 속공을 섞어서 써요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
 const NICO=[
  `<path d="M-9 4L-5 -6L-1 4ZM-2 5L3 -8L8 5ZM5 4L8 -3L11 4Z" fill="#3c8a45"/><circle cx="0" cy="6" r="1.2" fill="#ff2a2a"/>`,
  `<path d="M-9 6V-1Q0 -12 9 -1V6Z" fill="#4a4358"/><path d="M-4 6V1Q0 -4 4 1V6Z" fill="#0b0710"/><circle cx="-1.4" cy="3" r=".9" fill="#ff2a4a"/><circle cx="1.4" cy="3" r=".9" fill="#ff2a4a"/>`,
@@ -422,15 +454,21 @@ const NICO=[
  `<path d="M0 6V-3M0 -3L-7 -8M0 -3L7 -8" stroke="#c9b02a" stroke-width="2.2" fill="none"/><circle cx="0" cy="-4" r="2.4" fill="#4a4210"/><path d="M-3 2L0 -1L3 2" stroke="#ffd21a" stroke-width="1" fill="none"/>`,
  `<path d="M-9 6C-9 0 -5 0 -5 -6M0 6V-8M9 6C9 0 5 0 5 -6" stroke="#2e7a3e" stroke-width="2.4" fill="none"/><circle cx="-5" cy="-7" r="2.2" fill="#3dff7a"/><circle cx="0" cy="-9" r="2.2" fill="#3dff7a"/><circle cx="5" cy="-7" r="2.2" fill="#3dff7a"/>`,
  `<rect x="-6" y="-4" width="12" height="10" fill="#5a6270"/><rect x="-4" y="-9" width="8" height="5" fill="#7a8290"/><rect x="-3" y="-7" width="6" height="1.4" fill="#ff2a2a"/><circle cx="0" cy="1.5" r="2" fill="#35e0ff"/>`,
- `<path d="M-8 6L0 -3L8 6Z" fill="#1a1020"/><circle cx="0" cy="-3" r="3.4" fill="#8a2a3a"/><path d="M-3 -5L-6 -10M3 -5L6 -10" stroke="#ff2a6a" stroke-width="1.6" fill="none"/><circle cx="-1.2" cy="-3.2" r=".7" fill="#ffe02a"/><circle cx="1.2" cy="-3.2" r=".7" fill="#ffe02a"/>`
+ `<path d="M-8 6L0 -3L8 6Z" fill="#1a1020"/><circle cx="0" cy="-3" r="3.4" fill="#8a2a3a"/><path d="M-3 -5L-6 -10M3 -5L6 -10" stroke="#ff2a6a" stroke-width="1.6" fill="none"/><circle cx="-1.2" cy="-3.2" r=".7" fill="#ffe02a"/><circle cx="1.2" cy="-3.2" r=".7" fill="#ffe02a"/>`,
+ `<path d="M-7 6L-5 -2Q0 -9 5 -2L7 6Q0 3 -7 6Z" fill="#7a9ad8" opacity=".85"/><rect x="-3" y="-5" width="6" height="4" fill="#3a4a68"/><rect x="-2.4" y="-3.6" width="4.8" height="1" fill="#7ad0ff"/>`,
+ `<ellipse cx="0" cy="2" rx="7" ry="4" fill="#7a4a1a"/><path d="M-3 -1C-8 -8 4 -9 3 -3" stroke="#9a5a1a" stroke-width="2" fill="none"/><circle cx="3" cy="-4" r="1.6" fill="#b24bff"/><path d="M-7 0L-10 -3M7 0L10 -3" stroke="#34200c" stroke-width="1.6"/>`,
+ `<path d="M0 6C-6 3 -10 -2 -9 -6C-5 -4 -3 -3 0 -1C3 -3 5 -4 9 -6C10 -2 6 3 0 6Z" fill="#e0560e"/><circle cx="0" cy="-2" r="2.4" fill="#ffd21a"/><path d="M0 6L-2 10M0 6L2 10" stroke="#ffa01a" stroke-width="1.2"/>`,
+ `<circle cx="0" cy="-2" r="5.5" fill="#1a5a64"/><circle cx="-2" cy="-2" r="1.2" fill="#ffe02a"/><circle cx="2" cy="-2" r="1.2" fill="#ffe02a"/><path d="M-6 3C-9 6 -6 9 -3 7M-2 5C-2 9 1 9 2 5M6 3C9 6 6 9 3 7" stroke="#0c2a30" stroke-width="1.6" fill="none"/>`,
+ `<path d="M-9 6L-5 -2L0 3L5 -2L9 6Z" fill="#2a1a4a"/><circle cx="0" cy="-3" r="4" fill="#4a1a7a"/><path d="M-3 -6L-7 -11M3 -6L7 -11" stroke="#ff2aff" stroke-width="1.4"/><circle cx="-1.5" cy="-3" r=".9" fill="#ff2aff"/><circle cx="1.5" cy="-3" r=".9" fill="#ff2aff"/>`
 ];
-const MAPS=[{n:'안개 숲 섬',ang:[160,230,300,10,80]},{n:'화염 성 섬',ang:[200,270,340,50,120]}];
+const MAPS=[{n:'안개 숲 섬',ang:[160,230,300,10,80]},{n:'화염 성 섬',ang:[200,270,340,50,120]},{n:'구름 신전 섬',ang:[250,320,30,100,170]}];
 const mapOf=i=>Math.min(MAPS.length-1,Math.floor(i/5)),
  npos=i=>{const a=MAPS[mapOf(i)].ang[i%5]*Math.PI/180;return [+(80+62*Math.cos(a)).toFixed(1),+(46+25*Math.sin(a)).toFixed(1)];};
 let curMap=0;
 const BGS=[
  `<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#e8cd93" stroke="#a87c44" stroke-width="1" opacity=".9"/><path d="M130 10c3-5 7-3 9-6 2 3 6 1 9 5M128 14c4 2 8-1 11 1" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#3b9a96" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#5a9a50" opacity=".7"><path d="M60 40l3 -7l3 7zM66 44l3 -7l3 7zM96 54l3 -7l3 7zM88 36l3 -7l3 7z"/></g><g transform="translate(14 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`,
- `<path d="M12 46C10 28 30 12 56 14C74 6 100 12 116 10C140 8 156 30 150 50C146 70 120 80 96 74C72 80 44 80 28 72C16 66 12 56 12 46Z" fill="#dcb888" stroke="#9a6a3a" stroke-width="1" opacity=".92"/><path d="M122 70c3 4 7 2 9 5 2-3 6-1 9-5M14 70c4 2 8-1 11 2" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#c0402a" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#a8402a" opacity=".55"><path d="M62 38l4 -9l4 9zM96 52l4 -9l4 9z"/><path d="M70 55q4 -4 8 0t8 0" stroke="#c0402a" stroke-width="1" fill="none"/></g><g transform="translate(146 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`];
+ `<path d="M12 46C10 28 30 12 56 14C74 6 100 12 116 10C140 8 156 30 150 50C146 70 120 80 96 74C72 80 44 80 28 72C16 66 12 56 12 46Z" fill="#dcb888" stroke="#9a6a3a" stroke-width="1" opacity=".92"/><path d="M122 70c3 4 7 2 9 5 2-3 6-1 9-5M14 70c4 2 8-1 11 2" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#c0402a" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#a8402a" opacity=".55"><path d="M62 38l4 -9l4 9zM96 52l4 -9l4 9z"/><path d="M70 55q4 -4 8 0t8 0" stroke="#c0402a" stroke-width="1" fill="none"/></g><g transform="translate(146 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`,
+ `<path d="M16 48C10 30 30 14 58 16C74 8 98 12 114 10C138 10 154 30 148 50C144 68 120 78 96 72C74 80 46 78 30 72C18 66 14 58 16 48Z" fill="#d6dcc8" stroke="#8a9a8a" stroke-width="1" opacity=".93"/><g fill="#fff" opacity=".8"><ellipse cx="30" cy="14" rx="9" ry="3.4"/><ellipse cx="38" cy="12" rx="6" ry="3"/><ellipse cx="128" cy="78" rx="10" ry="3.2"/><ellipse cx="136" cy="76" rx="6" ry="3"/></g><g transform="translate(80 46)" fill="none" stroke="#3b6a9a" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#9aa8b8" opacity=".8"><path d="M64 38h3v-7h2v7h3v9h-8zM92 52h3v-7h2v7h3v9h-8z"/></g><g transform="translate(144 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`];
 function drawStages(){
   const st=stats(cfg),cur=Math.min(cleared,MONS.length-1);
   let from=cur,to=cur;
@@ -448,7 +486,7 @@ function drawStages(){
 function openMap(){const c=Math.min(cleared,MONS.length-1);if(!mapAnim){curMap=mapOf(c);selN=c;}drawStages();setMode('stages');}
 $('#mt').addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const k=+b.dataset.mp;if(k*5>cleared){sfx('warn');return;}curMap=k;selN=Math.min(cleared,k*5+4);sfx('block');drawStages();});
 function drawInfo(st){const m=MONS[selN],lk=selN>cleared,cl=selN<cleared;st=st||stats(cfg);
-  $('#mi').innerHTML=lk?`<div class="n">${selN+1}번째</div><div class="nm">???</div><div class="n">앞 몬스터를 먼저 이겨요</div>`:`<div class="n">${selN+1}번째 ${cl?'· 처치 완료 ★':''}</div><div class="nm">${m.n}</div><div class="sk">${'☠'.repeat(selN+1)}</div><div class="n" style="font-size:2.3vmin;opacity:1;color:#ffe9b0">${MF[selN]||''}</div><div class="n">체력 ${m.hp} · 공격 ${m.atks.length}종</div><div class="n">약점 <b style="color:#ffd54a">${ELE[m.weak]} ${ELN[m.weak]}</b> · 내성 ${ELE[m.res]} ${ELN[m.res]}</div><div class="n" style="color:${st.el===m.weak?'#7dffb0':st.el===m.res?'#ff8a7a':'#fff9'}">내 속성 ${ELN[st.el]}: ${st.el===m.weak?'약점 공격!':st.el===m.res?'효과 약함':'보통'}</div><button data-s="${selN}">${cl?'다시 싸우기':'싸우러 가기!'}</button>`;}
+  $('#mi').innerHTML=lk?`<div class="n">${selN+1}번째</div><div class="nm">???</div><div class="n">앞 몬스터를 먼저 이겨요</div>`:`<div class="n">${selN+1}번째 ${cl?'· 처치 완료 ★':''}</div><div class="nm">${m.n}</div><div class="sk">${(selN<8?'☠'.repeat(selN+1):'☠×'+(selN+1))}</div><div class="n" style="font-size:2.3vmin;opacity:1;color:#ffe9b0">${MF[selN]||''}</div><div class="n">체력 ${m.hp} · 공격 ${m.atks.length}종</div><div class="n">약점 <b style="color:#ffd54a">${ELE[m.weak]} ${ELN[m.weak]}</b> · 내성 ${ELE[m.res]} ${ELN[m.res]}</div><div class="n" style="color:${st.el===m.weak?'#7dffb0':st.el===m.res?'#ff8a7a':'#fff9'}">내 속성 ${ELN[st.el]}: ${st.el===m.weak?'약점 공격!':st.el===m.res?'효과 약함':'보통'}</div><button data-s="${selN}">${cl?'다시 싸우기':'싸우러 가기!'}</button>`;}
 $('#map').addEventListener('click',e=>{const n=e.target.closest('[data-n]');if(!n)return;selN=+n.dataset.n;sfx('block');drawStages();});
 $('#mi').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)startBattle(+b.dataset.s);});
 $('#sback').addEventListener('click',()=>{setMode('work');});
