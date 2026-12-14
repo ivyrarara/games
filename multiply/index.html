@@ -720,7 +720,7 @@ function genWk(type,rnd){
         const L=shuf(lv),Rv=shuf(lv.map(x=>x[1]));
         return {type:24,L:L.map(x=>x[0]),Rt:Rv.map(v=>v+' m'),blanks:L.map(x=>Rv.indexOf(x[1])+1)};
       }
-      if(type===25){ const K=ri(2,9),p1=ri(1,9)*100; let p2=ri(1,9)*100; if(p2===p1) p2=p1===900?100:p1+100; return {type:25,K,p1,p2,blanks:[K,p1,K*1000+p2]}; }
+      if(type===25){ const K=ri(2,9),p1=ri(1,9)*100; let p2=ri(1,9)*100; if(p2===p1) p2=p1===900?100:p1+100; const sw=ri(0,1); return sw?{type:25,K,p1,p2,sw:1,blanks:[K*1000+p2,K,p1]}:{type:25,K,p1,p2,blanks:[K,p1,K*1000+p2]}; }
     }
     if(type===9){
       const alt=N=>{ const r=[]; for(let y=2;y<=9;y++) if(N%y===0&&N/y>=11&&N/y<=99) r.push([N/y,y]); return r; };
@@ -927,6 +927,7 @@ function wkBody(c,X){
   if(c.type===22) return '<div class="sent">'+T('qa','<span>'+c.k+' km</span>')+T('qb','<span>'+c.r+' m</span>')+'<span>=</span>'+bx(0)+'<span>m</span></div>';
   if(c.type===23) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+c.names[i]+': '+t))).join('')+'</div><div class="sent"><span>바르게 말한 사람 (</span>'+bx(0)+'<span>)</span></div>';
   if(c.type===24) return '<div class="t8box t9r t24r">'+c.Rt.map((it,i)=>T('r'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+it))).join('')+'</div><div class="t9l">'+c.L.map((it,i)=>T('l'+(i+1),'<div class="sent"><span>'+it+'</span><span>➜</span>'+bx(i)+'</div>')).join('')+'</div>';
+  if(c.type===25&&c.sw) return T('nl',numLineSVG(c.K,c.p1,c.p2))+'<div class="sent t25s">'+T('u2','<span style="color:#2a6bd9">●</span>')+bx(0)+'<span>m</span></div><div class="sent t25s">'+T('u1','<span style="color:#d93025">●</span>')+bx(1)+'<span>km</span>'+bx(2)+'<span>m</span></div>';
   if(c.type===25) return T('nl',numLineSVG(c.K,c.p1,c.p2))+'<div class="sent t25s">'+T('u1','<span style="color:#d93025">●</span>')+bx(0)+'<span>km</span>'+bx(1)+'<span>m</span></div><div class="sent t25s">'+T('u2','<span style="color:#2a6bd9">●</span>')+bx(2)+'<span>m</span></div>';
   if(c.type===9){
     const sy=['','㉠','㉡'];
@@ -985,7 +986,7 @@ $('prob').addEventListener('pointerdown',e=>{
 });
 const wkNew=t=>{ const p=genWk(t,Math.random); return {...p,wk:true,app:0,blanks:p.blanks.slice(),opts:p.opts&&p.opts.slice()}; };
 function wkStart(extra,list){
-  qs=list.map((p,i)=>({...p,wk:true,app:0,no:i+1,blanks:p.blanks.slice(),opts:p.opts&&p.opts.slice()})).sort((x,y)=>x.type-y.type||x.no-y.no);   /* 쉬운 유형(1번)부터 */
+  qs=list.map((p,i)=>({...p,wk:true,app:0,no:i+1,blanks:p.blanks.slice(),opts:p.opts&&p.opts.slice()}));
   R={...extra,cleared:0,first:0,streak:0,best:0,total:qs.length,missed:[],seen:new Set()};
   closeOverlay(); phase='ask'; renderDragons(); setMood('idle'); nextQ();
 }
