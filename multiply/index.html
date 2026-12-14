@@ -793,7 +793,11 @@ const WK1={
         seen.add(JSON.stringify(p)); out.push(p);
       }
     }
-    WK[day]=out;
+    /* 유형 순서를 섞기 (같은 유형이 연달아 나오지 않게) */
+    const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+    let best=null,bad=1e9;
+    for(let t=0;t<400;t++){const c=shuf(out.slice());let b=0;for(let i=1;i<c.length;i++)if(c[i].type===c[i-1].type)b++;if(b<bad){bad=b;best=c;}if(!b)break;}
+    WK[day]=best;
   }
 }
 function selIdx(){
