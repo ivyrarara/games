@@ -906,7 +906,7 @@ const CTX12=[
 function numLineSVG(K,p1,p2){
   const x0=24,x1=316,X=p=>x0+(x1-x0)*p/1000;let s='<svg class="nline" viewBox="0 22 340 90"><line x1="-5.2" y1="52" x2="345.2" y2="52" stroke="#444" stroke-width="2.5"/>';
   for(let i=0;i<=10;i++){ const x=X(i*100),h=(i===0||i===10)?12:7; s+='<line x1="'+x+'" y1="'+(52-h)+'" x2="'+x+'" y2="'+(52+h)+'" stroke="#444" stroke-width="2"/>'; }
-  s+='<text x="'+x0+'" y="88" text-anchor="middle" font-size="17" font-weight="700" fill="#333">'+K+' km</text><text x="'+x1+'" y="88" text-anchor="middle" font-size="17" font-weight="700" fill="#333">'+(K+1)+' km</text>';
+  s+='<text x="'+x0+'" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#333">'+K+' km</text><text x="'+x1+'" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#333">'+(K+1)+' km</text>';
   const a=X(p1),b=X(p2);
   s+='<polygon points="'+a+',46 '+(a-4.5)+',34 '+(a+4.5)+',34" fill="#d93025"/><line x1="'+a+'" y1="34" x2="'+a+'" y2="26" stroke="#d93025" stroke-width="1.6"/>';
   s+='<polygon points="'+b+',58 '+(b-4.5)+',70 '+(b+4.5)+',70" fill="#2a6bd9"/><line x1="'+b+'" y1="70" x2="'+b+'" y2="78" stroke="#2a6bd9" stroke-width="1.6"/>';
