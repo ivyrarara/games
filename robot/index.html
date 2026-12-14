@@ -1042,7 +1042,7 @@ const Synth={
 const CMP_CH=[{r:48,t:[60,64,67]},{r:45,t:[57,60,64]},{r:41,t:[53,57,60]},{r:43,t:[55,59,62]}];
 const CMP_CHS=[{r:48,t:[60,64,67]},{r:41,t:[53,57,60]},{r:43,t:[55,59,62]},{r:45,t:[57,60,64]},{r:50,t:[62,65,69]},{r:52,t:[64,67,71]}];
 const STEP=.27,NC=32,N=64;let cells=[],on={},bus=null,run=false,step=0,nextT=0,tid=null,mst=null,cur=-1;
-const bgA=()=>{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!mst){mst=AC.createGain();mst.gain.value=.12;const cp=AC.createDynamicsCompressor();mst.connect(cp);cp.connect(AC.destination);}return AC;};
+const bgA=()=>{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!mst){mst=AC.createGain();mst.gain.value=.05;const cp=AC.createDynamicsCompressor();mst.connect(cp);cp.connect(AC.destination);}return AC;};
   const chordFor=bar=>{ let best=CMP_CH[bar%4],bs=0; for(const c of CMP_CHS){ let sc=0; for(let k=0;k<4;k++){ const x=cells[bar*4+k]; if(x&&x.n&&c.t.some(m=>m%12===x.n%12)) sc+=(k===0||x.l===2?1.5:1); } if(c.r===CMP_CH[bar%4].r) sc+=.2; if(sc>bs+1e-6){ bs=sc; best=c; } } return best; };
   /* 내 멜로디에서 악기 라인을 만들어 냄: 플루트=마디마다 다른 변주, 바이올린=3도 아래 하모니 */
   const IV={};   /* 악기별 볼륨 0~1 (기본 1) */
