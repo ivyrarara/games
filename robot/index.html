@@ -168,7 +168,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div id="cols"><div class="sw" id="swb"><span>몸</span></div><div class="sw" id="swg"><span>빛</span></div></div>
     <div id="wbtn"><button id="rand">랜덤</button><button id="go">⚔ 싸우러 가기</button></div>
   </div>
-  <div id="stages"><h1>몬스터 지도</h1><div id="mt"></div><div id="mw"><div id="map"></div><div id="mi"></div></div><button class="bk" id="sback">← 공방으로</button></div>
+  <div id="stages"><h1>몬스터 지도</h1><div id="mt"></div><div id="mw"><div id="map"></div><div id="mi"></div></div><button class="bk" id="sback">← 로봇 랩으로</button></div>
   <div id="res"></div>
 </div>
 <script src="three.min.js"></script>
@@ -269,6 +269,11 @@ const WS=new THREE.Group();scene.add(WS);
  const desk=(x,z,ry,w)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;WS.add(g);box(w,.2,1.5,0x8a6a3e,0,1.6,0,0,g,.9,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(.15,1.5,.15,0x4a3a28,a*(w/2-.2),.8,b*.6,0,g,.9,0));box(w-.3,.12,1.2,0x5a4630,0,.7,0,0,g,.9,0);return g;};
  const d1=desk(-5.4,-3,.4,3.8);monitor(-1.2,1.7,-.2,.35,0,d1);monitor(0,1.7,-.3,0,1,d1,2.2,1.4);monitor(1.2,1.7,-.2,-.35,2,d1);box(1.1,.08,.4,0x1b1816,-.2,1.74,.45,0,d1,.5,.3);
  const d2=desk(5.6,-3.3,-.4,3.4);monitor(-.8,1.7,-.2,.3,3,d2,2,1.3);monitor(.9,1.7,-.2,-.3,4,d2);box(.9,.5,.7,0x6b6f75,1.3,1.95,.5,0,d2,.5,.5);cyl(.08,.08,.5,0xff5a4a,1.3,2.35,.5,0,0,0,8,d2);
+
+ /* 천장에 매달린 모니터 무리 (양옆) */
+ [[-6.4,5.4,-3.6,.6,1,1.9,1.2],[-7.4,3.7,-3.0,.75,4,1.5,1],[-5.7,7.1,-4.3,.5,2,1.6,1],[-7.6,6.2,-2.5,.85,0,1.3,.9],[-5.2,4.3,-4.2,.4,3,1.3,.9],
+  [6.5,5.6,-3.7,-.6,3,1.9,1.2],[7.4,3.8,-3.1,-.75,0,1.5,1],[5.8,7.2,-4.4,-.5,4,1.6,1],[7.7,6.3,-2.6,-.85,2,1.3,.9],[5.3,4.4,-4.3,-.4,1,1.3,.9]].forEach(([x,y,z,ry,k,w,h])=>{
+  monitor(x,y-.5,z,ry,k,WS,w,h);const top=y+h+.3,len=11.3-top;cyl(.04,.04,len,0x2a2f35,x,top+len/2,z-.15,0,0,0,6,WS,.5);});
  /* 스캔 링 */
  const scanR=new THREE.Mesh(new THREE.TorusGeometry(3.6,.035,6,64),new THREE.MeshBasicMaterial({color:0xe9fff0,transparent:true,opacity:.5}));scanR.rotation.x=Math.PI/2;scanR.userData._wf=1;scanR.userData.scan=1;WS.add(scanR);
  const scanR2=new THREE.Mesh(new THREE.TorusGeometry(3.6,.012,6,64),new THREE.MeshBasicMaterial({color:0xe9fff0,transparent:true,opacity:.3}));scanR2.rotation.x=Math.PI/2;scanR2.userData._wf=1;WS.add(scanR2);
@@ -935,7 +940,7 @@ function win(){if(B.over)return;B.over=true;$('#warn').style.display='none';unfl
     ensureInv();const dr=dropParts((B.si+1)%5===0?3:2);sfx('win');showRes(true,nw,dr);});}
 function lose(){if(B.over)return;B.over=true;$('#warn').style.display='none';sfx('boom');shk(.7);burst(aimP(),0xff8a1f,24,6);T(.7,p=>{robot.rotation.z=1.4*p;robot.position.y=-.3*p;});later(1.4,()=>showRes(false,[]));}
 function showRes(w,nw,dr){const r=$('#res'),last=B.si>=MONS.length-1;
-  r.innerHTML=`<h2 class="${w?'w':'l'}">${w?'승리!':'패배...'}</h2><p>${w?`${B.def.n}을(를) 쓰러뜨렸어요!`:'로봇이 부서졌어요. 파츠를 바꿔서 다시 도전해요!'}</p>${nw.length?`<p class="rw">새 파츠 획득: ${nw.join(', ')}</p>`:''}${dr&&dr.length?`<p class="rw" style="font-size:3.2vmin">부품 획득: ${dr.join(', ')}<br><small style="opacity:.8">공방에서 같은 부품 3개를 모으면 Upgrade!</small></p>`:''}<div class="bs">${w&&!last?'<button class="pr" data-r="next">다음 몬스터</button>':''}${!w?'<button class="pr" data-r="again">다시 도전</button>':''}<button data-r="work">공방으로</button><button data-r="list">지도로</button></div>`;
+  r.innerHTML=`<h2 class="${w?'w':'l'}">${w?'승리!':'패배...'}</h2><p>${w?`${B.def.n}을(를) 쓰러뜨렸어요!`:'로봇이 부서졌어요. 파츠를 바꿔서 다시 도전해요!'}</p>${nw.length?`<p class="rw">새 파츠 획득: ${nw.join(', ')}</p>`:''}${dr&&dr.length?`<p class="rw" style="font-size:3.2vmin">부품 획득: ${dr.join(', ')}<br><small style="opacity:.8">랩에서 같은 부품 3개를 모으면 Upgrade!</small></p>`:''}<div class="bs">${w&&!last?'<button class="pr" data-r="next">다음 몬스터</button>':''}${!w?'<button class="pr" data-r="again">다시 도전</button>':''}<button data-r="work">로봇 랩으로</button><button data-r="list">지도로</button></div>`;
   r.classList.add('on');}
 $('#res').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r,si=B?B.si:0;$('#res').classList.remove('on');
   if(k==='next')startBattle(Math.min(MONS.length-1,si+1));else if(k==='again')startBattle(si);else{endBattle();if(k==='work'){setMode('work');showRobot();drawWork();}else{openMap();}}});
