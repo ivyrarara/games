@@ -263,6 +263,9 @@ button,a{font-family:inherit;color:inherit}
 @keyframes xpul{0%,100%{transform:scale(1)}50%{transform:scale(1.55)}}.xarr g.xpulse{transform-box:fill-box;transform-origin:center;animation:xpul .9s ease-in-out infinite}
 .kmn{align-self:center;margin:0 0 1.2vh;padding:.5em 1.1em;border-radius:99px;background:#fff3c4;border:3px solid #f2b01e;color:#7a4b00;font-weight:800;font-size:clamp(18px,4.6vw,26px);letter-spacing:.02em}
 @media (max-height:520px) and (orientation:landscape){.kmn{font-size:15px;padding:.25em .9em;margin:0 0 .4vh;border-width:2px}}
+.nlw{position:relative;width:min(92%,380px);margin:0 auto;padding:62px 0 60px;font-size:24px}.nlw .nline{width:100%}.nlr{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap}.nlt{top:0}.nlb{bottom:0}.nlw .bx{height:58px}
+@media (orientation:landscape) and (max-height:520px){.nlw{width:min(52%,230px);padding:44px 0 46px;font-size:20px}.nlw .bx{height:38px}.nlr{gap:3px}}
+#exArea .nlw{width:190px;padding:40px 0 42px;font-size:16px}#exArea .nlw .bx{height:34px;min-width:54px}
 </style>
 </head>
 <body>
@@ -929,8 +932,8 @@ function wkBody(c,X){
   if(c.type===22) return '<div class="sent">'+T('qa','<span>'+c.k+' km</span>')+T('qb','<span>'+c.r+' m</span>')+'<span>=</span>'+bx(0)+'<span>m</span></div>';
   if(c.type===23) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+c.names[i]+': '+t))).join('')+'</div><div class="sent"><span>바르게 말한 사람 (</span>'+bx(0)+'<span>)</span></div>';
   if(c.type===24) return '<div class="t8box t9r t24r">'+c.Rt.map((it,i)=>T('r'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+it))).join('')+'</div><div class="t9l">'+c.L.map((it,i)=>T('l'+(i+1),'<div class="sent"><span>'+it+'</span><span>➜</span>'+bx(i)+'</div>')).join('')+'</div>';
-  if(c.type===25&&c.sw) return T('nl',numLineSVG(c.K,c.p1,c.p2))+'<div class="sent t25s">'+T('u2','<span style="color:#2a6bd9">●</span>')+bx(0)+'<span>m</span></div><div class="sent t25s">'+T('u1','<span style="color:#d93025">●</span>')+bx(1)+'<span>km</span>'+bx(2)+'<span>m</span></div>';
-  if(c.type===25) return T('nl',numLineSVG(c.K,c.p1,c.p2))+'<div class="sent t25s">'+T('u1','<span style="color:#d93025">●</span>')+bx(0)+'<span>km</span>'+bx(1)+'<span>m</span></div><div class="sent t25s">'+T('u2','<span style="color:#2a6bd9">●</span>')+bx(2)+'<span>m</span></div>';
+  if(c.type===25){const x0=24,x1=316,pc=(p,lo,hi)=>Math.min(hi,Math.max(lo,(x0+(x1-x0)*p/1000)/340*100)).toFixed(1),r0=c.sw?1:0,b0=c.sw?0:2;
+    return '<div class="nlw">'+T('u1','<div class="nlr nlt" style="left:'+pc(c.p1,30,70)+'%">'+bx(r0)+'<span>km</span>'+bx(r0+1)+'<span>m</span></div>')+T('nl',numLineSVG(c.K,c.p1,c.p2))+T('u2','<div class="nlr nlb" style="left:'+pc(c.p2,14,86)+'%">'+bx(b0)+'<span>m</span></div>')+'</div>';}
   if(c.type===9){
     const sy=['','㉠','㉡'];
     return '<div class="t8box t9r">'+c.Rt.map((it,i)=>T('r'+(i+1),X.opt(i+1,'<b>'+sy[i+1]+'</b> '+it[0]+' × '+it[1]))).join('')+'</div>'
