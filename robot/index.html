@@ -277,7 +277,7 @@ const WS=new THREE.Group();scene.add(WS);
  /* 스캔 링 */
  const scanR=new THREE.Mesh(new THREE.TorusGeometry(3.6,.035,6,64),new THREE.MeshBasicMaterial({color:0xe9fff0,transparent:true,opacity:.5}));scanR.rotation.x=Math.PI/2;scanR.userData._wf=1;scanR.userData.scan=1;WS.add(scanR);
  const scanR2=new THREE.Mesh(new THREE.TorusGeometry(3.6,.012,6,64),new THREE.MeshBasicMaterial({color:0xe9fff0,transparent:true,opacity:.3}));scanR2.rotation.x=Math.PI/2;scanR2.userData._wf=1;WS.add(scanR2);
- WS.userData.upd=(t)=>{WS.userData.glow&&WS.userData.glow(t);const k=(t*.00045)%1,y=.3+Math.abs(Math.sin(k*Math.PI))*5.8;scanR.position.y=y;scanR2.position.y=y-.25;
+ WS.userData.upd=(t)=>{WS.userData.glow&&WS.userData.glow(t);const k=(t*.00015)%1,y=.3+Math.abs(Math.sin(k*Math.PI))*5.8;scanR.position.y=y;scanR2.position.y=y-.25;
   if(((t/180)|0)===WS.userData.lt)return;WS.userData.lt=(t/180)|0;const T=t/1000;
   SCR.forEach((o,n)=>{const c=o.x,W=160,H=100;c.fillStyle='#0c1210';c.fillRect(0,0,W,H);c.strokeStyle='#7fe0a0';c.fillStyle='#7fe0a0';c.lineWidth=1.5;c.font='9px monospace';
    c.globalAlpha=.25;for(let i=0;i<W;i+=20){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke();}for(let i=0;i<H;i+=20){c.beginPath();c.moveTo(0,i);c.lineTo(W,i);c.stroke();}c.globalAlpha=1;
