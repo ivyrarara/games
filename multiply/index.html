@@ -267,6 +267,9 @@ button,a{font-family:inherit;color:inherit}
 .nlw{position:relative;width:min(92%,380px);margin:0 auto;padding:62px 0 60px;font-size:24px}.nlw .nline{width:100%}.nlr{position:absolute;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap}.nlt{top:0}.nlb{bottom:6px}.nlw .bx{height:58px}
 @media (orientation:landscape) and (max-height:520px){.nlw{width:min(52%,420px);margin:0 30% 0 auto;padding:34px 0 34px;font-size:20px}.nlw .bx{height:38px}.nlr{gap:3px}.nlb{bottom:33px}}
 #exArea .nlw{width:190px;padding:40px 0 42px;font-size:16px}#exArea .nlw .bx{height:34px;min-width:54px}
+.nlw .nline{overflow:visible}.nlx{display:none}
+@media (orientation:landscape) and (max-height:520px){.nlw .nlx{display:inline}}
+#exArea .nlx{display:none!important}
 </style>
 </head>
 <body>
@@ -900,7 +903,7 @@ const CTX12=[
  ['한 봉지에 귤이 ','개씩',' 들어 있습니다. ','봉지',' 안에 들어 있는 귤은 모두 몇 개일까요?','개']];
 
 function numLineSVG(K,p1,p2){
-  const x0=24,x1=316,X=p=>x0+(x1-x0)*p/1000;let s='<svg class="nline" viewBox="0 22 340 90"><line x1="3" y1="52" x2="337" y2="52" stroke="#444" stroke-width="2.5"/>';
+  const x0=24,x1=316,X=p=>x0+(x1-x0)*p/1000;let s='<svg class="nline" viewBox="0 22 340 90"><line x1="3" y1="52" x2="337" y2="52" stroke="#444" stroke-width="2.5"/><line class="nlx" x1="-68" y1="52" x2="385" y2="52" stroke="#444" stroke-width="2.5"/>';
   for(let i=0;i<=10;i++){ const x=X(i*100),h=(i===0||i===10)?12:7; s+='<line x1="'+x+'" y1="'+(52-h)+'" x2="'+x+'" y2="'+(52+h)+'" stroke="#444" stroke-width="2"/>'; }
   s+='<text x="'+x0+'" y="106" text-anchor="middle" font-size="17" font-weight="700" fill="#333">'+K+' km</text><text x="'+x1+'" y="106" text-anchor="middle" font-size="17" font-weight="700" fill="#333">'+(K+1)+' km</text>';
   const a=X(p1),b=X(p2);
