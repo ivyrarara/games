@@ -257,8 +257,8 @@ const WS=new THREE.Group();scene.add(WS);
   if(tool==='drill'){cyl(.5,.5,1.7,D,ex+dir*.6,ey+sg*1.2,0,0,0,0,12,A,.5);cyl(.38,.38,.7,0x8a9099,ex+dir*.6,ey+sg*2.3,0,0,0,0,10,A,.8);cyl(.05,.12,1.1,0xc4c9cf,ex+dir*.6,ey+sg*3.15,0,0,0,0,6,A,.8);}
   else{box(.9,.5,.9,D,ex+dir*1.05,ey-.05,0,0,A,.5,.3);box(.2,.2,.8,0xe8e8e8,ex+dir*1.8,ey+.2,0,0,A,.6,0);box(.2,.2,.8,0xe8e8e8,ex+dir*1.8,ey-.3,0,0,A,.6,0);box(.7,.12,.8,0xe8e8e8,ex+dir*1.5,ey+.2,0,0,A,.6,0);}
   return A;};
- arm(-7,-5,1,'drill');arm(7.6,-5.6,-1,'grip',.95);
- for(const x of [-7,7.6])box(4.2,.5,3.4,0x2a2f35,x,11.45,x<0?-5:-5.6,0,WS,.6,.3);
+ arm(-5.8,-2.3,1,'drill',.75);arm(6.2,-2.5,-1,'grip',.8);
+ for(const x of [-5.8,6.2])box(4.2,.5,3.4,0x2a2f35,x,11.45,x<0?-2.3:-2.5,0,WS,.6,.3);
 
  /* 모니터 + 분석/검사 장비 */
  const SCR=[];
@@ -273,7 +273,7 @@ const WS=new THREE.Group();scene.add(WS);
  /* 천장에 매달린 모니터 무리 (양옆) */
  [[-6.4,5.4,-3.6,.6,1,1.9,1.2],[-7.4,3.7,-3.0,.75,4,1.5,1],[-5.7,7.1,-4.3,.5,2,1.6,1],[-7.6,6.2,-2.5,.85,0,1.3,.9],[-5.2,4.3,-4.2,.4,3,1.3,.9],
   [6.5,5.6,-3.7,-.6,3,1.9,1.2],[7.4,3.8,-3.1,-.75,0,1.5,1],[5.8,7.2,-4.4,-.5,4,1.6,1],[7.7,6.3,-2.6,-.85,2,1.3,.9],[5.3,4.4,-4.3,-.4,1,1.3,.9]].forEach(([x,y,z,ry,k,w,h])=>{
-  monitor(x,y-.5,z,ry,k,WS,w,h);const top=y+h+.3,len=11.3-top;cyl(.04,.04,len,0x2a2f35,x,top+len/2,z-.15,0,0,0,6,WS,.5);});
+  z-=1.6;monitor(x,y-.5,z,ry,k,WS,w,h);const top=y+h+.3,len=11.3-top;cyl(.04,.04,len,0x2a2f35,x,top+len/2,z-.15,0,0,0,6,WS,.5);});
  /* 스캔 링 */
  const scanR=new THREE.Mesh(new THREE.TorusGeometry(3.6,.035,6,64),new THREE.MeshBasicMaterial({color:0xe9fff0,transparent:true,opacity:.5}));scanR.rotation.x=Math.PI/2;scanR.userData._wf=1;scanR.userData.scan=1;WS.add(scanR);
  const scanR2=new THREE.Mesh(new THREE.TorusGeometry(3.6,.012,6,64),new THREE.MeshBasicMaterial({color:0xe9fff0,transparent:true,opacity:.3}));scanR2.rotation.x=Math.PI/2;scanR2.userData._wf=1;WS.add(scanR2);
