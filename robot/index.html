@@ -241,7 +241,6 @@ const WS=new THREE.Group();scene.add(WS);
  box(3.4,5,2.2,0xc23a2a,0,2.5,0,0,cab,.5,.3);for(let i=0;i<4;i++){box(3.1,.95,.08,0xd9553f,0,.7+i*1.15,1.12,0,cab,.5,.3);box(1.2,.12,.12,0xe8e8e8,0,.7+i*1.15,1.2,0,cab,.3,.8);}
  box(3.6,.25,2.4,0x2a2622,0,5.1,0,0,cab,.8,.2);box(1.4,.5,.8,0xf2b01e,-.8,5.5,0,0,cab,.5,.3);cyl(.14,.14,1.4,0xb9bec5,.8,5.35,0,0,0,Math.PI/2,8,cab);
  cyl(.9,.9,2.4,0x2b6fb0,12.5,1.2,-4,0,0,0,16,WS,.3);cyl(.9,.9,2.4,0xd9531e,13.9,1.2,-5.5,0,0,0,16,WS,.3);cyl(.92,.92,.12,0x1b1816,12.5,2.35,-4,0,0,0,16);
- const anv=new THREE.Group();anv.position.set(6.5,0,0.8);WS.add(anv);box(1.6,.6,1,0x4a4f58,0,.3,0,0,anv,.4,.8);box(.8,.8,.7,0x4a4f58,0,.95,0,0,anv,.4,.8);box(2.6,.55,1.1,0x5a606a,0,1.6,0,0,anv,.4,.8);cyl(.01,.5,.55,0x5a606a,1.6,1.6,0,0,0,Math.PI/2,6,anv,.8);
 
  /* 산업용 로봇 팔 (공방 큰 팔) */
  const arm=(x,z,dir,tool,sc=.85,ry=0)=>{const A=new THREE.Group();A.position.set(x,0,z);A.rotation.y=ry;A.scale.set(sc,sc,sc);WS.add(A);
@@ -259,6 +258,30 @@ const WS=new THREE.Group();scene.add(WS);
   else{box(.9,.5,.9,D,ex+dir*1.05,ey-.05,0,0,A,.5,.3);box(.2,.2,.8,0xe8e8e8,ex+dir*1.8,ey+.2,0,0,A,.6,0);box(.2,.2,.8,0xe8e8e8,ex+dir*1.8,ey-.3,0,0,A,.6,0);box(.7,.12,.8,0xe8e8e8,ex+dir*1.5,ey+.2,0,0,A,.6,0);}
   return A;};
  arm(-7,-5,1,'drill');arm(7.6,-5.6,-1,'grip',.95);
+
+ /* 모니터 + 분석/검사 장비 */
+ const SCR=[];
+ const mkScr=(kind)=>{const c=document.createElement('canvas');c.width=160;c.height=100;const tx=new THREE.CanvasTexture(c);SCR.push({c,tx,kind,x:c.getContext('2d')});return tx;};
+ const monitor=(x,y,z,ry,kind,par,w=1.9,h=1.2)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;par.add(g);
+  box(w+.2,h+.2,.18,0x2a2f35,0,h/2+.5,0,0,g,.5,.3);const sc=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:mkScr(kind)}));sc.position.set(0,h/2+.5,.1);sc.userData._wf=1;g.add(sc);
+  cyl(.1,.14,.5,0x2a2f35,0,.25,-.02,0,0,0,8,g,.5);box(.7,.06,.5,0x2a2f35,0,.03,0,0,g,.5,.3);return g;};
+ const desk=(x,z,ry,w)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;WS.add(g);box(w,.2,1.5,0x8a6a3e,0,1.6,0,0,g,.9,0);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>box(.15,1.5,.15,0x4a3a28,a*(w/2-.2),.8,b*.6,0,g,.9,0));box(w-.3,.12,1.2,0x5a4630,0,.7,0,0,g,.9,0);return g;};
+ const d1=desk(-5.4,-3,.4,3.8);monitor(-1.2,1.7,-.2,.35,0,d1);monitor(0,1.7,-.3,0,1,d1,2.2,1.4);monitor(1.2,1.7,-.2,-.35,2,d1);box(1.1,.08,.4,0x1b1816,-.2,1.74,.45,0,d1,.5,.3);
+ const d2=desk(5.6,-3.3,-.4,3.4);monitor(-.8,1.7,-.2,.3,3,d2,2,1.3);monitor(.9,1.7,-.2,-.3,4,d2);box(.9,.5,.7,0x6b6f75,1.3,1.95,.5,0,d2,.5,.5);cyl(.08,.08,.5,0xff5a4a,1.3,2.35,.5,0,0,0,8,d2);
+ /* 스캔 링 */
+ const scanR=new THREE.Mesh(new THREE.TorusGeometry(3.6,.035,6,64),new THREE.MeshBasicMaterial({color:0xe9fff0,transparent:true,opacity:.75}));scanR.rotation.x=Math.PI/2;scanR.userData._wf=1;scanR.userData.scan=1;WS.add(scanR);
+ const scanR2=new THREE.Mesh(new THREE.TorusGeometry(3.6,.012,6,64),new THREE.MeshBasicMaterial({color:0xe9fff0,transparent:true,opacity:.3}));scanR2.rotation.x=Math.PI/2;scanR2.userData._wf=1;WS.add(scanR2);
+ WS.userData.upd=(t)=>{const k=(t*.00045)%1,y=.3+Math.abs(Math.sin(k*Math.PI))*5.8;scanR.position.y=y;scanR2.position.y=y-.25;
+  if(((t/180)|0)===WS.userData.lt)return;WS.userData.lt=(t/180)|0;const T=t/1000;
+  SCR.forEach((o,n)=>{const c=o.x,W=160,H=100;c.fillStyle='#0c1210';c.fillRect(0,0,W,H);c.strokeStyle='#7fe0a0';c.fillStyle='#7fe0a0';c.lineWidth=1.5;c.font='9px monospace';
+   c.globalAlpha=.25;for(let i=0;i<W;i+=20){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke();}for(let i=0;i<H;i+=20){c.beginPath();c.moveTo(0,i);c.lineTo(W,i);c.stroke();}c.globalAlpha=1;
+   if(o.kind===0){c.beginPath();for(let i=0;i<=W;i+=3){const y=50+Math.sin(i*.09+T*3+n)*22*Math.sin(i*.02+T);i?c.lineTo(i,y):c.moveTo(i,y);}c.stroke();c.fillText('VIBRATION  OK',6,12);}
+   else if(o.kind===1){for(let i=0;i<16;i++){const h=10+Math.abs(Math.sin(i*1.3+T*2.2))*60;c.fillRect(8+i*9,92-h,6,h);}c.fillText('STRESS TEST',6,12);}
+   else if(o.kind===2){const cx=80,cy=54;[16,30,44].forEach(r=>{c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();});const a=T*2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*44,cy+Math.sin(a)*44);c.stroke();for(let i=0;i<4;i++){c.fillRect(cx+Math.cos(i*2.1+1)*(15+i*8),cy+Math.sin(i*2.1+1)*(15+i*8),3,3);}c.fillText('RADAR',6,12);}
+   else if(o.kind===3){const a=T*1.2,pts=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(([x,y,z])=>{const X=x*Math.cos(a)-z*Math.sin(a),Z=x*Math.sin(a)+z*Math.cos(a);return [80+X*24,52+y*24+Z*5];});[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([i,j])=>{c.beginPath();c.moveTo(pts[i][0],pts[i][1]);c.lineTo(pts[j][0],pts[j][1]);c.stroke();});c.fillText('SCAN '+(((T*9)|0)%100)+'%',6,12);}
+   else{for(let i=0;i<8;i++){const v=(((T*3+i)*7919)|0)%65535;c.fillText(v.toString(16).padStart(4,'0').toUpperCase()+' '+((v*31)%255).toString(16).toUpperCase(),8,22+i*10);}c.fillRect(100,24,50,6);c.fillRect(100,24,((T*20)%50),6);c.strokeRect(100,40,50,40);c.fillText('LOG',6,12);}
+   o.tx.needsUpdate=true;});};
+ WS.userData.upd(0);
  /* 바닥 잡동사니: 볼트·너트·톱니·바퀴 */
  let sd=7;const rn=()=>{sd=(sd*9301+49297)%233280;return sd/233280;};
  for(let i=0;i<46;i++){const a=rn()*Math.PI*2,r=4.6+rn()*8,x=Math.cos(a)*r*1.4,z=Math.sin(a)*r*.8+1;if(z<-5)continue;const k=i%4,c=[0xb9bec5,0xd9531e,0xf2b01e,0x8a9099][k];
@@ -912,7 +935,7 @@ function endBattle(){if(bsh)bsh.visible=false;tw.length=0;prj.forEach(p=>scene.r
 /* ================= 루프 ================= */
 let last=performance.now();
 let LOCKED=false;
-function frame(now){requestAnimationFrame(frame);if(LOCKED){last=now;return;}const dt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){requestAnimationFrame(frame);if(LOCKED){last=now;return;}if(WS.visible&&WS.userData.upd)WS.userData.upd(now);const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=tw.length-1;i>=0;i--){const a=tw[i];a.t+=dt;const p=Math.min(1,a.t/a.dur);if(a.fn)a.fn(p);if(p>=1){tw.splice(i,1);a.done&&a.done();}}
   for(let i=pts.length-1;i>=0;i--){const q=pts[i];q.l-=dt;q.v.y-=12*dt;q.m.position.addScaledVector(q.v,dt);q.m.scale.setScalar(Math.max(.05,q.l*1.6));if(q.l<=0){scene.remove(q.m);pts.splice(i,1);}}
   for(let i=prj.length-1;i>=0;i--){const q=prj[i];q.t+=dt;const p=Math.min(1,q.t/q.d);q.m.position.lerpVectors(q.a,q.b,p);q.m.position.y+=Math.sin(p*Math.PI)*q.arc;if(p>=1){scene.remove(q.m);prj.splice(i,1);q.hit&&q.hit();}}
