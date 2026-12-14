@@ -373,8 +373,19 @@ const TE=new THREE.Group();TE.visible=false;scene.add(TE);
  for(let i=0;i<7;i++)WP(WF(new THREE.BoxGeometry(rnd(.6,1.4),.4,rnd(.6,1.2)),0x636c7f,1,LL),rnd(-13,13),.2,rnd(-8,2),rnd(0,3));
  for(let i=0;i<22;i++){const a=rnd(0,Math.PI*2),R=rnd(19,34),r=rnd(3,6.5),gg=new THREE.SphereGeometry(r,14,10),o=new THREE.Group();const m=new THREE.Mesh(gg,FILL(0x8791a6));o.add(m,new THREE.LineSegments(new THREE.WireframeGeometry(gg),LM(0xffffff,.45)));o.scale.y=.45;o.position.set(Math.cos(a)*R*1.3,-.3+rnd(-.8,.2),Math.sin(a)*R-6);TE.add(o);}
 })();
+// 4) 별빛 우주 정거장
+const SP=new THREE.Group();SP.visible=false;scene.add(SP);
+(function(){TG=SP;const LL=LM(0xcfe0ff,.8);mkFloor(SP,0x2c3342,0xdfe8ff);
+ const pl=new THREE.Group(),pg=new THREE.SphereGeometry(7,22,14);pl.add(new THREE.Mesh(pg,FILL(0x4a5470)),new THREE.LineSegments(new THREE.WireframeGeometry(pg),LM(0xcfe0ff,.35)));
+ const rg=new THREE.TorusGeometry(11,.25,6,56);const ring=new THREE.Mesh(rg,FILL(0x6a7490));ring.rotation.x=1.25;pl.add(ring,new THREE.LineSegments(new THREE.EdgesGeometry(rg,12),LL));pl.rotation.z=.25;WP(pl,-9,17,-34);
+ for(const x of[-14,-5,5,14]){const g=new THREE.Group();const c=WF(new THREE.BoxGeometry(1.4,16,1.4),0x4a5266,1,LL);c.position.y=8;g.add(c);const b=WF(new THREE.BoxGeometry(2.6,.6,2.6),0x586078,1,LL);b.position.y=.3;g.add(b);g.position.set(x,0,-15);SP.add(g);}
+ WP(WF(new THREE.BoxGeometry(34,1,1.4),0x586078,1,LL),0,15.5,-15);WP(WF(new THREE.BoxGeometry(34,.6,1),0x586078,1,LL),0,9,-15);
+ for(let i=0;i<5;i++)WP(WF(new THREE.BoxGeometry(rnd(1,2.2),.5,rnd(.8,1.5)),0x4f586e,1,LL),rnd(-14,14),.25,rnd(-9,0),rnd(0,3));
+ for(let i=0;i<18;i++){const r=rnd(.8,2.4),gg=new THREE.IcosahedronGeometry(r,0),o=new THREE.Group();o.add(new THREE.Mesh(gg,FILL(0x5b6378)),new THREE.LineSegments(new THREE.EdgesGeometry(gg,1),LM(0xcfe0ff,.5)));o.position.set(rnd(-30,30),rnd(2,14),rnd(-30,-8));o.rotation.set(rnd(0,3),rnd(0,3),0);SP.add(o);}
+ const sa=[];for(let i=0;i<120;i++)sa.push(rnd(-40,40),rnd(1,30),rnd(-34,-10));const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sa,3));SP.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.18,sizeAttenuation:true})));
+})();
 TG=DUNG;
-const ENVS=[FO,DUNG,TE],THEMES=[{bg:0x2d3330},{bg:0x34312f},{bg:0x3e434b}];let curEnv=1;
+const ENVS=[FO,DUNG,TE,SP],THEMES=[{bg:0x2d3330},{bg:0x34312f},{bg:0x3e434b},{bg:0x252b3a}];let curEnv=1;
 (function desat(){const seen=new Set(),hs={};ENVS.forEach(G=>G.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
   if(m.isLineBasicMaterial){m.color.setHex(0xe6e8e6);m.opacity=Math.min(1,(m.opacity||1)*1.05+.02);m.transparent=true;}
   else if(m.color){m.color.getHSL(hs);const std=m.isMeshStandardMaterial;m.color.setHSL(hs.h,hs.s*(std?.1:.22),std?hs.l*.78:hs.l*.9);if(m.map)m.bumpScale=.08;}});}));})();
@@ -460,7 +471,7 @@ const TORSOS=[
   A(t,Cy(.32,.36,.16,16),c.d,0,1.56,-.1);A(t,Cy(.2,.2,.1,14),c.k,0,1.66,-.1);A(t,Cy(.015,.015,1.0,5),c.m,-.3,2.1,-.5);
   A(t,Bx(1.1,.4,.1),c.d,0,1.0,-.6);vents(t,c,0,1.08,-.66,5,.7,.06);chev(t,c,0,.7,.97,.3);return t;}}
 ];
-const WEAP={blade:{dmg:17,cd:.9,t:'melee'},cannon:{dmg:12,cd:.7,t:'range'},claw:{dmg:26,cd:1.5,t:'melee'},saw:{dmg:9,cd:1.4,t:'saw'},hammer:{dmg:44,cd:2.3,t:'melee',stun:1}};
+const WEAP={blade:{dmg:17,cd:.9,t:'melee'},cannon:{dmg:12,cd:.7,t:'range'},claw:{dmg:26,cd:1.5,t:'melee'},saw:{dmg:9,cd:1.4,t:'saw'},hammer:{dmg:44,cd:2.3,t:'melee',stun:1},plasma:{dmg:30,cd:.9,t:'melee'},rail:{dmg:22,cd:.75,t:'range'},nova:{dmg:18,cd:1.3,t:'saw'}};
 function armBase(c){const g=new THREE.Group();A(g,Cy(.3,.3,.46,16),c.d,0,0,0,0,0,Math.PI/2);A(g,Bx(.5,.46,.6),c.b,0,-.1,.14);A(g,Bx(.56,.1,.5),c.d,0,.16,.12);A(g,Bx(.34,.3,.46),c.k,0,-.36,-.06);A(g,Cy(.05,.05,.7,6),c.m,.12,-.34,-.34,Math.PI/2.4,0,0);hyd(g,c,V(.16,.22,-.2),V(.16,-.04,.36),.04);bolts(g,c,[[.2,.1,.42],[-.2,.1,.42],[.2,-.2,.42],[-.2,-.2,.42]]);const f=new THREE.Group();f.position.set(0,-.15,0);g.add(f);A(f,Bx(.38,.36,.74),c.d,0,0,.42);A(f,Bx(.22,.1,.52),c.k,0,.2,.44);return [g,f];}
 const ARMS=[
 {id:'blade',set:'m',n:'검',d:'가까이 가서 베어요 · 빠른 공격',lock:0,build(c){const [g,f]=armBase(c);
@@ -481,7 +492,22 @@ const ARMS=[
 {id:'hammer',set:'m',n:'파괴 망치',d:'아주 강하고 몬스터를 기절시켜요',lock:5,build(c){const [g,f]=armBase(c);
   A(f,Cy(.2,.2,1.1,14),c.d,0,0,.95,Math.PI/2);A(f,Cy(.26,.26,.14,14),c.k,0,0,.5,Math.PI/2);hyd(f,c,V(.3,.28,.5),V(.3,.2,1.5),.05);hyd(f,c,V(-.3,.28,.5),V(-.3,.2,1.5),.05);
   A(f,Bx(1.0,.8,.8),c.b,0,0,1.85);A(f,Bx(1.04,.14,.84),c.d,0,.3,1.85);A(f,Bx(1.04,.14,.84),c.d,0,-.3,1.85);A(f,Bx(.9,.1,.1),c.g,0,0,2.27);A(f,Bx(.3,.5,.14),c.k,.0,0,2.3);
-  A(f,Bx(.5,.3,.3),c.m,0,0,1.3);chev(f,c,.52,0,1.85,.4,Math.PI/2);bolts(f,c,[[.4,.3,2.0],[-.4,.3,2.0],[.4,-.3,2.0],[-.4,-.3,2.0]]);g.userData.tip=V(0,-.15,2.3);return g;}}
+  A(f,Bx(.5,.3,.3),c.m,0,0,1.3);chev(f,c,.52,0,1.85,.4,Math.PI/2);bolts(f,c,[[.4,.3,2.0],[-.4,.3,2.0],[.4,-.3,2.0],[-.4,-.3,2.0]]);g.userData.tip=V(0,-.15,2.3);return g;}},
+{id:'plasma',set:'t',n:'플라즈마 검',d:'빛나는 에너지 검 · 강하고 빨라요 (1섬 클리어 선물)',lock:10,build(c){const [g,f]=armBase(c);
+  A(f,Bx(.5,.46,.8),c.d,0,0,.85);A(f,Bx(.56,.1,.5),c.b,0,.26,.8);A(f,Bx(.3,.5,.14),c.k,0,0,1.28);
+  A(f,Bx(.2,.5,1.6),c.m,0,0,2.1);A(f,Bx(.07,.56,1.7),c.g,0,0,2.1);A(f,Kn(.2,.8,4),c.g,0,0,3.3,Math.PI/2,0,Math.PI/4);
+  for(const s of[-1,1])A(f,Bx(.04,.5,.6),c.g,s*.14,0,1.8,0,0,0);bolts(f,c,[[.14,.2,.5],[-.14,.2,.5]]);g.userData.tip=V(0,-.15,2.8);return g;}},
+{id:'rail',set:'m',n:'레일건',d:'전자기 레일로 쏘는 강한 포 · 멀리서 안전하게 (2섬 클리어 선물)',lock:15,build(c){const [g,f]=armBase(c);
+  for(const s of[-1,1])A(f,Bx(.12,.22,2.3),c.m,s*.18,0,1.7);A(f,Bx(.1,.1,2.2),c.g,0,0,1.7);
+  for(const z of[1.0,1.5,2.0])A(f,Cy(.3,.3,.12,14),c.k,0,0,z,Math.PI/2);A(f,Bx(.4,.34,.7),c.d,0,0,.8);A(f,Sp(.12,8,6),c.g,0,0,2.9);A(f,Bx(.3,.3,.45),c.k,.3,-.08,.7);
+  bolts(f,c,[[.14,.2,.6],[-.14,.2,.6]]);g.userData.tip=V(0,-.15,2.9);return g;}},
+{id:'nova',set:'t',n:'노바 커터',d:'빛나는 원판이 세 번 연속 베어요 (3섬 클리어 선물)',lock:20,build(c){const [g,f]=armBase(c);
+  A(f,Bx(.4,.4,.8),c.d,0,0,.8);A(f,Bx(.46,.1,.5),c.b,0,.24,.8);
+  const D=new THREE.Group();D.position.set(0,0,1.5);f.add(D);
+  A(D,Cy(.85,.85,.1,24),c.m,0,0,0,0,0,Math.PI/2);A(D,new THREE.TorusGeometry(.62,.06,6,28),c.g,0,0,0,0,Math.PI/2,0);A(D,Cy(.2,.2,.2,10),c.g,0,0,0,0,0,Math.PI/2);
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2;A(D,Kn(.08,.3,3),c.g,0,Math.cos(a)*.95,Math.sin(a)*.95,a);}
+  A(f,Bx(.12,.9,.22),c.d,.2,0,1.5);A(f,Bx(.1,.12,1.2),c.b,.16,.92,1.5);g.userData.spin=D;g.userData.tip=V(0,-.15,2.2);return g;}}
+
 ];
 const LEGS=[
  {id:'walk',set:'m',n:'두 다리',d:'날렵하게 꺾인 기본 다리',hp:10,lock:0,top:2.0,build(c){const L=new THREE.Group();L.userData.leg=[];
@@ -549,7 +575,7 @@ const INV=LS.get('inv',{}),MAXLV=15,saveInv=()=>LS.set('inv',INV),
  allP=()=>CATS.filter((c,i)=>i!==3).flatMap(c=>c[2]).filter(p=>p.id!=='none'),
  ensureInv=()=>{allP().forEach(p=>{if(p.lock<=cleared&&!INV[p.id])INV[p.id]=[2,0,0,0];});saveInv();},
  lvOf=id=>{const c=INV[id];if(!c)return 1;for(let i=MAXLV-1;i>=0;i--)if(c[i]>0)return i+1;return 1;},
- mergeLv=id=>{const c=INV[id];if(!c||cleared>=15)return -1;for(let i=0;i<MAXLV-1;i++)if(c[i]>=3)return i;return -1;},
+ mergeLv=id=>{const c=INV[id];if(!c||cleared>=MONS.length)return -1;for(let i=0;i<MAXLV-1;i++)if(c[i]>=3)return i;return -1;},
  dropParts=n=>{const L=allP().filter(p=>p.lock<=cleared),o=[];for(let i=0;i<n;i++){const p=L[Math.floor(Math.random()*L.length)];INV[p.id][0]++;o.push(p.n);}saveInv();return o;};
 let cleared=LS.get('cleared',0), cfg=Object.assign({},DEF,LS.get('cfg',{}));
 CATS.forEach(([k,,L])=>{const p=find(L,cfg[k]);if(p.lock>cleared)cfg[k]=DEF[k];});if(!GLOWS.some(x=>x[1]===cfg.glow))cfg.glow=DEF.glow;if(!COLORS.some(x=>x[1]===cfg.col))cfg.col=DEF.col;
@@ -732,7 +758,41 @@ const MONS=[
    for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.4,cx=Math.cos(a),cz=Math.sin(a),st=V(cx*.9,2.1,cz*.75+.3),md=V(cx*2.3,1.1+Math.abs(Math.sin(i))*.6,cz*1.9+.3),en=V(cx*3.2,.2+(i%3)*.15,cz*2.6+.6+(cz>0?.8:-.6));const pts=bz(st,md,en,6);chain(g,pts,.4,.07,tl,tl);for(let k=1;k<6;k++)A(g,Sp(.09,6,5),sk,pts[k].x,pts[k].y-.15,pts[k].z+.08);}
    return {g,mouth:V(0,2.4,1.7)};}},
  {n:'혼돈의 용',weak:'poison',res:'ice',hp:4500,reach:3.8,h:5.4,x:4.5,col:0xb24bff,gap:[.6,1.1],atks:[{k:'proj',tele:1.0,dmg:42,pc:0xb24bff,ps:.9},{k:'melee',tele:1.0,dmg:48},{k:'proj',tele:1.4,dmg:44,pc:0xff2a6a,ps:1.1},{k:'melee',tele:1.3,dmg:56},{k:'proj',tele:2.0,dmg:64,pc:0xffffff,ps:1.2}],
-  build(){return dragonB({sh:0x24123a,dk:0x0a0414,bel:0x6a2a8a,gl:0xff2a6a,mem:0x18082a,bone:0x08020f,heads:2});}}
+  build(){return dragonB({sh:0x24123a,dk:0x0a0414,bel:0x6a2a8a,gl:0xff2a6a,mem:0x18082a,bone:0x08020f,heads:2});}},
+ {n:'정찰 드론',weak:'ice',res:'bolt',hp:4900,reach:3.0,h:3.8,x:4.3,col:0x35e0ff,gap:[.7,1.2],float:1,atks:[{k:'melee',tele:1.0,dmg:44},{k:'proj',tele:1.1,dmg:38,pc:0x35e0ff,ps:.95},{k:'proj',tele:1.4,dmg:42,pc:0x9ff0ff,ps:1.05}],
+  build(){const g=new THREE.Group(),bd=MM(0x4a5668),dk=MM(0x161c24),gl=GL(0x35e0ff),rt=new THREE.MeshBasicMaterial({color:0x9fb4c8,transparent:true,opacity:.35,side:THREE.DoubleSide});
+   A(g,Cy(2.0,1.7,.42,20),bd,0,3.2,0);A(g,Cy(1.7,1.3,.3,20),dk,0,2.9,0);A(g,Sp(1.05,16,8),bd,0,3.4,0).scale.set(1,.55,1);
+   A(g,Sp(.5,10,8),gl,0,3.25,1.45);A(g,Cy(.62,.62,.12,14),dk,0,3.25,1.38,Math.PI/2,0,0);
+   for(const s of[-1,1])for(const t of[-1,1]){const x=s*2.4,z=t*2.0;chain(g,[V(s*1.2,3.2,t*.9),V(x,3.5,z)],.13,.1,dk,dk);A(g,Cy(.12,.12,.4,8),dk,x,3.45,z);A(g,Cy(1.05,1.05,.05,16),rt,x,3.7,z);A(g,Sp(.14,6,5),gl,x,3.4,z);}
+   A(g,Cy(.16,.2,1.1,8),dk,0,2.2,.6);A(g,Sp(.2,8,6),gl,0,1.6,.6);A(g,Cy(.04,.04,1.4,5),dk,.6,4.2,-.6);A(g,Sp(.1,6,5),gl,.6,4.9,-.6);
+   return {g,mouth:V(0,3.2,1.9)};}},
+ {n:'운석 골렘',weak:'bolt',res:'fire',hp:5400,reach:3.3,h:6.2,x:4.6,col:0xffb070,gap:[.8,1.3],atks:[{k:'melee',tele:1.5,dmg:56},{k:'proj',tele:1.3,dmg:44,pc:0xb08a60,ps:.85},{k:'melee',tele:1.7,dmg:64}],
+  build(){const g=new THREE.Group(),rk=MM(0x6b5f55),rk2=MM(0x4a423b),gl=GL(0xff8a2a);
+   A(g,Sp(1.5,7,5),rk,0,3.7,0).scale.set(1.15,1.25,.95);A(g,Sp(.75,6,5),rk2,0,5.6,.3);for(const s of[-1,1])A(g,Sp(.14,6,5),gl,s*.28,5.65,.9);
+   for(const s of[-1,1]){A(g,Sp(1.0,6,5),rk2,s*1.9,4.7,0);chain(g,[V(s*1.9,4.6,0),V(s*2.3,3.3,.5),V(s*2.2,2.2,1.5)],.5,.4,rk,rk);A(g,Sp(.85,6,5),rk2,s*2.2,2.0,1.7);
+    chain(g,[V(s*.8,2.4,0),V(s*.9,1.2,.1),V(s*.9,.35,.3)],.55,.4,rk,rk);A(g,Bx(.9,.3,1.2),rk2,s*.9,.18,.5);}
+   for(let i=0;i<7;i++){const a=i/7*6.3;A(g,Bx(.08,.5,.08),gl,Math.cos(a)*.7,3.2+Math.sin(a*2)*.8,1.35,0,0,a);}
+   A(g,Bx(.9,.06,.06),gl,0,4.1,1.5);A(g,Bx(.06,.9,.06),gl,0,3.6,1.5);
+   for(let i=0;i<5;i++){const a=i*1.3+.4;A(g,Sp(.3+i%2*.15,5,4),rk2,Math.cos(a)*2.9,3.0+i*.65,Math.sin(a)*1.8-.3);}
+   return {g,mouth:V(2.2,2.2,2.5)};}},
+ {n:'플라즈마 해파리',weak:'fire',res:'ice',hp:5900,reach:3.5,h:5.4,x:4.4,col:0xff5ae0,gap:[.65,1.15],float:1,atks:[{k:'proj',tele:1.0,dmg:42,pc:0xff5ae0,ps:1.0},{k:'melee',tele:1.2,dmg:50},{k:'proj',tele:1.4,dmg:48,pc:0xffd0ff,ps:1.1},{k:'proj',tele:1.8,dmg:58,pc:0xff2aff,ps:1.2}],
+  build(){const g=new THREE.Group(),dm=MM(0xb0409a,{transparent:true,opacity:.55,side:THREE.DoubleSide,roughness:.4}),tn=MM(0xd060b8,{roughness:.5}),gl=GL(0xff9aff);
+   A(g,new THREE.SphereGeometry(2.1,18,10,0,Math.PI*2,0,Math.PI/2),dm,0,4.2,0).scale.set(1,.95,1);A(g,Cy(2.1,1.9,.25,18),tn,0,4.15,0);
+   A(g,Sp(.8,10,8),gl,0,4.7,0).scale.set(1,1.1,1);for(const s of[-1,1])A(g,Sp(.16,6,5),GL(0xffffff),s*.8,4.3,1.8);
+   for(let i=0;i<9;i++){const a=i/9*6.283,c=Math.cos(a),n=Math.sin(a);chain(g,bz(V(c*1.6,4.1,n*1.6),V(c*2.4+Math.sin(i)*.4,2.8,n*2.4),V(c*1.9,1.2+i%3*.3,n*2.2+.6),6),.17,.03,tn,tn);}
+   for(let i=0;i<4;i++){const a=i*1.6+.5;chain(g,bz(V(Math.cos(a)*.6,4.0,Math.sin(a)*.6),V(Math.cos(a)*.4,2.6,Math.sin(a)*.5+.4),V(Math.cos(a)*.7,1.6,Math.sin(a)*.7+1.0),5),.3,.08,gl,gl);}
+   return {g,mouth:V(0,3.8,2.0)};}},
+ {n:'메카 드래곤',weak:'ice',res:'fire',hp:6700,reach:3.8,h:5.6,x:4.5,col:0x7affc0,gap:[.6,1.1],atks:[{k:'proj',tele:1.0,dmg:46,pc:0x7affc0,ps:1.0},{k:'melee',tele:1.1,dmg:52},{k:'proj',tele:1.4,dmg:50,pc:0xffffff,ps:1.1},{k:'melee',tele:1.3,dmg:60},{k:'proj',tele:2.0,dmg:68,pc:0x7affc0,ps:1.2}],
+  build(){return dragonB({sh:0x3a4a5c,dk:0x12181f,bel:0x7a8fa6,gl:0x7affc0,mem:0x1a2a33,bone:0x0b1116});}},
+ {n:'은하 포식자',weak:'poison',res:'bolt',hp:8800,reach:4.0,h:6.4,x:4.8,col:0xffe14a,gap:[.55,1.0],float:1,atks:[{k:'proj',tele:1.0,dmg:48,pc:0xffe14a,ps:1.1},{k:'melee',tele:1.0,dmg:54},{k:'proj',tele:1.3,dmg:52,pc:0xff2a6a,ps:1.2},{k:'melee',tele:1.2,dmg:62},{k:'proj',tele:1.9,dmg:72,pc:0xffffff,ps:1.3},{k:'proj',tele:1.2,dmg:50,pc:0xb24bff,ps:1.2}],
+  build(){const g=new THREE.Group(),co=MM(0x14102a,{roughness:.4,metalness:.5}),dk=MM(0x08061a),gd=GL(0xffe14a),gp=GL(0xb24bff);
+   A(g,Sp(2.3,18,12),co,0,4.3,0);A(g,new THREE.TorusGeometry(3.6,.14,6,44),gd,0,4.3,0,Math.PI/2.2,0,.35);A(g,new THREE.TorusGeometry(4.3,.07,6,44),gp,0,4.3,0,Math.PI/2.2,0,.35);
+   for(let i=0;i<5;i++){const a=-.9+i*.45;A(g,Sp(.24+(i===2?.14:0),8,6),gd,Math.sin(a)*1.5,4.9+Math.cos(a*3)*.35,Math.cos(a)*1.95);}
+   A(g,Sp(.65,10,8),GL(0xff2a4a),0,3.6,2.1).scale.set(1.2,.55,.5);for(let k=-3;k<=3;k++)A(g,Kn(.07,.28,4),GL(0xffffff),k*.17,3.6,2.15,Math.PI,0,0);
+   for(let i=0;i<7;i++){const a=i/7*6.283+.3,c=Math.cos(a),n=Math.sin(a);chain(g,bz(V(c*1.8,4.3+n*1.8,0),V(c*3.6,4.3+n*3.4,1.2),V(c*4.2,4.3+n*2.2,2.8),6),.35,.05,co,co);A(g,Sp(.18,6,5),gp,c*4.2,4.3+n*2.2,2.8);}
+   for(let i=0;i<10;i++){const a=i/10*6.283;A(g,Kn(.18,.8,4),dk,Math.cos(a)*1.9,4.3+Math.sin(a)*1.9,-.9,0,0,a-Math.PI/2);}
+   g.scale.setScalar(.8);return {g,mouth:V(0,3.7,2.5)};}}
+
 ];
 
 /* ================= 효과/유틸 ================= */
@@ -804,7 +864,7 @@ $('#go').addEventListener('click',()=>{sfx('atk');openMap();});
 
 /* ================= 스테이지 ================= */
 let selN=0,mapAnim=null;
-const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','뼈 군단의 왕. 유령 불꽃을 쏘고 크게 내리쳐요','꽁꽁 언 늑대! 얼음 가시를 쏘고 빠르게 물어요','번개 낫을 휘두르는 사마귀. 공격 속도가 빨라요','머리가 셋! 독을 번갈아 뿜어요','거대한 강철 몸. 느리지만 주먹과 빔이 아파요','섬을 지키는 대마왕! 공격이 매섭고 빨라요','하늘 신전의 문지기. 유령 칼과 방패를 써요','모래 속의 전갈. 집게로 잡고 독침을 쏴요','불꽃 날개로 날아다니며 불덩이를 쏴요','바다 괴물! 다리 여덟 개로 후려쳐요','진짜 마지막 보스! 보라 불꽃과 속공을 섞어서 써요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
+const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','뼈 군단의 왕. 유령 불꽃을 쏘고 크게 내리쳐요','꽁꽁 언 늑대! 얼음 가시를 쏘고 빠르게 물어요','번개 낫을 휘두르는 사마귀. 공격 속도가 빨라요','머리가 셋! 독을 번갈아 뿜어요','거대한 강철 몸. 느리지만 주먹과 빔이 아파요','섬을 지키는 대마왕! 공격이 매섭고 빨라요','하늘 신전의 문지기. 유령 칼과 방패를 써요','모래 속의 전갈. 집게로 잡고 독침을 쏴요','불꽃 날개로 날아다니며 불덩이를 쏴요','바다 괴물! 다리 여덟 개로 후려쳐요','진짜 마지막 보스! 보라 불꽃과 속공을 섞어서 써요','작은 드론이 날아다니며 빔을 쏴요. 번개엔 강하고 얼음에 약해요','바위 덩어리 거인! 느리지만 한 번 치면 아주 아파요. 번개가 효과적이에요','분홍 해파리가 떠다니며 빛 구슬을 쏴요. 불에 약해요','금속 용이 빠르게 불꽃을 뿜어요. 얼음 무기가 잘 통해요','우주를 삼키는 진짜 마지막 보스! 노란 빔과 보라 구슬을 섞어 써요. 독이 효과적이에요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
 const NICO=[
  `<path d="M-9 4L-5 -6L-1 4ZM-2 5L3 -8L8 5ZM5 4L8 -3L11 4Z" fill="#3c8a45"/><circle cx="0" cy="6" r="1.2" fill="#ff2a2a"/>`,
  `<path d="M-9 6V-1Q0 -12 9 -1V6Z" fill="#4a4358"/><path d="M-4 6V1Q0 -4 4 1V6Z" fill="#0b0710"/><circle cx="-1.4" cy="3" r=".9" fill="#ff2a4a"/><circle cx="1.4" cy="3" r=".9" fill="#ff2a4a"/>`,
@@ -821,16 +881,21 @@ const NICO=[
  `<ellipse cx="0" cy="2" rx="7" ry="4" fill="#7a4a1a"/><path d="M-3 -1C-8 -8 4 -9 3 -3" stroke="#9a5a1a" stroke-width="2" fill="none"/><circle cx="3" cy="-4" r="1.6" fill="#b24bff"/><path d="M-7 0L-10 -3M7 0L10 -3" stroke="#34200c" stroke-width="1.6"/>`,
  `<path d="M0 6C-6 3 -10 -2 -9 -6C-5 -4 -3 -3 0 -1C3 -3 5 -4 9 -6C10 -2 6 3 0 6Z" fill="#e0560e"/><circle cx="0" cy="-2" r="2.4" fill="#ffd21a"/><path d="M0 6L-2 10M0 6L2 10" stroke="#ffa01a" stroke-width="1.2"/>`,
  `<circle cx="0" cy="-2" r="5.5" fill="#1a5a64"/><circle cx="-2" cy="-2" r="1.2" fill="#ffe02a"/><circle cx="2" cy="-2" r="1.2" fill="#ffe02a"/><path d="M-6 3C-9 6 -6 9 -3 7M-2 5C-2 9 1 9 2 5M6 3C9 6 6 9 3 7" stroke="#0c2a30" stroke-width="1.6" fill="none"/>`,
- `<path d="M-9 6L-5 -2L0 3L5 -2L9 6Z" fill="#2a1a4a"/><circle cx="0" cy="-3" r="4" fill="#4a1a7a"/><path d="M-3 -6L-7 -11M3 -6L7 -11" stroke="#ff2aff" stroke-width="1.4"/><circle cx="-1.5" cy="-3" r=".9" fill="#ff2aff"/><circle cx="1.5" cy="-3" r=".9" fill="#ff2aff"/>`
+ `<path d="M-9 6L-5 -2L0 3L5 -2L9 6Z" fill="#2a1a4a"/><circle cx="0" cy="-3" r="4" fill="#4a1a7a"/><path d="M-3 -6L-7 -11M3 -6L7 -11" stroke="#ff2aff" stroke-width="1.4"/><circle cx="-1.5" cy="-3" r=".9" fill="#ff2aff"/><circle cx="1.5" cy="-3" r=".9" fill="#ff2aff"/>`,
+ `<ellipse cx="0" cy="0" rx="8" ry="3.4" fill="#5a6678"/><circle cx="0" cy="-1.2" r="3" fill="#7a8aa0"/><circle cx="0" cy="0" r="1.6" fill="#35e0ff"/><path d="M-8 -3L-11 -6M8 -3L11 -6" stroke="#9fb4c8" stroke-width="1.6"/>`,
+ `<path d="M-8 6L-6 -3L-1 -7L5 -5L8 1L6 6Z" fill="#6b5f55"/><circle cx="-1.8" cy="-1" r="1.2" fill="#ff8a2a"/><circle cx="2.2" cy="-1" r="1.2" fill="#ff8a2a"/><path d="M-3 3H3" stroke="#ff8a2a" stroke-width="1.2"/>`,
+ `<path d="M-8 1C-8 -9 8 -9 8 1Z" fill="#c050a8" opacity=".9"/><path d="M-6 1C-7 5 -4 7 -5 10M-2 1C-3 5 0 7 -1 10M2 1C1 5 4 7 3 10M6 1C5 5 8 7 7 10" stroke="#e070c8" stroke-width="1.4" fill="none"/><circle cx="0" cy="-3" r="2.2" fill="#ffc0ff"/>`,
+ `<path d="M-10 4L-3 -3L-2 -8L2 -8L3 -3L10 4L4 3L0 7L-4 3Z" fill="#4a5a6e"/><circle cx="-1.2" cy="-5" r=".9" fill="#7affc0"/><circle cx="1.2" cy="-5" r=".9" fill="#7affc0"/><path d="M-6 2L-3 -1M6 2L3 -1" stroke="#7affc0" stroke-width=".8"/>`,
+ `<circle cx="0" cy="0" r="5.2" fill="#14102a"/><ellipse cx="0" cy="0" rx="10" ry="3" fill="none" stroke="#ffe14a" stroke-width="1.6"/><circle cx="-1.8" cy="-1.5" r=".9" fill="#ffe14a"/><circle cx="1.8" cy="-1.5" r=".9" fill="#ffe14a"/><path d="M-3 2Q0 5 3 2" stroke="#ff2a4a" stroke-width="1.2" fill="none"/>`
 ];
-const MAPS=[{n:'안개 숲 섬',ang:[160,230,300,10,80]},{n:'화염 성 섬',ang:[200,270,340,50,120]},{n:'구름 신전 섬',ang:[250,320,30,100,170]}];
+const MAPS=[{n:'안개 숲 섬',ang:[160,230,300,10,80]},{n:'화염 성 섬',ang:[200,270,340,50,120]},{n:'구름 신전 섬',ang:[250,320,30,100,170]},{n:'별빛 우주 섬',ang:[300,10,80,150,220]}];
 const mapOf=i=>Math.min(MAPS.length-1,Math.floor(i/5)),
  npos=i=>{const a=MAPS[mapOf(i)].ang[i%5]*Math.PI/180;return [+(80+62*Math.cos(a)).toFixed(1),+(46+25*Math.sin(a)).toFixed(1)];};
 let curMap=0;
 const BGS=[
  `<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#e8cd93" stroke="#a87c44" stroke-width="1" opacity=".9"/><path d="M130 10c3-5 7-3 9-6 2 3 6 1 9 5M128 14c4 2 8-1 11 1" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#3b9a96" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#5a9a50" opacity=".7"><path d="M60 40l3 -7l3 7zM66 44l3 -7l3 7zM96 54l3 -7l3 7zM88 36l3 -7l3 7z"/></g><g transform="translate(14 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`,
  `<path d="M12 46C10 28 30 12 56 14C74 6 100 12 116 10C140 8 156 30 150 50C146 70 120 80 96 74C72 80 44 80 28 72C16 66 12 56 12 46Z" fill="#dcb888" stroke="#9a6a3a" stroke-width="1" opacity=".92"/><path d="M122 70c3 4 7 2 9 5 2-3 6-1 9-5M14 70c4 2 8-1 11 2" stroke="#3b9a96" stroke-width=".8" fill="none"/><g transform="translate(80 46)" fill="none" stroke="#c0402a" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#a8402a" opacity=".55"><path d="M62 38l4 -9l4 9zM96 52l4 -9l4 9z"/><path d="M70 55q4 -4 8 0t8 0" stroke="#c0402a" stroke-width="1" fill="none"/></g><g transform="translate(146 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`,
- `<path d="M16 48C10 30 30 14 58 16C74 8 98 12 114 10C138 10 154 30 148 50C144 68 120 78 96 72C74 80 46 78 30 72C18 66 14 58 16 48Z" fill="#d6dcc8" stroke="#8a9a8a" stroke-width="1" opacity=".93"/><g fill="#fff" opacity=".8"><ellipse cx="30" cy="14" rx="9" ry="3.4"/><ellipse cx="38" cy="12" rx="6" ry="3"/><ellipse cx="128" cy="78" rx="10" ry="3.2"/><ellipse cx="136" cy="76" rx="6" ry="3"/></g><g transform="translate(80 46)" fill="none" stroke="#3b6a9a" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#9aa8b8" opacity=".8"><path d="M64 38h3v-7h2v7h3v9h-8zM92 52h3v-7h2v7h3v9h-8z"/></g><g transform="translate(144 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`];
+ `<path d="M16 48C10 30 30 14 58 16C74 8 98 12 114 10C138 10 154 30 148 50C144 68 120 78 96 72C74 80 46 78 30 72C18 66 14 58 16 48Z" fill="#d6dcc8" stroke="#8a9a8a" stroke-width="1" opacity=".93"/><g fill="#fff" opacity=".8"><ellipse cx="30" cy="14" rx="9" ry="3.4"/><ellipse cx="38" cy="12" rx="6" ry="3"/><ellipse cx="128" cy="78" rx="10" ry="3.2"/><ellipse cx="136" cy="76" rx="6" ry="3"/></g><g transform="translate(80 46)" fill="none" stroke="#3b6a9a" stroke-width="1"><circle r="5"/><path d="M-2 -2L2 2M2 -2L-2 2"/></g><g fill="#9aa8b8" opacity=".8"><path d="M64 38h3v-7h2v7h3v9h-8zM92 52h3v-7h2v7h3v9h-8z"/></g><g transform="translate(144 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`,`<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#6a7188" stroke="#323a52" stroke-width="1" opacity=".95"/><ellipse cx="80" cy="40" rx="56" ry="26" fill="#3b4360" opacity=".55"/><g fill="#171c2c" stroke="#9fb4ff" stroke-width=".8"><rect x="36" y="38" width="22" height="14" rx="3"/><rect x="62" y="30" width="30" height="20" rx="4"/><rect x="98" y="40" width="22" height="12" rx="3"/></g><g fill="#7affc0"><circle cx="72" cy="40" r="2.2"/><circle cx="82" cy="40" r="2.2"/></g><ellipse cx="128" cy="26" rx="14" ry="4" fill="none" stroke="#ffd36a" stroke-width="1.4"/><circle cx="128" cy="26" r="6" fill="#d6a15a"/><g fill="#fff" opacity=".85"><circle cx="30" cy="18" r=".9"/><circle cx="52" cy="10" r=".7"/><circle cx="104" cy="14" r=".8"/><circle cx="142" cy="44" r=".7"/><circle cx="22" cy="60" r=".7"/></g><g transform="translate(144 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`];
 function drawStages(){
   const st=stats(cfg),cur=Math.min(cleared,MONS.length-1);
   let from=cur,to=cur;
@@ -887,8 +952,8 @@ function dealM(d,o={}){if(B.over)return;if(B.shOn>0){ftxt('막혔다!',aimM().ad
   ftxt(d+(em>1?' 약점!':em<1?' 약함':''),aimM().add(V(rnd(-.8,.8),rnd(0,1),1)),crit||em>1?'c':em<1?'m':'');flash(mon.g);later(.1,()=>unflash(mon.g));burst(aimM().add(V(-1.2,0,1)),B.col,8,3.5);B.mshk=.25;sfx('hit');
   if(o.stun&&B.mh>0){B.stun=1.0;if(B.ms==='tele'){B.ms='idle';B.mt=1.2;$('#warn').style.display='none';mon.g.scale.setScalar(1);}ftxt('기절!',aimM().add(V(0,2.5,1)),'m');}
   if(B.mh<=0)win();}
-const ICO={bazooka:`<svg class="ic" viewBox="0 0 24 24"><rect x="1" y="8" width="20" height="6.5" rx="3"/><rect x="18" y="6.5" width="4.5" height="9.5" rx="1.5"/><rect x="7" y="14" width="3" height="6" rx=".8"/><rect x="11" y="4.5" width="5" height="3" rx="1"/><circle cx="3" cy="11" r="1.6" fill="#0007"/></svg>`,dome:`<svg class="ic" viewBox="0 0 24 24"><path d="M2 19C2 9 6.5 4 12 4s10 5 10 15z" fill-opacity=".9"/><path d="M7 19c0-5 2-9 5-10 3 1 5 5 5 10z" fill="#0005"/><rect x="1" y="19" width="22" height="3" rx="1.5"/></svg>`,blade:`<svg class="ic" viewBox="0 0 24 24"><path d="M21 2l1 1-1 5-10 10-3-3L19 3z"/><path d="M7.5 13.5l3 3-2 2-3-3z"/><path d="M5 17l2 2-3.5 3.5L1.5 20.5z"/><path d="M11 17l2-2 1 1-2 2z"/></svg>`,cannon:`<svg class="ic" viewBox="0 0 24 24"><rect x="1" y="9" width="15" height="6.5" rx="2"/><rect x="14" y="7" width="5" height="10.5" rx="1.2"/><rect x="19.5" y="9.5" width="3" height="5.5" rx="1"/><circle cx="7" cy="19" r="2.6"/><circle cx="14" cy="19" r="2.6"/></svg>`,claw:`<svg class="ic" viewBox="0 0 24 24"><path d="M4 3c4 4 6 9 4 19-3-6-5-13-4-19zM10 2c4 5 6 11 3 20-3-7-5-14-3-20zM16 3c4 4 5 10 2 19-3-6-4-13-2-19z"/></svg>`,saw:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1l2 3.5 4-1.2.4 4.2 4 1.6-2 3.7 2.6 3.3-3.6 2.2.2 4.2-4.2-.6L12 23l-1.4-3.2-4.2.6.2-4.2-3.6-2.2L5.6 10.6l-2-3.7 4-1.6.4-4.2 4 1.2z"/><circle cx="12" cy="12" r="3.4" fill="#0007"/></svg>`,hammer:`<svg class="ic" viewBox="0 0 24 24"><g transform="rotate(35 12 12)"><rect x="3" y="2" width="18" height="8.5" rx="1.5"/><rect x="10.3" y="10" width="3.4" height="13" rx="1.2"/></g></svg>`,jet:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1c4 3 5 8 4 13H8c-1-5 0-10 4-13z"/><path d="M8 13l-4 5 5-1zM16 13l4 5-5-1z"/><path d="M10.5 16h3l-1.5 7z"/><circle cx="12" cy="8" r="1.8" fill="#0007"/></svg>`,missile:`<svg class="ic" viewBox="0 0 24 24"><path d="M5 3l2.5 4.5V19h-5V7.5zM12 1l2.5 4.5V21h-5V5.5zM19 3l2.5 4.5V19h-5V7.5z"/></svg>`,spikes:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 0l2.4 6.5L21 4l-3 6.2L24 12l-6 1.8 3 6.2-6.6-2.5L12 24l-2.4-6.5L3 20l3-6.2L0 12l6-1.8L3 4l6.6 2.5z"/><circle cx="12" cy="12" r="3.4" fill="#0007"/></svg>`,guard:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1l9 3.2V12c0 5.4-4 9.2-9 11C7 21.2 3 17.4 3 12V4.2z"/><path d="M12 5v14c3-1.4 5.2-4 5.2-7V6.4z" fill="#0004"/></svg>`};
-const TP=1.15,ECOST={blade:9,cannon:7,claw:16,saw:15,hammer:26};
+const ICO={bazooka:`<svg class="ic" viewBox="0 0 24 24"><rect x="1" y="8" width="20" height="6.5" rx="3"/><rect x="18" y="6.5" width="4.5" height="9.5" rx="1.5"/><rect x="7" y="14" width="3" height="6" rx=".8"/><rect x="11" y="4.5" width="5" height="3" rx="1"/><circle cx="3" cy="11" r="1.6" fill="#0007"/></svg>`,dome:`<svg class="ic" viewBox="0 0 24 24"><path d="M2 19C2 9 6.5 4 12 4s10 5 10 15z" fill-opacity=".9"/><path d="M7 19c0-5 2-9 5-10 3 1 5 5 5 10z" fill="#0005"/><rect x="1" y="19" width="22" height="3" rx="1.5"/></svg>`,blade:`<svg class="ic" viewBox="0 0 24 24"><path d="M21 2l1 1-1 5-10 10-3-3L19 3z"/><path d="M7.5 13.5l3 3-2 2-3-3z"/><path d="M5 17l2 2-3.5 3.5L1.5 20.5z"/><path d="M11 17l2-2 1 1-2 2z"/></svg>`,cannon:`<svg class="ic" viewBox="0 0 24 24"><rect x="1" y="9" width="15" height="6.5" rx="2"/><rect x="14" y="7" width="5" height="10.5" rx="1.2"/><rect x="19.5" y="9.5" width="3" height="5.5" rx="1"/><circle cx="7" cy="19" r="2.6"/><circle cx="14" cy="19" r="2.6"/></svg>`,claw:`<svg class="ic" viewBox="0 0 24 24"><path d="M4 3c4 4 6 9 4 19-3-6-5-13-4-19zM10 2c4 5 6 11 3 20-3-7-5-14-3-20zM16 3c4 4 5 10 2 19-3-6-4-13-2-19z"/></svg>`,saw:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1l2 3.5 4-1.2.4 4.2 4 1.6-2 3.7 2.6 3.3-3.6 2.2.2 4.2-4.2-.6L12 23l-1.4-3.2-4.2.6.2-4.2-3.6-2.2L5.6 10.6l-2-3.7 4-1.6.4-4.2 4 1.2z"/><circle cx="12" cy="12" r="3.4" fill="#0007"/></svg>`,hammer:`<svg class="ic" viewBox="0 0 24 24"><g transform="rotate(35 12 12)"><rect x="3" y="2" width="18" height="8.5" rx="1.5"/><rect x="10.3" y="10" width="3.4" height="13" rx="1.2"/></g></svg>`,jet:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1c4 3 5 8 4 13H8c-1-5 0-10 4-13z"/><path d="M8 13l-4 5 5-1zM16 13l4 5-5-1z"/><path d="M10.5 16h3l-1.5 7z"/><circle cx="12" cy="8" r="1.8" fill="#0007"/></svg>`,missile:`<svg class="ic" viewBox="0 0 24 24"><path d="M5 3l2.5 4.5V19h-5V7.5zM12 1l2.5 4.5V21h-5V5.5zM19 3l2.5 4.5V19h-5V7.5z"/></svg>`,spikes:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 0l2.4 6.5L21 4l-3 6.2L24 12l-6 1.8 3 6.2-6.6-2.5L12 24l-2.4-6.5L3 20l3-6.2L0 12l6-1.8L3 4l6.6 2.5z"/><circle cx="12" cy="12" r="3.4" fill="#0007"/></svg>`,guard:`<svg class="ic" viewBox="0 0 24 24"><path d="M12 1l9 3.2V12c0 5.4-4 9.2-9 11C7 21.2 3 17.4 3 12V4.2z"/><path d="M12 5v14c3-1.4 5.2-4 5.2-7V6.4z" fill="#0004"/></svg>`,plasma:`<svg class="ic" viewBox="0 0 24 24"><path d="M21 2l1 1-1 5-10 10-3-3L19 3z"/><path d="M7.5 13.5l3 3-2 2-3-3z"/><path d="M5 17l2 2-3.5 3.5L1.5 20.5z"/><circle cx="19" cy="5" r="2.6" fill="#fff6"/></svg>`,rail:`<svg class="ic" viewBox="0 0 24 24"><rect x="2" y="9" width="17" height="2.4" rx="1"/><rect x="2" y="13" width="17" height="2.4" rx="1"/><rect x="5" y="7" width="2" height="10" rx=".8"/><rect x="10" y="7" width="2" height="10" rx=".8"/><path d="M19 12h3" stroke="currentColor" stroke-width="2"/></svg>`,nova:`<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.4" fill="#0007"/></svg>`};
+const TP=1.15,ECOST={blade:9,cannon:7,claw:16,saw:15,hammer:26,plasma:14,rail:12,nova:20};
 function noAtk(){ftxt('방어막 중엔 공격 못 해요!',aimP().add(V(0,2.3,0)),'m');sfx('warn');}
 function noEn(){ftxt('에너지 부족!',aimP().add(V(0,2.3,0)),'m');sfx('warn');const e=$('#enP');e.classList.add('lo');setTimeout(()=>e.classList.remove('lo'),300);}
 function ringSc(k,now){if(B.rs[k]==null)return 1;return 1.55-1.2*(((now-B.rs[k])/1000%TP)/TP);}
