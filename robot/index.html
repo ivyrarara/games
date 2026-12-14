@@ -243,7 +243,7 @@ const WS=new THREE.Group();scene.add(WS);
  cyl(.9,.9,2.4,0x2b6fb0,12.5,1.2,-4,0,0,0,16,WS,.3);cyl(.9,.9,2.4,0xd9531e,13.9,1.2,-5.5,0,0,0,16,WS,.3);cyl(.92,.92,.12,0x1b1816,12.5,2.35,-4,0,0,0,16);
 
  /* 산업용 로봇 팔 (공방 큰 팔) */
- const arm=(x,z,dir,tool,sc=.85,hang=1)=>{const A=new THREE.Group();A.position.set(x,hang?11.2:0,z);if(hang)A.rotation.x=Math.PI;const sg=hang?1:-1;A.scale.set(sc,sc,sc);WS.add(A);
+ const arm=(x,z,dir,tool,sc=.85,hang=1)=>{const A=new THREE.Group();A.position.set(x,hang?9.9:0,z);if(hang)A.rotation.x=Math.PI;const sg=hang?1:-1;A.scale.set(sc,sc,sc);WS.add(A);
   const a=.3,b=.1,L1=5,L2=4.6,W=0xd9531e,D=0x2b2f35;
   cyl(1.6,1.7,.3,D,0,.15,0,0,0,0,16,A,.5);cyl(1.1,1.25,1,W,0,.8,0,0,0,0,14,A,.3);box(1.5,1.2,1.5,W,0,1.9,0,0,A,.5,.3);
   cyl(.85,.85,1.7,W,0,2.7,0,Math.PI/2,0,0,14,A,.3);cyl(.4,.4,1.9,D,0,2.7,0,Math.PI/2,0,0,10,A,.5);
@@ -257,8 +257,8 @@ const WS=new THREE.Group();scene.add(WS);
   if(tool==='drill'){cyl(.5,.5,1.7,D,ex+dir*.6,ey+sg*1.2,0,0,0,0,12,A,.5);cyl(.38,.38,.7,0x8a9099,ex+dir*.6,ey+sg*2.3,0,0,0,0,10,A,.8);cyl(.05,.12,1.1,0xc4c9cf,ex+dir*.6,ey+sg*3.15,0,0,0,0,6,A,.8);}
   else{box(.9,.5,.9,D,ex+dir*1.05,ey-.05,0,0,A,.5,.3);box(.2,.2,.8,0xe8e8e8,ex+dir*1.8,ey+.2,0,0,A,.6,0);box(.2,.2,.8,0xe8e8e8,ex+dir*1.8,ey-.3,0,0,A,.6,0);box(.7,.12,.8,0xe8e8e8,ex+dir*1.5,ey+.2,0,0,A,.6,0);}
   return A;};
- arm(-5.8,-2.3,1,'drill',.75);arm(6.2,-2.5,-1,'grip',.8);
- for(const x of [-5.8,6.2])box(4.2,.5,3.4,0x2a2f35,x,11.45,x<0?-2.3:-2.5,0,WS,.6,.3);
+ arm(-6.2,-2.3,1,'drill',.52);arm(6.6,-2.5,-1,'grip',.55);
+ for(const x of [-6.2,6.6]){const zz=x<0?-2.3:-2.5;box(2.6,.35,2.2,0x2a2f35,x,10.05,zz,0,WS,.6,.3);cyl(.15,.15,1.6,0x2a2f35,x,10.9,zz,0,0,0,8,WS,.5);}
 
  /* 모니터 + 분석/검사 장비 */
  const SCR=[];
