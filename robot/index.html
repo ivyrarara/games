@@ -253,6 +253,11 @@ const WS=new THREE.Group();scene.add(WS);
  /* 스파크용 장식 전구 */
  for(let i=0;i<6;i++)add(new THREE.SphereGeometry(.12,6,5),new THREE.MeshBasicMaterial({color:0xffb347}),-12+i*4.8,9.2,-9);
 })();
+
+(function(){const hsl={};WS.traverse(o=>{if(!o.isMesh||o.userData._wf)return;const m=o.material;if(m.isMeshStandardMaterial){m.color.getHSL(hsl);m.color.setHSL(hsl.h,hsl.s*.08,Math.min(.34,Math.max(.12,hsl.l*.5)));m.emissive.setHex(0);m.roughness=.95;m.metalness=0;m.polygonOffset=true;m.polygonOffsetFactor=1;m.polygonOffsetUnits=1;}
+ else if(m.isMeshBasicMaterial)m.color.setHex(0xd8dcd8);
+ if(o.geometry.type==='PlaneGeometry')return;const l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,22),new THREE.LineBasicMaterial({color:0xe6e8e6,transparent:true,opacity:.42}));l.userData._wf=1;o.add(l);});
+ WS.traverse(o=>{if(o.isGridHelper){o.material.color.setHex(0xe6e8e6);o.material.opacity=.16;}if(o.isLight)o.color.setHex(0xe8ece8);});})();
 OLDENV.forEach(o=>scene.remove(o));OLDENV.length=0;OLDENV.push(WS);
 
 /* ===== 전투 배경: 와이어프레임 던전 ===== */
@@ -690,7 +695,7 @@ function ftxt(txt,v,cl=''){const [x,y]=scr(v),d=document.createElement('div');d.
 
 /* ================= 화면 전환 ================= */
 const app=$('#app');let mode='work',robot=null,mon=null,B=null,rotY=0.5,idleT=0,drag=null,lastDrag=0;
-function setMode(m){mode=m;app.dataset.m=m;{const bt=m==='battle';OLDENV.forEach(o=>o.visible=!bt);ENVS.forEach((g,k)=>g.visible=bt&&k===curEnv);const cc=bt?THEMES[curEnv].bg:0x1a1411;ren.setClearColor(cc);scene.fog.color.setHex(cc);rim.intensity=bt?.7:1.5;HEMI.color.setHex(bt?0xd6d8d6:0xe6d8c4);HEMI.groundColor.setHex(bt?0x35302f:0x3a2c22);rim2.intensity=bt?.45:.9;}$('#home').style.display=m==='battle'?'none':'';resize();}
+function setMode(m){mode=m;app.dataset.m=m;{const bt=m==='battle';OLDENV.forEach(o=>o.visible=!bt);ENVS.forEach((g,k)=>g.visible=bt&&k===curEnv);const cc=bt?THEMES[curEnv].bg:0x2d3330;ren.setClearColor(cc);scene.fog.color.setHex(cc);rim.intensity=bt?.7:.9;HEMI.color.setHex(0xd6d8d6);HEMI.groundColor.setHex(0x35302f);rim2.intensity=bt?.45:.55;}$('#home').style.display=m==='battle'?'none':'';resize();}
 function resize(){const w=stg.clientWidth||innerWidth,h=stg.clientHeight||innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;
   const t=Math.tan(cam.fov*Math.PI/360);
   if(mode==='battle'){const z=Math.max(15,12.4/(t*cam.aspect));cam.position.set(0,3.6+z*.06,z);cam.lookAt(0,2.1,0);scene.fog.near=z+2.5;scene.fog.far=z+30;}
