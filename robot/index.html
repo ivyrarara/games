@@ -92,6 +92,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @keyframes pr{to{r:11;opacity:0}}
 /* 전투 */
 #hud{position:absolute;inset:0;pointer-events:none;display:none;z-index:4}
+#backB{display:none;position:absolute;left:max(1.6vmin,env(safe-area-inset-left));top:calc(max(1.6vmin,env(safe-area-inset-top)) + 12vmin);z-index:6;border:.35vmin solid var(--ln);border-radius:3vmin;background:rgba(20,10,28,.7);color:#fff;font:inherit;font-size:2.8vmin;padding:1vmin 2vmin}#backB.ask{background:#c8321e;border-color:#ffb0a0}#app[data-m=battle] #backB{display:block}
 #app[data-m=battle] #hud{display:block}
 .hb{position:absolute;top:max(1.6vmin,env(safe-area-inset-top));width:36%;font-size:2.9vmin;text-shadow:0 .2vmin .6vmin #000}
 .hb.l{left:max(18vmin,calc(env(safe-area-inset-left) + 16vmin))}.hb.r{right:max(1.8vmin,env(safe-area-inset-right));text-align:right}
@@ -154,6 +155,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     </div>
   </div>
   <a class="home" href="../" id="home">🏠 처음</a>
+  <button id="backB">🔧 랩으로</button>
   <div id="work">
     <div class="st3">
       <div class="sb">체력<i><b id="s1" style="background:#3fdc6a"></b></i></div>
@@ -1076,6 +1078,7 @@ function lose(){if(B.over)return;B.over=true;$('#warn').style.display='none';sfx
 function showRes(w,nw,dr){const r=$('#res'),last=B.si>=MONS.length-1;
   r.innerHTML=`<h2 class="${w?'w':'l'}">${w?'승리!':'패배...'}</h2><p>${w?`${B.def.n}을(를) 쓰러뜨렸어요!`:'로봇이 부서졌어요. 파츠를 바꿔서 다시 도전해요!'}</p>${nw.length?`<p class="rw">새 파츠 획득: ${nw.join(', ')}</p>`:''}${dr&&dr.length?`<p class="rw" style="font-size:3.2vmin">부품 획득: ${dr.join(', ')}<br><small style="opacity:.8">랩에서 같은 부품 3개를 모으면 Upgrade!</small></p>`:''}<div class="bs">${w&&!last?'<button class="pr" data-r="next">다음 몬스터</button>':''}${!w?'<button class="pr" data-r="again">다시 도전</button>':''}<button data-r="work">로봇 랩으로</button><button data-r="list">지도로</button></div>`;
   r.classList.add('on');}
+let backT=0;$('#backB').addEventListener('click',()=>{const b=$('#backB');if(!b.classList.contains('ask')){b.classList.add('ask');b.textContent='한 번 더 누르면 나가요';clearTimeout(backT);backT=setTimeout(()=>{b.classList.remove('ask');b.textContent='🔧 랩으로';},2200);return;}clearTimeout(backT);b.classList.remove('ask');b.textContent='🔧 랩으로';$('#res').classList.remove('on');endBattle();setMode('work');showRobot();drawWork();});
 $('#res').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r,si=B?B.si:0;$('#res').classList.remove('on');
   if(k==='next')startBattle(Math.min(MONS.length-1,si+1));else if(k==='again')startBattle(si);else{endBattle();if(k==='work'){setMode('work');showRobot();drawWork();}else{openMap();}}});
 function endBattle(){if(bsh)bsh.visible=false;tw.length=0;prj.forEach(p=>scene.remove(p.m));prj.length=0;if(mon){scene.remove(mon.g);mon=null;}if(shield)shield.visible=false;B=null;$('#warn').style.display='none';rim.color.setHex(0xff3a1a);if(robot){scene.remove(robot);robot=null;}showRobot();}
