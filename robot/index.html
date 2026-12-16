@@ -1058,7 +1058,7 @@ function hitP(d){if(B.over)return;if(B.bar>0){ftxt('방어막!',aimP().add(V(0,1
 function monAct(dt){const b=B,d=b.def;
   if(b.stun>0){b.stun-=dt;return;}
   b.mt-=dt;
-  if(b.ms==='idle'&&b.mt<=0){b.a=d.atks[(Math.random()*d.atks.length)|0];b.ms='tele';b.mt=b.a.tele;$('#warn').style.display='block';sfx('warn');}
+  if(b.ms==='idle'&&b.mt<=0&&!(b.shOn>0)){b.a=d.atks[(Math.random()*d.atks.length)|0];b.ms='tele';b.mt=b.a.tele;$('#warn').style.display='block';sfx('warn');}
   else if(b.ms==='tele'){const p=1-b.mt/b.a.tele;mon.g.scale.setScalar(1+.12*p);mon.g.rotation.z=-.1*p;flash(mon.g,0xff1100,p*.9*(.55+.45*Math.sin(b.t*28)));
     const [x,y]=scr(mon.g.position.clone().setY(d.h+.8));const w=$('#warn');w.style.left=x+'px';w.style.top=Math.max(12,y-60)+'px';
     if(b.mt<=0){b.ms='strike';b.mt=.55;w.style.display='none';unflash(mon.g);mon.g.scale.setScalar(1);mon.g.rotation.z=0;strike();}}
@@ -1095,8 +1095,8 @@ function frame(now){requestAnimationFrame(frame);if(LOCKED){last=now;return;}if(
     for(const k in B.cd)if(B.cd[k]>0)B.cd[k]=Math.max(0,B.cd[k]-dt);
     B.en=Math.min(100,B.en+(B.bar>0?45:8)*dt);if(B.bar>0){B.bar-=dt;if(bsh){bsh.position.set(robot.position.x,1.7,robot.position.z);bsh.children[0].material.opacity=.22+.1*Math.sin(B.t*12);}if(B.bar<=0&&bsh){bsh.visible=false;ftxt('방어막 끝!',aimP().add(V(0,2.4,0)),'');}}
     {const e=$('#bB');e.style.setProperty('--p',B.barUsed?(B.bar>0?1-B.bar/BARD:1):0);e.classList.toggle('rd',!B.barUsed);e.classList.toggle('on',B.bar>0);}$('#enP').style.width=B.en+'%';for(const k of['L','R','S'])$('#b'+k).classList.toggle('ne',B.en<B.cost[k]||B.bar>0);
-    if(B.shC&&!B.over){if(B.shOn>0){B.shOn-=dt;mon.sh.children[0].material.opacity=.24+.1*Math.sin(B.t*10);mon.sh.rotation.y+=dt;if(B.shOn<=0){mon.sh.visible=false;B.shT=B.shC.every;ftxt('방어막 해제!',aimM().add(V(0,2.5,1)),'');}}
-      else{B.shT-=dt;if(B.shT<=0){B.shOn=B.shC.dur;mon.sh.visible=true;sfx('block');ftxt('방어막!',aimM().add(V(0,2.8,1)),'m');}}}
+    if(B.shC&&!B.over){if(B.shOn>0){B.shOn-=dt;mon.sh.children[0].material.opacity=.24+.1*Math.sin(B.t*10);mon.sh.rotation.y+=dt;if(B.shOn<=0){mon.sh.visible=false;B.shT=B.shC.every;B.mt=Math.max(B.mt,.6);ftxt('방어막 해제!',aimM().add(V(0,2.5,1)),'');}}
+      else{B.shT-=dt;if(B.shT<=0&&B.ms==='idle'){B.shOn=B.shC.dur;mon.sh.visible=true;sfx('block');ftxt('방어막!',aimM().add(V(0,2.8,1)),'m');}}}
     B.guard=Math.max(0,B.guard-dt);B.inv=Math.max(0,B.inv-dt);B.shield=Math.max(0,B.shield-dt);
     if(B.back>0){B.back-=dt;if(B.back<=0)B.tx=HOME;}
     if(!B.over){robot.position.x+=(B.tx-robot.position.x)*Math.min(1,dt*13);}
