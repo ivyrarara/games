@@ -792,7 +792,7 @@ const WK1={
 };
 /* 하루 14문제 = 7유형 × 2문제 (유형별로 묶어서) */
 {
-  const seen=new Set();
+  const seen=new Set();let RVP=0;const REVT=(()=>{const r=mk(20261216),a=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;})();
   for(let day=1;day<=5;day++){
     const rnd=mk(day*9973+17),out=[];
     for(const [type,cnt] of WKT){
@@ -807,6 +807,9 @@ const WK1={
     const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
     let best=null,bad=1e9;
     for(let t=0;t<400;t++){const c=shuf(out.slice());let b=0;for(let i=1;i<c.length;i++)if(c[i].type===c[i-1].type)b++;if(b<bad){bad=b;best=c;}if(!b)break;}
+    /* 복습: 지난 단원 유형(1~15번)에서 하루 2~3문제를 맨 뒤에 덧붙임 (유형을 돌려가며 골라서 한 주에 골고루) */
+    {const rr=mk(day*7919+101),RV=REVT,n=day%2?3:2;
+     for(let j=0;j<n;j++){const type=RV[(RVP++)%RV.length];let p;for(let g=0;g<300;g++){p=genWk(type,rr);if(!seen.has(JSON.stringify(p)))break;}seen.add(JSON.stringify(p));p.rv=1;best.push(p);}}
     WK[day]=best;
   }
 }
