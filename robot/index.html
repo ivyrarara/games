@@ -1333,10 +1333,10 @@ function idle(R,t){const u=R.userData;if(!u)return;u.tor.rotation.z=Math.sin(t*2
   [['head',u.head],['torso',u.tor],['armL',u.armL],['armR',u.armR],['legs',u.legs],['back',u.back]].forEach(([k,o],i)=>{const q=Q[k],w=q<.75?Math.sin(t*28+i*2)*(.75-q)*.22:0;if(k==='torso')o.rotation.z+=w;else o.rotation.z=w;});
   if(mode==='work'){u.armL.rotation.x=Math.sin(t*1.4)*.08;u.armR.rotation.x=-Math.sin(t*1.4)*.08;}}
 
-/* ===== 플레이 시간 제한: 3시간마다 30분 ===== */
-const PLAY_MAX=30*60,WIN_LEN=3*3600;let sess=LS.get('sess',{ws:0,used:0}),tickT=Date.now();
+/* ===== 플레이 시간 제한: 3시간마다 20분 ===== */
+const PLAY_MAX=20*60,WIN_LEN=3*3600;let sess=LS.get('sess',{ws:0,used:0}),tickT=Date.now();
 const fmtM=sec=>{const m=Math.max(0,Math.ceil(sec/60));return m>=60?(Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'')):m+'분';};
-(function(){const tm=document.createElement('div');tm.id='tm';document.body.appendChild(tm);const lk=document.createElement('div');lk.id='lk';lk.innerHTML='<div><h2>오늘은 여기까지!</h2><p>30분 동안 열심히 했어요 👏</p><p class="sm">눈도 쉬고 몸도 움직여 봐요 🙆</p><a href="../">🏠 처음으로</a></div>';document.body.appendChild(lk);
+(function(){const tm=document.createElement('div');tm.id='tm';document.body.appendChild(tm);const lk=document.createElement('div');lk.id='lk';lk.innerHTML='<div><h2>오늘은 여기까지!</h2><p>20분 동안 열심히 했어요 👏</p><p class="sm">눈도 쉬고 몸도 움직여 봐요 🙆</p><a href="../">🏠 처음으로</a></div>';document.body.appendChild(lk);
  const st=document.createElement('style');st.textContent='#tm{position:fixed;left:50%;top:max(.8vmin,env(safe-area-inset-top));transform:translateX(-50%);z-index:30;font-size:2.2vmin;padding:.3vmin 1.6vmin;border-radius:2vmin;background:#000a;color:#fff9;pointer-events:none}#tm.w{color:#ffd54a}#tm.d{color:#ff6a5a;animation:pu .5s infinite alternate}#lk{position:fixed;inset:0;z-index:99;background:rgba(8,4,12,.97);display:none;align-items:center;justify-content:center;text-align:center;font-size:4.2vmin;padding:4vmin}#lk.on{display:flex}#lk h2{font-size:7vmin;margin:0 0 2vmin;color:#ffd54a}#lk p{margin:1vmin 0}#lk .sm{font-size:3vmin;opacity:.8}#lk a{display:inline-block;margin-top:3vmin;border-radius:3vmin;background:#35b7ff;color:#fff;text-decoration:none;padding:1.6vmin 6vmin;box-shadow:0 .7vmin 0 #1757a8}';document.head.appendChild(st);})();
 function sessTick(){const now=Date.now();let dt=Math.min(2,(now-tickT)/1000);tickT=now;if(document.hidden)dt=0;
  if(!sess.ws||now>=sess.ws+WIN_LEN*1000){sess={ws:now,used:0};}
