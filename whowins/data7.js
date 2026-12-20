@@ -13,7 +13,7 @@ puma:{n:'퓨마',tag:'산과 숲의 점프 선수',art:'puma',len:2,kg:65,kmh:55
 });
 window.WW_WIKI=Object.assign(window.WW_WIKI||{},{direwolf:'Dire_wolf',puma:'Cougar'});
 {const {quad,tailP}=window.WW_Q,{P}=window.WW_H;
- window.WW_ART.puma=quad({c:'#c8a478',bx:94,by:47,bw:57,bh:15,hx:160,hy:39,hs:1,head:'cat',lw:8.5,G:90,
+ window.WW_ART.puma=window.WW_ART.puma||quad({c:'#c8a478',bx:94,by:47,bw:57,bh:15,hx:160,hy:39,hs:1,head:'cat',lw:8.5,G:90,
   tail:tailP(52,50,6,74,5.2,'#c8a478',{cx:14,cy:-14,dx:-6})+'<ellipse cx="9" cy="73" rx="6" ry="6" fill="#4a3526"/>',
   x:'<path d="M60,58 C84,64 120,64 146,58" fill="none" stroke="#f1e3c8" stroke-width="7" opacity=".5" stroke-linecap="round"/>',
   legX:'',ho:{muzzle:'#f6ead2'}});}
