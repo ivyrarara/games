@@ -960,7 +960,7 @@ function wkBody(c,X){
   if(c.type===7) return '<div class="t7"><div class="sent">'+T('sum',Array(c.n).fill(c.a).join('+'))+'</div><div class="sent"><span>➜</span>'+bx(0)+'<span>×</span>'+bx(1)+'</div></div>';
   if(c.type===31) return '<div class="t21"><div class="sent">'+T('n','<span>'+c.N+' mm</span>')+'</div><div class="sent">'+T('l2','<span>=</span>')+bx(0)+T('l2b','<span>mm + '+c.r+' mm</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'<span>cm</span>'+bx(2)+'<span>mm</span></div></div>';
   if(c.type===32) return '<div class="sent">'+T('qa','<span>'+c.a+' cm</span>')+T('qb','<span>'+c.b+' mm</span>')+'<span>=</span>'+bx(0)+'<span>mm</span></div>';
-  if(c.type===33) return T('rul',mmRulerSVG(c.L))+'<div class="t33">'+'<div class="sent">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm,</span></div><div class="sent">'+bx(2)+'<span>mm</span></div></div>';
+  if(c.type===33) return T('rul',mmRulerSVG(c.L))+'<div class="t33">'+'<div class="sent">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm,</span></div><div class="sent"><span>=</span>'+bx(2)+'<span>mm</span></div></div>';
   if(c.type===34) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+c.names[i]+': '+t))).join('')+'</div><div class="sent"><span>한 뼘이 더 긴 사람 (</span>'+bx(0)+'<span>)</span></div>';
   if(c.type===35){const x0=24,x1=316,pc=(p,lo,hi)=>Math.min(hi,Math.max(lo,(x0+(x1-x0)*p/10)/340*100)).toFixed(1);
     return '<div class="nlw">'+T('u1','<div class="nlr nlt" style="left:'+pc(c.p1,30,70)+'%">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm</span></div>')+T('nl',numLineSVG(c.K,c.p1*100,c.p2*100,'cm'))+T('u2','<div class="nlr nlb" style="left:'+pc(c.p2,14,86)+'%">'+bx(2)+'<span>mm</span></div>')+'</div>';}
