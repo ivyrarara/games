@@ -19,8 +19,12 @@ bluetongue:{n:'블루텅스킨크',tag:'파란 혀를 내미는 도마뱀',art:'
  L:'📏 어른 키와 비슷하게 길어요 (약 1.8m)',K:'🍌 바나나 몇 개 무게 (약 0.5~1kg)',S:'🐍 위험하면 아주 재빠르게 물어요.',
  w:'독이 아주 강해서 작은 동물은 금방 움직이지 못해요.',d:'사막 땅 색과 비슷해서 눈에 잘 안 띄어요.',s:'땅속 틈으로 쏙 들어가 숨어요.',
  f:'호주 내륙의 건조한 땅에 살아요. 사람을 피하는 얌전한 뱀이라 만나기가 어려워요. 주로 쥐 같은 작은 동물을 먹어요.'}
+,gila:{n:'길라몬스터',tag:'독이 있는 주황 점박이 도마뱀',art:'gila',len:.5,kg:.7,kmh:null,
+ L:'📏 어른 팔뚝 두 개 정도 길이 (약 40~50cm)',K:'🍎 큰 사과 2~3개 무게와 비슷해요',S:'🐢 느릿느릿 걸어요.',
+ w:'한 번 물면 오래 매달려 턱 사이로 독을 흘려 넣어요.',d:'울퉁불퉁한 비늘이 몸을 지켜 줘요. 눈에 띄는 무늬는 독이 있다는 경고예요.',s:'혀로 냄새를 맡아 새알과 작은 동물을 찾아요.',
+ f:'미국 남서쪽과 멕시코 사막에 살아요. 꼬리에 영양분을 모아 두어서 오래 안 먹어도 견뎌요. 도마뱀 중에서 독이 있는 드문 종류예요.'}
 });
-window.WW_WIKI=Object.assign(window.WW_WIKI||{},{chuckwalla:'Common_chuckwalla',greenmamba:'Eastern_green_mamba',taipan:'Inland_taipan',bluetongue:'Common_blue-tongued_skink'});
+window.WW_WIKI=Object.assign(window.WW_WIKI||{},{chuckwalla:'Common_chuckwalla',greenmamba:'Eastern_green_mamba',taipan:'Inland_taipan',gila:'Gila_monster',bluetongue:'Common_blue-tongued_skink'});
 const m=(id,a,b,win,close,env,place,beats,why,note)=>M.push({id,a,b,win,close,env,place,beats,why,note:note||''});
 m('chuck-scorp','chuckwalla','scorpion','a',false,'land','바위 사막',
  ['척왈라가 천천히 다가가요.','전갈이 집게와 꼬리를 들어요.','척왈라가 먼저 물어요.'],
@@ -85,5 +89,25 @@ m('taipan-gmamba','taipan','greenmamba','a',true,'land','숲 가장자리',
 m('taipan-scorp','taipan','scorpion','a',false,'land','건조한 땅',
  ['전갈이 꼬리를 들어요.','타이판이 머리를 뒤로 당겨요.','타이판이 순식간에 물어요.'],
  ['타이판이 훨씬 커요.','독이 훨씬 강해요.','전갈은 작아서 맞서기 어려워요.'],
+ '가상의 대결이에요.');
+m('gila-scorp','gila','scorpion','a',false,'land','사막 바위',
+ ['전갈이 꼬리를 들어요.','길라몬스터가 천천히 다가가요.','길라몬스터가 덥석 물어요.'],
+ ['길라몬스터가 훨씬 크고 무거워요.','두껍고 울퉁불퉁한 비늘이 몸을 지켜 줘요.','한 번 물면 놓지 않아요.'],
+ '가상의 대결이에요.');
+m('gila-tara','gila','tarantula','a',false,'land','사막 바위',
+ ['타란툴라가 앞다리를 들어요.','길라몬스터가 천천히 다가가요.','길라몬스터가 머리를 물어요.'],
+ ['길라몬스터가 훨씬 무거워요.','단단한 턱으로 물고 놓지 않아요.','타란툴라의 독은 큰 동물에게 약해요.'],
+ '가상의 대결이에요.');
+m('gila-chuck','gila','chuckwalla','a',true,'land','사막 바위',
+ ['척왈라가 바위틈으로 달려요.','길라몬스터가 뒤따라가요.','길라몬스터가 몸을 물어요.'],
+ ['길라몬스터는 독이 있어요.','물면 오래 매달려요.','척왈라가 바위틈에 끼면 아슬아슬해요.'],
+ '사는 곳이 비슷하지만 실제로 싸우진 않아요.');
+m('gila-mongoose','gila','mongoose','b',false,'land','건조한 땅',
+ ['몽구스가 재빨리 다가가요.','길라몬스터가 느릿느릿 돌아봐요.','몽구스가 목덜미를 물어요.'],
+ ['몽구스가 훨씬 빠르고 날쌔요.','길라몬스터는 느려서 피하기 어려워요.','길라몬스터가 한 번 물면 위험해서 아슬아슬해요.'],
+ '길라몬스터는 느리지만 독이 있어서 조심해야 해요.');
+m('gila-taipan','gila','taipan','b',false,'land','건조한 땅',
+ ['내륙타이판이 머리를 들어요.','길라몬스터가 느릿느릿 다가가요.','타이판이 먼저 빠르게 물어요.'],
+ ['내륙타이판의 독이 훨씬 세요.','타이판이 훨씬 빨라요.','길라몬스터는 느려서 피하기 어려워요.'],
  '가상의 대결이에요.');
 })();
