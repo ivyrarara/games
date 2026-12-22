@@ -75,7 +75,7 @@ a,button{font-family:inherit;color:inherit}
 <script>
 const $=id=>document.getElementById(id), LS=Guard.LS;
 /* ============ 세계 좌표: x=레인 방향(파울라인 0), y=옆(레인 폭 ±100) ============ */
-const LANE_HW=100, BALL_R=22, PIN_R=14, HEAD_X=470, ROWD=50.2, PIND=58, END_X=700, GUT=34;
+const LANE_HW=100, BALL_R=22, PIN_R=14, HEAD_X=820, ROWD=50.2, PIND=58, END_X=1050, GUT=34;
 const BACK_X=END_X; const CAM={x0:-100,x1:END_X+20,y0:-150,y1:150};
 let cfg=Object.assign({players:1,cpu:false,bumper:false,balls:[1,1]},LS.get('bowl.cfg2',{}));
 const BALLS=[{n:'가벼운 공',kg:3,m:8,col:'#ffc400',sp:1.12},{n:'보통 공',kg:5,m:12,col:'#2f7bff',sp:1},{n:'무거운 공',kg:7,m:17,col:'#e03131',sp:.9}];
@@ -245,9 +245,15 @@ function drawPin(p){ if(!p.alive||p.gone) return; const e=Math.max(0,Math.min(1,
   const gs=P(p.x,p.y,0); g.fillStyle='rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(gs[0],gs[1],15*s,5*s,0,0,7); g.fill();
   if(!p.down){ pinShape(bs[0],bs[1],s); const gr=g.createLinearGradient(bs[0]-14*s,0,bs[0]+14*s,0); gr.addColorStop(0,'#cfd0dc'); gr.addColorStop(.4,'#fff'); gr.addColorStop(1,'#bfc0d0'); g.fillStyle=gr; g.fill();
     g.save(); pinShape(bs[0],bs[1],s); g.clip(); g.fillStyle='#e0282a'; g.fillRect(bs[0]-20*s,bs[1]-62*s,40*s,3.2*s); g.fillRect(bs[0]-20*s,bs[1]-67*s,40*s,3.2*s); g.restore(); g.strokeStyle='rgba(60,60,90,.45)'; g.lineWidth=Math.max(1,s*.8); pinShape(bs[0],bs[1],s); g.stroke(); }
-  else { const L=40, dx=Math.cos(p.ang)*L, dy=Math.sin(p.ang)*L, z=Math.max(0,8-(Math.abs(p.y)>LANE_HW+2?8:0)); const A=P(p.x-dx,p.y-dy,z+5), B=P(p.x+dx,p.y+dy,z+5), w=2*12*(A[2]+B[2])/2;
-    g.lineCap='round'; g.strokeStyle='#e8e8f2'; g.lineWidth=w; g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.stroke();
-    g.strokeStyle='#e0282a'; g.lineWidth=w*.86; g.lineCap='butt'; g.beginPath(); g.moveTo(A[0]+(B[0]-A[0])*.7,A[1]+(B[1]-A[1])*.7); g.lineTo(A[0]+(B[0]-A[0])*.78,A[1]+(B[1]-A[1])*.78); g.stroke(); }
+  else { const PR=[[0,10],[10,13],[26,14],[42,11],[54,7],[60,6.3],[68,8],[74,8.8],[79,6],[80,0]], ca=Math.cos(p.ang), sa=Math.sin(p.ang), zb=(Math.abs(p.y)>LANE_HW+2?-8:0);
+    const rad=h=>{ for(let i=1;i<PR.length;i++) if(h<=PR[i][0]){ const a=PR[i-1], c=PR[i], t=(h-a[0])/(c[0]-a[0]||1); return a[1]+(c[1]-a[1])*t; } return 0; };
+    const C0=P(p.x-ca*40,p.y-sa*40,zb+9), C1=P(p.x+ca*40,p.y+sa*40,zb+9); let dx=C1[0]-C0[0], dy=C1[1]-C0[1]; const dl=Math.hypot(dx,dy); if(dl<2){ dx=1; dy=0; } else { dx/=dl; dy/=dl; } const nx=-dy, ny=dx;
+    const slice=(h0,h1,fill)=>{ const hs=[h0]; PR.forEach(q=>{ if(q[0]>h0&&q[0]<h1) hs.push(q[0]); }); hs.push(h1); const L=[],R=[];
+      hs.forEach(h=>{ const r=rad(h), c=P(p.x+ca*(h-40),p.y+sa*(h-40),zb+9), rr=r*c[2]*1.05; L.push([c[0]+nx*rr,c[1]+ny*rr]); R.push([c[0]-nx*rr,c[1]-ny*rr]); });
+      g.beginPath(); L.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); for(let i=R.length-1;i>=0;i--) g.lineTo(R[i][0],R[i][1]); g.closePath(); g.fillStyle=fill; g.fill(); return [L,R]; };
+    slice(0,80,'#f1f1f8'); slice(57,60.5,'#e0282a'); slice(63,66.5,'#e0282a');
+    const [L,R]=slice(0,80,'rgba(120,120,160,.22)'); /* shade */
+    g.strokeStyle='rgba(60,60,90,.5)'; g.lineWidth=Math.max(1,s*.8); g.lineJoin='round'; g.beginPath(); L.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); for(let i=R.length-1;i>=0;i--) g.lineTo(R[i][0],R[i][1]); g.closePath(); g.stroke(); }
   g.restore(); }
 function drawBall(b,col){ const dz=b.x-camX; if(dz<45||b.gone&&b.x>END_X+30) return; const c=P(b.x,b.y,b.r-(b.gutter?12:0)), r=b.r*c[2], gs=P(b.x,b.y,0);
   g.fillStyle='rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(gs[0],gs[1],r*.95,r*Math.min(.55,.12+CAMH/dz*.9)*.7,0,0,7); g.fill();
@@ -263,7 +269,7 @@ function drawHood(){ const XH=END_X+34; if(XH-camX<40) return; boxP(XH,XH+30,140
 function render(){ g.setTransform(DPR,0,0,DPR,0,0); g.save(); if(shake>0){ g.translate((Math.random()-.5)*shake*14,(Math.random()-.5)*shake*14); }
   drawScene();
   if(world){ const items=[]; for(const p of world.pins) items.push({x:p.x+(p.down?-5:0),f:()=>drawPin(p)}); items.push({x:world.ball.x,f:()=>drawBall(world.ball,BALLS[ballIdx()].col)}); items.push({x:-145,f:drawCabinet}); items.push({x:END_X+36,f:drawHood}); items.sort((a,b)=>b.x-a.x); items.forEach(i=>i.f());
-    if(world.sweep!==undefined&&world.sweep>=0&&world.sweep<=1){ const sx=380+world.sweep*(END_X+30-380); poly([P(sx,-LANE_HW-6,0),P(sx,LANE_HW+6,0),P(sx,LANE_HW+6,34),P(sx,-LANE_HW-6,34)],'#2d2d44','#555'); poly([P(sx,-LANE_HW-6,34),P(sx+8,-LANE_HW-6,34),P(sx+8,LANE_HW+6,34),P(sx,LANE_HW+6,34)],'#44445f'); }
+    if(world.sweep!==undefined&&world.sweep>=0&&world.sweep<=1){ const sx=(HEAD_X-90)+world.sweep*(END_X+30-(HEAD_X-90)); poly([P(sx,-LANE_HW-6,0),P(sx,LANE_HW+6,0),P(sx,LANE_HW+6,34),P(sx,-LANE_HW-6,34)],'#2d2d44','#555'); poly([P(sx,-LANE_HW-6,34),P(sx+8,-LANE_HW-6,34),P(sx+8,LANE_HW+6,34),P(sx,LANE_HW+6,34)],'#44445f'); }
     if(state==='aim'&&world.ret>=1){ const b=world.ball, a=P(b.x+b.r+34,b.y,.5), z=P(b.x+170,b.y,.5), gr=g.createLinearGradient(a[0],a[1],z[0],z[1]); gr.addColorStop(0,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; poly([[a[0]-5*a[2]*.4,a[1]],[a[0]+5*a[2]*.4,a[1]],[z[0]+2,z[1]],[z[0]-2,z[1]]],gr); } }
   g.restore();
   for(const f of fx){ if(f.t==='conf'){ g.fillStyle=f.c; g.save(); g.translate(f.x,f.y); g.rotate(f.a); g.fillRect(-f.s/2,-f.s/4,f.s,f.s/2); g.restore(); }
@@ -295,11 +301,11 @@ function frame(ts){ const dt=Math.min(.05,(ts-lastTs)/1000||0); lastTs=ts;
   if(state==='aim'&&world){ const w=world; if(w.ret<1){ w.ret=Math.min(1,w.ret+dt/.9); const e=1-Math.pow(1-w.ret,3), b=w.ball; b.x=-152+102*e; b.y=168*(1-e); b.rot+=dt*9*(1-w.ret); if(w.ret>=1){ b.x=-50; b.y=0; } }
     camX+=(CAM0-camX)*Math.min(1,dt*4); cpuPlay(dt); }
   if(state==='roll'){ acc+=dt; let n=0; while(acc>=1/480&&n<60){ step(1/480); acc-=1/480; n++; } if(hitQ>0){ sndHit(hitQ); hitQ=0; }
-    const bx=world.ball.gone?9999:world.ball.x; camX+=(Math.min(bx-210,230)-camX)*Math.min(1,dt*2.5);
+    const bx=world.ball.gone?9999:world.ball.x; camX+=(Math.min(bx-210,HEAD_X-240)-camX)*Math.min(1,dt*2.5);
     if(world.t>1&&settled()){ world.quiet+=dt; if(world.quiet>.5) finishRoll(); } else world.quiet=0; if(world.t>7) finishRoll(); }
   else if(state==='wait'){ tPhase+=dt; const w=world, big=w.next&&w.next.strike, T=big?5.4:4.4;
     if(tPhase>1.9){ const b=w.ball; if(!w.back){ w.back={t:0}; b.gone=false; b.gutter=false; b.vx=b.vy=0; b.x=END_X+34; b.y=168; b.trail=[]; sndReturn(); } w.back.t+=dt; const e=Math.min(1,w.back.t/2.6), ee=e, nx=END_X+34-(END_X+186)*ee; b.rot-=(nx-b.x)/b.r; b.x=nx; }
-    if(tPhase>1.1){ w.sweep=Math.min(1.2,(tPhase-1.1)/.7); const sx=380+Math.min(1,w.sweep)*(END_X+30-380); for(const p of w.pins){ if(p.down&&p.x<sx+10){ p.x=Math.max(p.x,sx+10); p.vx=0; p.vy=0; if(p.x>END_X+20) p.gone=true; } } }
+    if(tPhase>1.1){ w.sweep=Math.min(1.2,(tPhase-1.1)/.7); const sx=(HEAD_X-90)+Math.min(1,w.sweep)*(END_X+30-(HEAD_X-90)); for(const p of w.pins){ if(p.down&&p.x<sx+10){ p.x=Math.max(p.x,sx+10); p.vx=0; p.vy=0; if(p.x>END_X+20) p.gone=true; } } }
     if(tPhase>1.7) camX+=(CAM0-camX)*Math.min(1,dt*4);
     if(tPhase>T){ afterWait(); } }
   for(let i=fx.length-1;i>=0;i--){ const f=fx[i]; f.life-=dt; if(f.t==='conf'){ f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=900*dt; f.a+=dt*8; } if(f.life<=0) fx.splice(i,1); }
