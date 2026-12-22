@@ -155,7 +155,7 @@ function settled(){ const w=world; if(!w.ball.gone&&Math.hypot(w.ball.vx,w.ball.
 /* ---------- 흐름 ---------- */
 function cur(){ return players[turn]; }
 function restPos(){ return {x:-50,y:0}; }
-function startRoll(){ const p=cur(); world={ball:newBall(-62,168,0,0),pins:newPins(p.standing),t:0,fell:0,quiet:0,ret:0}; let k=0; world.pins.forEach(q=>{ q.t0=-k*.07-.15; if(q.alive) k++; }); state='aim'; ui(); status(); sndReturn(); }
+function startRoll(){ const p=cur(); world={ball:newBall(-152,168,0,0),pins:newPins(p.standing),t:0,fell:0,quiet:0,ret:0}; let k=0; world.pins.forEach(q=>{ q.t0=-k*.07-.15; if(q.alive) k++; }); state='aim'; ui(); status(); sndReturn(); }
 function status(){ $('bBall').style.display=(state==='aim'&&!(players[turn]&&players[turn].cpu))?'':'none'; const p=cur(); const f=Math.min(p.f+1,10); const nm=cfg.players>1?('<b style="color:'+COL[turn]+'">'+p.name+'</b> · '):''; 
   $('status').innerHTML=(state==='over'?'':state==='aim'&&p.cpu?nm+f+'프레임 — 컴퓨터가 던져요…':state==='aim'?nm+f+'프레임 '+(p.b+1)+'번째 공 — 공을 끌어서 <b>앞으로 튕겨요!</b>':nm+f+'프레임'); }
 function finishRoll(){ stopRumble(); const p=cur(); const pins=world.pins; let k=0; for(let i=0;i<10;i++){ if(p.standing[i]&&(pins[i].down||pins[i].gone)){ k++; } }
@@ -228,7 +228,7 @@ function drawScene(){ const x0=camX+30, XE=END_X-20;
   g.strokeStyle='rgba(120,70,20,.5)'; for(const y of [-LANE_HW,LANE_HW]){ const p1=P(Math.max(0,x0),y,0),p2=P(XE,y,0); g.lineWidth=2; g.beginPath(); g.moveTo(p1[0],p1[1]); g.lineTo(p2[0],p2[1]); g.stroke(); }
   quadG(XE,XE+30,-LANE_HW-GUT,LANE_HW+GUT,-3,'#05050e');
   /* 공 돌아오는 길 (오른쪽 레일) */
-  { const rx0=Math.max(x0,20), rx1=END_X+34; if(rx0<rx1){ quadG(rx0,rx1,144,192,-2,'#2c2c44'); quadG(rx0,rx1,148,188,0,'#1a1a30');
+  { const rx0=Math.max(x0,-100), rx1=END_X+34; if(rx0<rx1){ quadG(rx0,rx1,144,192,-2,'#2c2c44'); quadG(rx0,rx1,148,188,0,'#1a1a30');
       for(let x=Math.ceil(rx0/50)*50;x<rx1;x+=50) quadG(x,x+6,145,191,1,'#4a4f6c');
       quadG(rx0,rx1,151,156,6,'#c9cde2'); quadG(rx0,rx1,180,185,6,'#c9cde2'); } }
   quadG(-3,3,-LANE_HW,LANE_HW,0,'#d62828'); /* 파울라인 */
@@ -255,14 +255,14 @@ function drawBall(b,col){ const dz=b.x-camX; if(dz<45||b.gone&&b.x>END_X+30) ret
   const th=b.rot, ct=Math.cos(th), st=Math.sin(th); g.fillStyle='rgba(10,10,30,.8)';
   [[-.55,-.1,.83],[-.3,.3,.9],[-.7,.3,.65]].forEach(h=>{ let nx=h[0],ny=h[1],nz=h[2]; const l=Math.hypot(nx,ny,nz); nx/=l;ny/=l;nz/=l; const x2=nx*ct+nz*st, z2=-nx*st+nz*ct; if(x2<-.05){ g.beginPath(); g.ellipse(c[0]+ny*r,c[1]-z2*r,r*.12,r*.12*(-x2),0,0,7); g.fill(); } }); }
 function boxP(x0,x1,y0,y1,z0,z1,cT,cF,cS){ poly([P(x0,y0,z0),P(x0,y1,z0),P(x0,y1,z1),P(x0,y0,z1)],cF); poly([P(x0,y0,z0),P(x1,y0,z0),P(x1,y0,z1),P(x0,y0,z1)],cS); poly([P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)],cT); }
-function drawCabinet(){ if(-60-camX<40) return; boxP(-60,20,138,198,0,30,'#3cc7d1','#1f8d98','#176f78');
-  boxP(-60,-22,138,198,30,46,'#57dde6','#2aa6b2','#1f8d98'); const c=P(-60,168,15), sc=c[2];
-  g.fillStyle='#0b1d22'; g.beginPath(); g.ellipse(c[0],c[1],17*sc,13*sc,0,0,7); g.fill(); g.fillStyle='#ffc400'; g.beginPath(); g.arc(P(-60,190,38)[0],P(-60,190,38)[1],3*sc,0,7); g.fill();
-  BALLS.forEach((B,k)=>{ if(k===ballIdx()) return; const yy=k===0?152:184, q=P(-2,yy,30+BALL_R), r=BALL_R*q[2]; const gr=g.createRadialGradient(q[0]-r*.35,q[1]-r*.4,r*.08,q[0],q[1],r); gr.addColorStop(0,'#fff'); gr.addColorStop(.22,B.col); gr.addColorStop(1,'#0a0a22'); g.fillStyle=gr; g.beginPath(); g.arc(q[0],q[1],r,0,7); g.fill(); }); }
+function drawCabinet(){ if(-150-camX<40) return; boxP(-150,-70,138,198,0,30,'#3cc7d1','#1f8d98','#176f78');
+  boxP(-150,-112,138,198,30,46,'#57dde6','#2aa6b2','#1f8d98'); const c=P(-150,168,15), sc=c[2];
+  g.fillStyle='#0b1d22'; g.beginPath(); g.ellipse(c[0],c[1],17*sc,13*sc,0,0,7); g.fill(); g.fillStyle='#ffc400'; g.beginPath(); g.arc(P(-150,190,38)[0],P(-150,190,38)[1],3*sc,0,7); g.fill();
+  BALLS.forEach((B,k)=>{ if(k===ballIdx()) return; const yy=k===0?152:184, q=P(-92,yy,30+BALL_R), r=BALL_R*q[2]; const gr=g.createRadialGradient(q[0]-r*.35,q[1]-r*.4,r*.08,q[0],q[1],r); gr.addColorStop(0,'#fff'); gr.addColorStop(.22,B.col); gr.addColorStop(1,'#0a0a22'); g.fillStyle=gr; g.beginPath(); g.arc(q[0],q[1],r,0,7); g.fill(); }); }
 function drawHood(){ const XH=END_X+34; if(XH-camX<40) return; boxP(XH,XH+30,140,198,0,40,'#2a2a44','#1c1c32','#242440'); const c=P(XH,168,16), sc=c[2]; g.fillStyle='#05050e'; g.beginPath(); g.ellipse(c[0],c[1],18*sc,14*sc,0,0,7); g.fill(); }
 function render(){ g.setTransform(DPR,0,0,DPR,0,0); g.save(); if(shake>0){ g.translate((Math.random()-.5)*shake*14,(Math.random()-.5)*shake*14); }
   drawScene();
-  if(world){ const items=[]; for(const p of world.pins) items.push({x:p.x+(p.down?-5:0),f:()=>drawPin(p)}); items.push({x:world.ball.x,f:()=>drawBall(world.ball,BALLS[ballIdx()].col)}); items.push({x:-55,f:drawCabinet}); items.push({x:END_X+36,f:drawHood}); items.sort((a,b)=>b.x-a.x); items.forEach(i=>i.f());
+  if(world){ const items=[]; for(const p of world.pins) items.push({x:p.x+(p.down?-5:0),f:()=>drawPin(p)}); items.push({x:world.ball.x,f:()=>drawBall(world.ball,BALLS[ballIdx()].col)}); items.push({x:-145,f:drawCabinet}); items.push({x:END_X+36,f:drawHood}); items.sort((a,b)=>b.x-a.x); items.forEach(i=>i.f());
     if(world.sweep!==undefined&&world.sweep>=0&&world.sweep<=1){ const sx=380+world.sweep*(END_X+30-380); poly([P(sx,-LANE_HW-6,0),P(sx,LANE_HW+6,0),P(sx,LANE_HW+6,34),P(sx,-LANE_HW-6,34)],'#2d2d44','#555'); poly([P(sx,-LANE_HW-6,34),P(sx+8,-LANE_HW-6,34),P(sx+8,LANE_HW+6,34),P(sx,LANE_HW+6,34)],'#44445f'); }
     if(state==='aim'&&world.ret>=1){ const b=world.ball, a=P(b.x+b.r+34,b.y,.5), z=P(b.x+170,b.y,.5), gr=g.createLinearGradient(a[0],a[1],z[0],z[1]); gr.addColorStop(0,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; poly([[a[0]-5*a[2]*.4,a[1]],[a[0]+5*a[2]*.4,a[1]],[z[0]+2,z[1]],[z[0]-2,z[1]]],gr); } }
   g.restore();
@@ -292,13 +292,13 @@ function cpuPlay(dt){ const p=cur(); if(!p.cpu||state!=='aim'||world.ret<1) retu
 let acc=0;
 function frame(ts){ const dt=Math.min(.05,(ts-lastTs)/1000||0); lastTs=ts;
   if(world){ for(const p of world.pins) if(p.t0<1) p.t0+=dt; }
-  if(state==='aim'&&world){ const w=world; if(w.ret<1){ w.ret=Math.min(1,w.ret+dt/.9); const e=1-Math.pow(1-w.ret,3), b=w.ball; b.x=-62+12*e; b.y=168*(1-e); b.rot+=dt*9*(1-w.ret); if(w.ret>=1){ b.x=-50; b.y=0; } }
+  if(state==='aim'&&world){ const w=world; if(w.ret<1){ w.ret=Math.min(1,w.ret+dt/.9); const e=1-Math.pow(1-w.ret,3), b=w.ball; b.x=-152+102*e; b.y=168*(1-e); b.rot+=dt*9*(1-w.ret); if(w.ret>=1){ b.x=-50; b.y=0; } }
     camX+=(CAM0-camX)*Math.min(1,dt*4); cpuPlay(dt); }
   if(state==='roll'){ acc+=dt; let n=0; while(acc>=1/480&&n<60){ step(1/480); acc-=1/480; n++; } if(hitQ>0){ sndHit(hitQ); hitQ=0; }
     const bx=world.ball.gone?9999:world.ball.x; camX+=(Math.min(bx-210,230)-camX)*Math.min(1,dt*2.5);
     if(world.t>1&&settled()){ world.quiet+=dt; if(world.quiet>.5) finishRoll(); } else world.quiet=0; if(world.t>7) finishRoll(); }
   else if(state==='wait'){ tPhase+=dt; const w=world, big=w.next&&w.next.strike, T=big?5.4:4.4;
-    if(tPhase>1.9){ const b=w.ball; if(!w.back){ w.back={t:0}; b.gone=false; b.gutter=false; b.vx=b.vy=0; b.x=END_X+34; b.y=168; b.trail=[]; sndReturn(); } w.back.t+=dt; const e=Math.min(1,w.back.t/2.6), ee=e, nx=END_X+34-(END_X+96)*ee; b.rot-=(nx-b.x)/b.r; b.x=nx; }
+    if(tPhase>1.9){ const b=w.ball; if(!w.back){ w.back={t:0}; b.gone=false; b.gutter=false; b.vx=b.vy=0; b.x=END_X+34; b.y=168; b.trail=[]; sndReturn(); } w.back.t+=dt; const e=Math.min(1,w.back.t/2.6), ee=e, nx=END_X+34-(END_X+186)*ee; b.rot-=(nx-b.x)/b.r; b.x=nx; }
     if(tPhase>1.1){ w.sweep=Math.min(1.2,(tPhase-1.1)/.7); const sx=380+Math.min(1,w.sweep)*(END_X+30-380); for(const p of w.pins){ if(p.down&&p.x<sx+10){ p.x=Math.max(p.x,sx+10); p.vx=0; p.vy=0; if(p.x>END_X+20) p.gone=true; } } }
     if(tPhase>1.7) camX+=(CAM0-camX)*Math.min(1,dt*4);
     if(tPhase>T){ afterWait(); } }
