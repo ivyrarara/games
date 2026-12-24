@@ -431,8 +431,33 @@ const SD=new THREE.Group();SD.visible=false;scene.add(SD);
  const sn=new THREE.Mesh(new THREE.CircleGeometry(4,24),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.35,depthWrite:false}));sn.position.set(14,14,-34);sn.userData._wf=1;SD.add(sn);
  const sa=[];for(let i=0;i<200;i++)sa.push(rnd(-34,34),rnd(.3,10),rnd(-30,-2));const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sa,3));SD.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffd890,size:.16,sizeAttenuation:true})));
 })();
+// 9) 신의 폭포 섬
+const SF=new THREE.Group();SF.visible=false;scene.add(SF);
+(function(){TG=SF;const LL=LM(0xcfffff,.8);mkFloor(SF,0x2a4a50,0xcfffff);
+ for(let i=0;i<5;i++){const h=rnd(14,22),w=rnd(7,10),x=-30+i*15+rnd(-2,2);const c=WF(new THREE.BoxGeometry(w,h,4),0x4a6a70,1,LL);c.position.set(x,h/2,-22-rnd(0,3));SF.add(c);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(w*.45,h),new THREE.MeshBasicMaterial({color:0xbff4ff,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide}));fl.position.set(x,h/2,-19.8-rnd(0,3));fl.userData._wf=1;SF.add(fl);
+  const ms=new THREE.Mesh(new THREE.SphereGeometry(2.6,10,6),new THREE.MeshBasicMaterial({color:0xe8ffff,transparent:true,opacity:.22,depthWrite:false}));ms.scale.set(1.6,.5,1);ms.position.set(x,.8,-18);ms.userData._wf=1;SF.add(ms);}
+ for(const x of[-15,15]){const c=WF(new THREE.CylinderGeometry(.9,1.1,11,8),0x6a8a86,1,LL);c.position.set(x,5.5,-13);SF.add(c);const cp=WF(new THREE.BoxGeometry(2.6,.6,2.6),0x8aaaa6,1,LL);cp.position.set(x,11.3,-13);SF.add(cp);}
+ WP(WF(new THREE.BoxGeometry(34,.8,1.6),0x8aaaa6,1,LL),0,12,-13);
+ const rb=new THREE.Group();[0xff6a6a,0xffc84a,0x7aff9a,0x4ab0ff,0xb08aff].forEach((c,i)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(15-i*.7,.32,5,36,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,depthWrite:false}));rb.add(t);});rb.position.set(0,0,-27);rb.userData._wf=1;SF.add(rb);
+ for(let i=0;i<9;i++){const r=rnd(.8,2.0),k=WF(new THREE.DodecahedronGeometry(r,0),0x58787a,1,LL);k.position.set(rnd(-24,24),r*.5,rnd(-20,-7));SF.add(k);}
+ for(let i=0;i<6;i++){const r=rnd(1.2,2.4),pl=WF(new THREE.CylinderGeometry(r,r,.16,16),0x7ac8e0,1,LL);pl.position.set(rnd(-12,12),.08,rnd(-9,0));SF.add(pl);}
+ for(let i=0;i<5;i++)WP(WF(new THREE.BoxGeometry(rnd(1,2),.45,rnd(.8,1.4)),0x5a7a7a,1,LL),rnd(-14,14),.22,rnd(-9,0),rnd(0,3));
+ const sa=[];for(let i=0;i<160;i++)sa.push(rnd(-34,34),rnd(.5,22),rnd(-30,-3));const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sa,3));SF.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xdfffff,size:.2,sizeAttenuation:true})));
+})();
+// 10) 번개 폭풍 섬
+const ST=new THREE.Group();ST.visible=false;scene.add(ST);
+(function(){TG=ST;const LL=LM(0xffe99a,.8);mkFloor(ST,0x22243a,0xffe99a);
+ for(let i=0;i<7;i++){const x=rnd(-30,30),y=rnd(14,22),z=rnd(-30,-14),c=new THREE.Group();for(let k=0;k<4;k++){const sp=new THREE.Mesh(new THREE.SphereGeometry(rnd(3,5),9,7),new THREE.MeshBasicMaterial({color:k%2?0x2a2e48:0x3a3f5e,transparent:true,opacity:.85,depthWrite:false}));sp.position.set(k*3.2-5,rnd(-1,1),rnd(-1,1));sp.scale.y=.6;c.add(sp);}c.position.set(x,y,z);c.userData._wf=1;ST.add(c);}
+ for(let i=0;i<5;i++){const x=rnd(-24,24),z=rnd(-22,-12),pts=[],c=new THREE.Group();let yy=18;for(let k=0;k<5;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.18,4.0,.18),new THREE.MeshBasicMaterial({color:0xffe94a,transparent:true,opacity:.55}));b.position.set((k%2?.6:-.6),yy-2,0);b.rotation.z=(k%2?-.3:.3);c.add(b);yy-=3.4;}c.position.set(x,0,z);c.userData._wf=1;ST.add(c);}
+ for(let i=0;i<8;i++){const h=rnd(5,11),t=WF(new THREE.ConeGeometry(rnd(1.2,2.4),h,5),0x3a3e5a,1,LL);t.position.set(rnd(-28,28),h/2,rnd(-24,-9));ST.add(t);}
+ for(const x of[-14,-5,5,14]){const rd=WF(new THREE.CylinderGeometry(.18,.3,12,6),0x6a6e8a,1,LL);rd.position.set(x,6,-14);ST.add(rd);const tp=new THREE.Mesh(new THREE.SphereGeometry(.5,8,6),new THREE.MeshBasicMaterial({color:0xffe94a}));tp.position.set(x,12.3,-14);ST.add(tp);}
+ for(let i=0;i<6;i++){const r=rnd(1,1.8),k=WF(new THREE.DodecahedronGeometry(r,0),0x4a4e6a,1,LL);k.position.set(rnd(-24,24),r*.5,rnd(-20,-6));ST.add(k);}
+ for(let i=0;i<5;i++)WP(WF(new THREE.BoxGeometry(rnd(1,2),.4,rnd(.8,1.4)),0x4a4e6a,1,LL),rnd(-14,14),.2,rnd(-9,0),rnd(0,3));
+ const sa=[];for(let i=0;i<220;i++)sa.push(rnd(-34,34),rnd(.5,22),rnd(-30,-3));const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sa,3));ST.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0x9aa8ff,size:.14,sizeAttenuation:true})));
+})();
 TG=DUNG;
-const ENVS=[FO,DUNG,TE,SP,SW,SN,SM,SD],THEMES=[{bg:0x2d3330},{bg:0x34312f},{bg:0x3e434b},{bg:0x252b3a},{bg:0x192b34},{bg:0x2a3744},{bg:0x1f2e24},{bg:0x3a2e22}];let curEnv=1;
+const ENVS=[FO,DUNG,TE,SP,SW,SN,SM,SD,SF,ST],THEMES=[{bg:0x2d3330},{bg:0x34312f},{bg:0x3e434b},{bg:0x252b3a},{bg:0x192b34},{bg:0x2a3744},{bg:0x1f2e24},{bg:0x3a2e22},{bg:0x203a40},{bg:0x1a1c2e}];let curEnv=1;
 (function desat(){const seen=new Set(),hs={};ENVS.forEach(G=>G.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
   if(m.isLineBasicMaterial){m.color.setHex(0xe6e8e6);m.opacity=Math.min(1,(m.opacity||1)*1.05+.02);m.transparent=true;}
   else if(m.color){m.color.getHSL(hs);const std=m.isMeshStandardMaterial;m.color.setHSL(hs.h,hs.s*(std?.1:.22),std?hs.l*.78:hs.l*.9);if(m.map)m.bumpScale=.08;}});}));})();
@@ -1059,7 +1084,121 @@ const MONS=[
    A(g,Cy(.09,.09,6.2,6),gd,-2.8,3.0,2.2);A(g,Sp(.45,7,5),bl,-2.8,6.2,2.2);
    A(g,Cy(.09,.09,5.0,6),gd,2.8,2.5,2.2);for(let i=0;i<3;i++)chain(g,[V(2.8,5.0,2.2),V(2.4+i*.4,4.4,2.6),V(2.3+i*.5,3.4,2.4)],.09,.05,gd,gd);
    A(g,Sp(.5,8,6),gl,0,3.6,1.1);for(let i=0;i<10;i++)A(g,Sp(.13,5,4),gl,Math.cos(i*.9)*3.6,3.5+Math.sin(i*2.1)*1.6,Math.sin(i*.9)*2.0);
-   g.scale.setScalar(.78);return {g,mouth:V(0,6.5,1.4)};}}
+   g.scale.setScalar(.78);return {g,mouth:V(0,6.5,1.4)};}},
+ {n:'폭포 수호 거북',weak:'bolt',res:'ice',hp:56000,reach:4.0,h:5.0,x:4.5,col:0x6ad8c0,gap:[.6,1.1],atks:[{k:'melee',tele:1.2,dmg:84},{k:'proj',tele:1.2,dmg:76,pc:0x6ad8c0,ps:1.1},{k:'melee',tele:1.6,dmg:96},{k:'proj',tele:1.8,dmg:88,pc:0xcfffff,ps:1.2}],
+  build(){const g=new THREE.Group(),sh=MM(0x2f6a62),dk=MM(0x123a3a),sk=MM(0x5aa890),st=MM(0xcfe8dc),cr=GL(0x6ad8c0),ey=GL(0xffe14a),pk=GL(0xff9acb);
+   A(g,Sp(2.3,16,10),sh,0,2.3,-.3).scale.set(1.1,.72,1.4);
+   for(let i=0;i<7;i++){const a=i/7*Math.PI*2;A(g,Kn(.42,1.3,5),cr,Math.cos(a)*1.4,3.4,-.3+Math.sin(a)*1.9,Math.sin(a)*.3,0,-Math.cos(a)*.3);}
+   A(g,Kn(.6,1.9,5),cr,0,4.3,-.3);
+   for(let i=0;i<8;i++){const a=i/8*Math.PI*2;A(g,Sp(.34,6,5),pk,Math.cos(a)*.7,3.35,-.3+Math.sin(a)*.7).scale.set(1,.4,1.6);}
+   A(g,Tr(2.6,.16,5,24),dk,0,1.9,-.3,Math.PI/2).scale.set(1.1,1.45,1);
+   chain(g,bz(V(0,1.9,1.7),V(0,2.3,2.7),V(0,2.7,3.4),5),.7,.55,sk,sk);A(g,Sp(.78,10,8),sk,0,2.8,3.65).scale.set(1,.85,1.15);A(g,Bx(.9,.16,.5),dk,0,2.45,4.15);
+   for(const s of[-1,1]){A(g,Sp(.14,6,5),ey,s*.45,3.05,4.0);A(g,Kn(.12,.5,4),st,s*.6,3.5,3.3,0,0,-s*.5);
+    chain(g,[V(s*1.7,1.6,1.2),V(s*2.1,.8,1.4),V(s*2.0,.15,1.5)],.62,.45,sk,sk);A(g,Bx(.9,.16,1.1),dk,s*2.0,.08,1.8);
+    chain(g,[V(s*1.9,1.6,-1.5),V(s*2.3,.8,-1.7),V(s*2.2,.15,-1.8)],.65,.48,sk,sk);A(g,Bx(.9,.16,1.1),dk,s*2.2,.08,-1.5);}
+   chain(g,bz(V(0,1.7,-2.6),V(0,1.2,-3.6),V(0,.5,-4.1),4),.4,.06,sk,sk);
+   return {g,mouth:V(0,2.7,4.4)};}},
+ {n:'물의 정령',weak:'bolt',res:'fire',hp:59000,reach:3.6,h:5.6,x:4.4,col:0x4ab0ff,gap:[.6,1.0],float:1,atks:[{k:'proj',tele:1.0,dmg:80,pc:0x4ab0ff,ps:1.2},{k:'melee',tele:1.1,dmg:88},{k:'proj',tele:1.3,dmg:84,pc:0xcfffff,ps:1.3},{k:'proj',tele:1.8,dmg:100,pc:0x2a6aff,ps:1.4}],
+  build(){const g=new THREE.Group(),wt=MM(0x4ab0ff,{transparent:true,opacity:.72,roughness:.15,metalness:.1}),lt=MM(0xbfeaff,{transparent:true,opacity:.8,roughness:.1}),co=GL(0xffffff),ey=GL(0x1a2a6a);
+   A(g,Sp(1.2,12,9),wt,0,3.4,0).scale.set(1,1.2,.9);A(g,Sp(.75,12,9),wt,0,5.0,.1);
+   chain(g,bz(V(0,2.6,0),V(.3,1.6,-.8),V(0,.6,.2),6),1.0,.15,wt,wt);
+   for(let i=0;i<3;i++)A(g,Tr(1.0-i*.25,.1,6,16),lt,0,1.2+i*.7,-.1+(i%2)*.2,Math.PI/2);
+   A(g,Sp(.42,10,8),co,0,3.5,.6);A(g,Tr(.7,.05,6,16),co,0,3.5,.6,Math.PI/2.4);
+   for(const s of[-1,1]){A(g,Sp(.16,6,5),ey,s*.28,5.1,.75);
+    chain(g,bz(V(s*1.0,4.0,0),V(s*2.2,4.4,.8),V(s*2.5,3.4,1.9),5),.4,.2,wt,wt);A(g,Sp(.55,8,6),lt,s*2.5,3.3,2.0);
+    A(g,Kn(.25,1.2,5),lt,s*.3,5.9,-.1,0,0,-s*.3);}
+   for(let i=0;i<12;i++){const a=i*.9;A(g,Sp(.16+(i%3)*.06,6,5),lt,Math.cos(a)*(2.4+(i%4)*.25),2.0+i*.33,Math.sin(a)*(2.2+(i%3)*.25));}
+   return {g,mouth:V(0,4.9,.9)};}},
+ {n:'은빛 백조',weak:'poison',res:'ice',hp:62000,reach:4.2,h:6.0,x:4.5,col:0xe8f0ff,gap:[.55,1.0],atks:[{k:'melee',tele:1.0,dmg:88},{k:'proj',tele:1.2,dmg:80,pc:0xe8f0ff,ps:1.2},{k:'melee',tele:1.4,dmg:98},{k:'proj',tele:1.8,dmg:94,pc:0xffe14a,ps:1.3}],
+  build(){const g=new THREE.Group(),wh=MM(0xeef2ff,{roughness:.6}),sl=MM(0xaab8d8,{metalness:.5,roughness:.3}),gd=MM(0xe8b83a,{metalness:.7,roughness:.35}),or=MM(0xff9a3a),dk=MM(0x16182a),ey=GL(0x4aaaff),gl=GL(0xffe14a),mem=MM(0xf4f8ff,{side:THREE.DoubleSide,flatShading:true,roughness:.7});
+   A(g,Sp(1.5,14,10),wh,0,2.1,-.2).scale.set(.95,.85,1.7);
+   for(let i=0;i<5;i++)A(g,Kn(.22,1.4-i*.08,4),sl,0,2.1+(i-2)*.05,-2.0-i*.12,Math.PI/2+.3,0,0).rotation.y=(i-2)*.25;
+   const nk=bz(V(0,2.6,1.2),V(0,4.6,2.3),V(0,5.4,1.9),8);chain(g,nk,.5,.3,wh,wh);const H=nk[8];
+   A(g,Sp(.5,10,8),wh,H.x,H.y,H.z+.15).scale.set(.9,.9,1.2);A(g,Kn(.2,.7,4),or,H.x,H.y-.05,H.z+.85,Math.PI/2);A(g,Bx(.3,.3,.2),dk,H.x,H.y+.05,H.z+.6);
+   for(const s of[-1,1]){A(g,Sp(.09,6,5),ey,s*.26,H.y+.15,H.z+.4);wingM(g,sl,mem,V(s*.9,3.0,-.1),V(s*3.2,4.6,-.8),[V(s*5.0,4.2,-.9),V(s*4.7,3.0,-1.1),V(s*3.7,2.2,-1.1),V(s*2.6,2.3,-1.0)],.14);
+    chain(g,[V(s*.5,1.7,.5),V(s*.55,.9,.7),V(s*.55,.1,.6)],.12,.08,or,or);A(g,Bx(.5,.08,.7),or,s*.55,.05,.85);}
+   A(g,Tr(.8,.07,6,20),gl,H.x,H.y+1.0,H.z,Math.PI/2.2);A(g,Tr(.35,.05,6,12),gd,H.x,H.y+.45,H.z+.2,Math.PI/2);
+   g.scale.setScalar(.95);return {g,mouth:V(0,5.2,3.0)};}},
+ {n:'폭포의 물용',weak:'poison',res:'bolt',hp:66000,reach:4.2,h:5.8,x:4.5,col:0x7ffcff,gap:[.55,1.0],atks:[{k:'proj',tele:1.1,dmg:84,pc:0x7ffcff,ps:1.2},{k:'melee',tele:1.0,dmg:96},{k:'proj',tele:1.3,dmg:90,pc:0x3a8aff,ps:1.3},{k:'proj',tele:2.0,dmg:116,pc:0xffffff,ps:1.4}],
+  build(){const r=dragonB({sh:0x2a7a9a,dk:0x103a52,bel:0xcfeeff,gl:0x7ffcff,mem:0x3ab0d0,bone:0xe8f8ff});A(r.g,Tr(3.4,.12,6,28),GL(0x7ffcff),0,.35,0,Math.PI/2);A(r.g,Tr(4.2,.07,6,28),GL(0xcfffff),0,.45,0,Math.PI/2);
+   for(let i=0;i<6;i++)A(r.g,Sp(.2,6,5),GL(0xcfffff),Math.cos(i*1.05)*3.4,.8+i*.25,Math.sin(i*1.05)*3.4);return r;}},
+ {n:'폭포의 신',weak:'fire',res:'poison',hp:78000,reach:4.6,h:7.6,x:5.0,col:0x9ff0ff,gap:[.5,.95],atks:[{k:'proj',tele:1.0,dmg:88,pc:0x9ff0ff,ps:1.2},{k:'melee',tele:1.1,dmg:100},{k:'proj',tele:1.3,dmg:94,pc:0xffd84a,ps:1.3},{k:'melee',tele:1.2,dmg:108},{k:'proj',tele:2.0,dmg:128,pc:0xffffff,ps:1.5},{k:'proj',tele:1.2,dmg:92,pc:0x4a8aff,ps:1.3}],
+  build(){const g=new THREE.Group(),rb=MM(0xcfeeff,{roughness:.6}),bl=MM(0x2a6aba),gd=MM(0xe8b83a,{metalness:.7,roughness:.35}),sk=MM(0xe8d8c8),dk=MM(0x14223a),ey=GL(0x4aeaff),gl=GL(0xffe14a),wt=GL(0x9ff0ff),cl=MM(0x6ac0ff,{transparent:true,opacity:.7,side:THREE.DoubleSide});
+   A(g,Cy(1.0,2.6,4.6,16),rb,0,2.3,0);A(g,Cy(2.7,2.8,.35,16),gd,0,.2,0);A(g,Cy(1.8,1.7,.3,16),bl,0,2.5,0);A(g,Cy(1.1,1.0,.3,14),gd,0,4.3,0);
+   A(g,Sp(1.25,12,9),rb,0,5.0,0).scale.set(1,.85,.85);A(g,Sp(.8,12,9),sk,0,6.3,.1);
+   for(const s of[-1,1]){A(g,Sp(.13,6,5),ey,s*.3,6.4,.78);A(g,Bx(.28,.05,.06),dk,s*.3,6.62,.8);}
+   A(g,Bx(.1,.3,.1),dk,0,6.1,.82);A(g,Bx(.3,.06,.06),dk,0,5.85,.76);
+   for(let i=0;i<13;i++){const a=(i/12-.5)*Math.PI*1.4;A(g,Kn(.16,1.7,4),gl,Math.sin(a)*1.5,6.5+Math.cos(a)*1.5,-.7,0,0,-a);}
+   A(g,Tr(1.1,.07,6,22),gl,0,6.4,-.5,0);A(g,Tr(1.5,.05,6,22),wt,0,6.4,-.6,0);
+   for(const s of[-1,1]){chain(g,[V(s*1.3,5.3,0),V(s*2.3,4.6,.6),V(s*2.2,3.6,1.7)],.42,.3,rb,rb);A(g,Sp(.4,7,5),sk,s*2.2,3.5,1.9);
+    chain(g,[V(s*1.2,5.5,-.1),V(s*3.1,5.8,.2),V(s*3.9,4.8,1.0)],.3,.2,rb,rb);A(g,Sp(.34,7,5),sk,s*3.9,4.7,1.1);}
+   A(g,Cy(.08,.08,6.4,6),gd,-2.2,3.2,1.9);A(g,Sp(.55,10,8),wt,-2.2,6.6,1.9);A(g,Tr(.8,.06,6,16),gl,-2.2,6.6,1.9,Math.PI/2.4);
+   A(g,Cy(.09,.09,5.6,6),gd,2.2,2.8,1.9);for(let k=-1;k<=1;k++){A(g,Kn(.14,1.1,4),gd,2.2+k*.45,5.9,1.9);chain(g,[V(2.2,5.5,1.9),V(2.2+k*.45,5.55,1.9)],.07,.07,gd);}
+   A(g,Bx(1.0,.1,.1),gd,2.2,5.55,1.9);
+   A(g,new THREE.CylinderGeometry(.8,2.0,7.0,14,1,true),cl,0,3.5,-1.3);
+   for(let i=0;i<8;i++){const a=i*.8;A(g,Sp(.15,6,5),wt,Math.cos(a)*3.8,2+i*.55,Math.sin(a)*2.4);}
+   g.scale.setScalar(.88);return {g,mouth:V(0,6.2,1.3)};}},
+ {n:'천둥새',weak:'ice',res:'bolt',hp:82000,reach:4.2,h:6.0,x:4.5,col:0xffe94a,gap:[.5,.95],float:1,atks:[{k:'melee',tele:.95,dmg:92},{k:'proj',tele:1.1,dmg:84,pc:0xffe94a,ps:1.3},{k:'melee',tele:1.3,dmg:104},{k:'proj',tele:1.7,dmg:100,pc:0xffffff,ps:1.4}],
+  build(){const g=new THREE.Group(),bd=MM(0x3a3a7a),lt=MM(0xe8c84a),dk=MM(0x14143a),or=MM(0xff9a2a),gl=GL(0xffe94a),ey=GL(0xffffff),mem=MM(0x2a2a62,{side:THREE.DoubleSide,flatShading:true,roughness:.8});
+   A(g,Sp(1.4,14,10),bd,0,3.4,-.2).scale.set(.9,1,1.4);A(g,Sp(.95,12,9),lt,0,3.1,.5).scale.set(.8,1,.7);
+   chain(g,[V(0,4.0,.7),V(0,4.9,1.0)],.55,.45,bd,bd);A(g,Sp(.62,10,8),bd,0,5.2,1.2);A(g,Kn(.28,.9,4),or,0,5.0,1.95,Math.PI/2.2);A(g,Kn(.16,.4,4),or,0,4.7,1.8,Math.PI*.6);
+   for(let i=0;i<5;i++)A(g,Kn(.1,.9+i*.1,4),gl,0,5.8+i*.08,.9-i*.28,-.5,0,0);
+   for(const s of[-1,1]){A(g,Sp(.13,6,5),ey,s*.34,5.35,1.65);
+    wingM(g,dk,mem,V(s*.8,4.2,-.1),V(s*3.4,5.9,-.7),[V(s*5.6,5.4,-.7),V(s*5.4,4.1,-.9),V(s*4.3,3.0,-1.0),V(s*3.0,3.1,-.9)],.14);
+    for(let k=0;k<3;k++)chain(g,[V(s*(3.6+k*.8),5.4-k*.5,-.7),V(s*(3.9+k*.8),5.0-k*.5,-.7)],.05,.05,gl);
+    chain(g,[V(s*.5,2.7,.5),V(s*.7,1.8,.9),V(s*.5,1.1,1.0)],.22,.12,or,or);for(const c of[-1,0,1])A(g,Kn(.07,.45,4),or,s*.5+c*.14,.95,1.5,Math.PI*.6);}
+   for(let i=0;i<5;i++)chain(g,[V((i-2)*.25,2.7,-1.3),V((i-2)*.45,2.2,-2.6),V((i-2)*.7,2.4,-3.8)],.22,.04,i%2?lt:bd);
+   const bolt=(x,y,z,s)=>chain(g,[V(x,y,z),V(x+.3*s,y-.6,z),V(x-.1*s,y-1.1,z),V(x+.4*s,y-1.8,z)],.06,.04,gl);bolt(-3,6.6,.6,1);bolt(3.2,6.4,.4,-1);bolt(-1.5,7.0,-.4,-1);
+   return {g,mouth:V(0,5.0,2.2)};}},
+ {n:'폭풍 구름 정령',weak:'fire',res:'ice',hp:86000,reach:3.8,h:6.0,x:4.4,col:0x9aa8ff,gap:[.5,.95],float:1,atks:[{k:'proj',tele:.95,dmg:90,pc:0xffe94a,ps:1.4},{k:'melee',tele:1.1,dmg:100},{k:'proj',tele:1.2,dmg:96,pc:0x9aa8ff,ps:1.4},{k:'proj',tele:1.8,dmg:112,pc:0xffffff,ps:1.5}],
+  build(){const g=new THREE.Group(),cd=MM(0x4a4f6a,{roughness:.9}),dk=MM(0x24283e,{roughness:.9}),lt=MM(0x7a82a6,{roughness:.9}),gl=GL(0xffe94a),rn=GL(0x9aa8ff);
+   const P=[[0,4.2,0,1.9],[-1.8,4.0,-.3,1.4],[1.8,4.0,-.3,1.4],[-.9,5.3,-.4,1.3],[1.0,5.3,-.4,1.3],[0,3.2,.4,1.4],[-2.8,3.3,-.2,.9],[2.8,3.3,-.2,.9],[0,5.9,-.2,.9]];
+   P.forEach(([x,y,z,r],i)=>A(g,Sp(r,10,8),i%3===0?dk:i%3===1?cd:lt,x,y,z).scale.set(1.15,.85,1));
+   for(const s of[-1,1]){A(g,Sp(.34,8,6),gl,s*.75,4.4,1.7);A(g,Bx(.8,.1,.1),dk,s*.75,4.8,1.9,0,0,-s*.3);}
+   A(g,Bx(1.0,.28,.1),dk,0,3.6,1.75);for(let k=-2;k<=2;k++)A(g,Kn(.07,.2,3),lt,k*.18,3.45,1.78,Math.PI);
+   const zig=(x,y,z,n)=>{const pts=[V(x,y,z)];for(let i=1;i<=n;i++)pts.push(V(x+(i%2?.45:-.45)*(1+i*.04),y-i*.8,z+(i%2?.1:-.1)));chain(g,pts,.08,.05,gl);};
+   zig(-1.2,3.0,.3,3);zig(.4,2.8,.8,4);zig(1.6,3.0,.2,3);
+   for(let i=0;i<14;i++)A(g,Bx(.04,1.0+(i%3)*.5,.04),rn,-2.6+i*.4,1.4-(i%3)*.3,-.4+(i%4)*.3);
+   for(const s of[-1,1]){chain(g,bz(V(s*2.0,3.6,.4),V(s*3.2,2.8,1.2),V(s*3.2,2.0,2.4),4),.5,.3,cd,cd);A(g,Sp(.6,8,6),lt,s*3.2,1.9,2.5);A(g,Sp(.25,6,5),gl,s*3.2,2.0,2.9);}
+   return {g,mouth:V(0,3.6,2.0)};}},
+ {n:'번개 사자',weak:'poison',res:'bolt',hp:90000,reach:4.0,h:4.8,x:4.5,col:0xffd21a,gap:[.5,.9],atks:[{k:'melee',tele:.9,dmg:96},{k:'proj',tele:1.1,dmg:88,pc:0xffe94a,ps:1.4},{k:'melee',tele:1.2,dmg:108},{k:'melee',tele:1.0,dmg:100},{k:'proj',tele:1.7,dmg:116,pc:0xffffff,ps:1.5}],
+  build(){const g=new THREE.Group(),fr=MM(0xc8902a),dk=MM(0x4a300c),mn=MM(0x7a4a14),gl=GL(0xffe94a),wh=MM(0xf4ecd8),ey=GL(0xffffff);
+   A(g,Sp(1,14,10),fr,0,2.5,-.5).scale.set(.95,.95,1.9);A(g,Sp(.9,12,9),fr,0,2.7,.9);A(g,Sp(.85,12,9),fr,0,2.4,-2.1);
+   chain(g,[V(0,2.9,1.2),V(0,3.5,1.8)],.6,.55,fr,fr);A(g,Sp(.78,12,9),fr,0,3.6,2.3).scale.set(1,.92,1.1);A(g,Bx(.6,.5,.7),fr,0,3.35,3.0);A(g,Sp(.14,6,5),dk,0,3.5,3.4);A(g,Bx(.55,.12,.6),dk,0,3.1,2.9);
+   for(const s of[-1,1]){for(const z of[2.95,3.15])A(g,Kn(.05,.25,4),wh,s*.17,3.08,z,Math.PI);A(g,Sp(.09,6,5),ey,s*.34,3.8,2.95);A(g,Sp(.2,6,5),fr,s*.5,4.3,2.0);
+    chain(g,[V(s*.55,2.4,1.0),V(s*.6,1.3,1.3),V(s*.6,.15,1.2)],.3,.15,fr,fr);A(g,Bx(.4,.14,.6),dk,s*.6,.1,1.4);
+    chain(g,[V(s*.6,2.2,-1.8),V(s*.8,1.3,-2.3),V(s*.65,.55,-1.7),V(s*.65,.12,-1.9)],.38,.14,fr,fr);A(g,Bx(.4,.14,.6),dk,s*.65,.1,-1.7);
+    chain(g,bz(V(s*.45,2.9,-.2),V(s*.95,2.7,-.5),V(s*.8,2.1,-1.2),3),.06,.03,gl);chain(g,bz(V(s*.5,2.5,.5),V(s*1.0,2.3,.2),V(s*.9,1.7,-.3),3),.06,.03,gl);}
+   for(let i=0;i<22;i++){const a=i/22*Math.PI*2,rr=.95+(i%2)*.25;A(g,Kn(.2,1.0+(i%3)*.25,4),i%3===0?gl:mn,Math.cos(a)*rr,3.6+Math.sin(a)*rr,1.7-Math.abs(Math.sin(a))*.2,0,0,a-Math.PI/2).rotation.x=-.35;}
+   chain(g,bz(V(0,2.6,-2.8),V(0,3.6,-4.0),V(0,2.6,-4.8),6),.2,.12,fr,fr);A(g,Sp(.4,7,5),gl,0,2.5,-4.9);
+   return {g,mouth:V(0,3.2,3.4)};}},
+ {n:'폭풍 거인',weak:'poison',res:'fire',hp:95000,reach:4.4,h:7.2,x:4.8,col:0x7aa8ff,gap:[.5,.9],atks:[{k:'melee',tele:1.3,dmg:108},{k:'proj',tele:1.2,dmg:96,pc:0xffe94a,ps:1.4},{k:'melee',tele:1.7,dmg:124},{k:'proj',tele:1.8,dmg:112,pc:0x7aa8ff,ps:1.5}],
+  build(){const g=new THREE.Group(),sk=MM(0x6a7a9a),ar=MM(0x3a4660,{metalness:.6,roughness:.45}),dk=MM(0x16192a),bd=MM(0xe0e4f0),gl=GL(0xffe94a),ey=GL(0x7aa8ff);
+   A(g,Bx(3.2,3.4,1.9),ar,0,4.2,0);A(g,Bx(2.4,1.2,1.5),sk,0,2.2,0);A(g,Bx(3.4,.35,2.0),gl,0,2.7,0);
+   A(g,Sp(1.0,12,8),sk,0,6.4,.1);A(g,Cy(.9,1.1,.8,10),ar,0,6.9,.1);for(const s of[-1,1]){A(g,Kn(.2,1.0,4),bd,s*.85,7.5,.1,0,0,-s*.7);A(g,Sp(.14,6,5),ey,s*.35,6.5,.95);}
+   A(g,Bx(.9,.5,.3),bd,0,5.8,.9).rotation.x=.25;A(g,Bx(.8,.14,.1),dk,0,6.1,.95);
+   for(const s of[-1,1]){A(g,Sp(.95,10,8),ar,s*2.0,5.5,0);chain(g,[V(s*2.1,5.2,0),V(s*2.7,4.0,.9),V(s*2.5,3.0,2.1)],.6,.45,sk,sk);A(g,Sp(.5,8,6),ar,s*2.5,2.9,2.3);
+    chain(g,[V(s*.8,2.2,0),V(s*.9,1.0,.1),V(s*.9,.3,.2)],.7,.5,sk,sk);A(g,Bx(1.0,.4,1.5),ar,s*.9,.2,.5);}
+   A(g,Cy(.2,.2,3.6,8),dk,2.5,2.4,2.3);A(g,Bx(2.4,1.5,1.5),ar,2.5,4.6,2.3);A(g,Bx(2.5,.14,1.6),gl,2.5,4.6,2.3);A(g,Bx(2.3,.1,.1),gl,2.5,5.0,3.1);
+   for(let i=0;i<4;i++)chain(g,[V(2.5+(i-1.5)*.8,5.4,2.3),V(2.5+(i-1.5)*.8+.3,5.9,2.3),V(2.5+(i-1.5)*.8-.1,6.4,2.3)],.06,.03,gl);
+   for(let i=0;i<3;i++)A(g,Bx(.14,.9,.06),gl,-.6+i*.6,4.2,1.0,0,0,(i-1)*.4);
+   g.scale.setScalar(.82);return {g,mouth:V(0,6.4,1.3)};}},
+ {n:'천둥의 신',weak:'ice',res:'bolt',hp:110000,reach:4.8,h:7.8,x:5.0,col:0xffe94a,gap:[.45,.85],float:1,atks:[{k:'proj',tele:.95,dmg:100,pc:0xffe94a,ps:1.4},{k:'melee',tele:1.0,dmg:112},{k:'proj',tele:1.2,dmg:104,pc:0x9ac8ff,ps:1.5},{k:'melee',tele:1.2,dmg:120},{k:'proj',tele:1.9,dmg:140,pc:0xffffff,ps:1.6},{k:'proj',tele:1.1,dmg:102,pc:0xc8a8ff,ps:1.5}],
+  build(){const g=new THREE.Group(),sk=MM(0xe0c4a8),ar=MM(0x3a4a8a,{metalness:.6,roughness:.4}),gd=MM(0xe8b83a,{metalness:.7,roughness:.35}),cp=MM(0xb02a3a,{side:THREE.DoubleSide,roughness:.8}),dk=MM(0x14183a),gl=GL(0xffe94a),ey=GL(0xffffff),bl=GL(0x9ac8ff);
+   A(g,Bx(2.6,3.0,1.5),ar,0,4.3,0);A(g,Bx(2.0,1.0,1.3),gd,0,2.6,0);A(g,Cy(.9,.5,1.8,8),ar,0,1.4,0);A(g,Kn(.7,1.0,6),gl,0,.5,0,Math.PI);
+   A(g,Sp(.9,12,9),sk,0,6.3,.1);A(g,Bx(1.0,.5,.3),dk,0,5.65,.78);
+   for(const s of[-1,1]){A(g,Sp(.16,6,5),ey,s*.33,6.45,.82);A(g,Bx(.34,.07,.07),dk,s*.33,6.7,.85,0,0,-s*.3);}
+   for(let i=0;i<11;i++){const a=(i/10-.5)*Math.PI*1.1;A(g,Kn(.2,1.6+(i%3)*.4,4),gl,Math.sin(a)*1.0,6.9+Math.cos(a)*.8,-.1,0,0,-a);}
+   A(g,Tr(.95,.07,6,18),gd,0,7.0,0,Math.PI/2);
+   for(const s of[-1,1]){A(g,Sp(1.0,10,8),gd,s*1.9,5.5,0);chain(g,[V(s*2.0,5.3,0),V(s*2.6,4.2,.8),V(s*2.5,3.4,2.0)],.55,.4,sk,sk);A(g,Sp(.45,8,6),sk,s*2.5,3.3,2.2);
+    chain(g,[V(s*1.9,5.6,0),V(s*3.4,6.4,.4),V(s*4.3,7.0,1.0)],.4,.3,sk,sk);}
+   A(g,Cy(.1,.1,7.0,6),gd,2.5,4.0,2.2).rotation.z=.12;
+   const jb=[V(2.9,7.6,2.2),V(3.5,8.4,2.2),V(2.7,8.8,2.2),V(3.8,10.0,2.2)];chain(g,jb,.2,.1,gl);
+   A(g,Sp(.5,8,6),bl,-2.5,3.3,2.2);A(g,Tr(.8,.06,6,16),bl,-2.5,3.3,2.2,Math.PI/2.4);A(g,Tr(1.1,.04,6,16),gl,-2.5,3.3,2.2,Math.PI/1.9);
+   A(g,Bx(4.2,5.6,.05),cp,0,3.6,-.9,.1,0,0);
+   A(g,Tr(3.8,.09,6,30),gl,0,4.5,0,Math.PI/2.1);
+   for(let i=0;i<7;i++){const a=i*.9;chain(g,[V(Math.cos(a)*4.2,2+i*.7,Math.sin(a)*2.6),V(Math.cos(a)*4.2+.4,2.5+i*.7,Math.sin(a)*2.6),V(Math.cos(a)*4.2-.1,3+i*.7,Math.sin(a)*2.6)],.07,.04,gl);}
+   g.scale.setScalar(.84);return {g,mouth:V(0,6.2,1.4)};}}
 ];
 
 /* ================= 효과/유틸 ================= */
@@ -1131,7 +1270,7 @@ $('#go').addEventListener('click',()=>{sfx('atk');openMap();});
 
 /* ================= 스테이지 ================= */
 let selN=0,mapAnim=null;
-const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','뼈 군단의 왕. 유령 불꽃을 쏘고 크게 내리쳐요','꽁꽁 언 늑대! 얼음 가시를 쏘고 빠르게 물어요','번개 낫을 휘두르는 사마귀. 공격 속도가 빨라요','머리가 셋! 독을 번갈아 뿜어요','거대한 강철 몸. 느리지만 주먹과 빔이 아파요','섬을 지키는 대마왕! 공격이 매섭고 빨라요','하늘 신전의 문지기. 유령 칼과 방패를 써요','모래 속의 전갈. 집게로 잡고 독침을 쏴요','불꽃 날개로 날아다니며 불덩이를 쏴요','바다 괴물! 다리 여덟 개로 후려쳐요','진짜 마지막 보스! 보라 불꽃과 속공을 섞어서 써요','작은 드론이 날아다니며 빔을 쏴요. 번개엔 강하고 얼음에 약해요','바위 덩어리 거인! 느리지만 한 번 치면 아주 아파요. 번개가 효과적이에요','분홍 해파리가 떠다니며 빛 구슬을 쏴요. 불에 약해요','금속 용이 빠르게 불꽃을 뿜어요. 얼음 무기가 잘 통해요','우주를 삼키는 진짜 마지막 보스! 노란 빔과 보라 구슬을 섞어 써요. 독이 효과적이에요','불빛으로 꾀어서 한입에 삼켜요! 번개가 잘 통해요','딱딱한 껍질 게! 느리지만 집게가 아파요. 불로 구워 주세요','몸에서 번개가 번쩍! 독이 효과적이고 번개는 안 통해요','다리 여덟 개 거대 문어! 번개 무기로 공격하세요','깊은 바다의 진짜 마지막 보스! 불꽃이 잘 통하고 독은 안 통해요','차가운 늑대가 빠르게 물어요! 불 무기가 잘 통해요','거대한 눈사람이 눈덩이를 던져요. 불에 약하고 번개는 안 통해요','빙하 속에서 깨어난 매머드! 한 방이 아파요. 번개가 효과적이에요','서리 용이 얼음 숨결을 뿜어요. 불 무기를 쓰세요','얼음 왕국의 진짜 마지막 보스! 불꽃이 잘 통하고 독은 안 통해요','독 가득한 늪의 두꺼비! 독 침을 뱉어요. 얼음에 약해요','독버섯 거인이 포자를 날려요. 불에 약하고 얼음은 안 통해요','늪 속에서 튀어나오는 악어! 번개가 잘 통해요','독가루를 뿌리는 나방 여왕! 얼음이 효과적이고 번개는 안 통해요','늪의 진짜 마지막 보스! 거대한 식인 꽃이에요. 불꽃이 잘 통하고 독은 안 통해요','집게와 독침을 가진 모래 전갈! 얼음에 약하고 불은 안 통해요','가시 달린 선인장 거인! 불에 약하고 번개는 안 통해요','모래 속에서 솟구치는 지렁이! 번개가 잘 통하고 독은 안 통해요','붕대를 두른 미라 장군! 불에 약하고 얼음은 안 통해요','피라미드의 진짜 마지막 보스, 파라오 왕! 번개가 잘 통하고 불은 안 통해요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
+const MF=['단단한 껍질에 초록 독침을 쏴요. 가까이 오면 물어요','재빠른 거미! 독침을 쏘고 세 번째 공격이 제일 아파요','몸이 바위라 엄청 단단해요. 느리지만 한 방이 커요','하늘에서 불을 뿜고 날개로 휘둘러요. 빨라요','뼈 군단의 왕. 유령 불꽃을 쏘고 크게 내리쳐요','꽁꽁 언 늑대! 얼음 가시를 쏘고 빠르게 물어요','번개 낫을 휘두르는 사마귀. 공격 속도가 빨라요','머리가 셋! 독을 번갈아 뿜어요','거대한 강철 몸. 느리지만 주먹과 빔이 아파요','섬을 지키는 대마왕! 공격이 매섭고 빨라요','하늘 신전의 문지기. 유령 칼과 방패를 써요','모래 속의 전갈. 집게로 잡고 독침을 쏴요','불꽃 날개로 날아다니며 불덩이를 쏴요','바다 괴물! 다리 여덟 개로 후려쳐요','진짜 마지막 보스! 보라 불꽃과 속공을 섞어서 써요','작은 드론이 날아다니며 빔을 쏴요. 번개엔 강하고 얼음에 약해요','바위 덩어리 거인! 느리지만 한 번 치면 아주 아파요. 번개가 효과적이에요','분홍 해파리가 떠다니며 빛 구슬을 쏴요. 불에 약해요','금속 용이 빠르게 불꽃을 뿜어요. 얼음 무기가 잘 통해요','우주를 삼키는 진짜 마지막 보스! 노란 빔과 보라 구슬을 섞어 써요. 독이 효과적이에요','불빛으로 꾀어서 한입에 삼켜요! 번개가 잘 통해요','딱딱한 껍질 게! 느리지만 집게가 아파요. 불로 구워 주세요','몸에서 번개가 번쩍! 독이 효과적이고 번개는 안 통해요','다리 여덟 개 거대 문어! 번개 무기로 공격하세요','깊은 바다의 진짜 마지막 보스! 불꽃이 잘 통하고 독은 안 통해요','차가운 늑대가 빠르게 물어요! 불 무기가 잘 통해요','거대한 눈사람이 눈덩이를 던져요. 불에 약하고 번개는 안 통해요','빙하 속에서 깨어난 매머드! 한 방이 아파요. 번개가 효과적이에요','서리 용이 얼음 숨결을 뿜어요. 불 무기를 쓰세요','얼음 왕국의 진짜 마지막 보스! 불꽃이 잘 통하고 독은 안 통해요','독 가득한 늪의 두꺼비! 독 침을 뱉어요. 얼음에 약해요','독버섯 거인이 포자를 날려요. 불에 약하고 얼음은 안 통해요','늪 속에서 튀어나오는 악어! 번개가 잘 통해요','독가루를 뿌리는 나방 여왕! 얼음이 효과적이고 번개는 안 통해요','늪의 진짜 마지막 보스! 거대한 식인 꽃이에요. 불꽃이 잘 통하고 독은 안 통해요','집게와 독침을 가진 모래 전갈! 얼음에 약하고 불은 안 통해요','가시 달린 선인장 거인! 불에 약하고 번개는 안 통해요','모래 속에서 솟구치는 지렁이! 번개가 잘 통하고 독은 안 통해요','붕대를 두른 미라 장군! 불에 약하고 얼음은 안 통해요','피라미드의 진짜 마지막 보스, 파라오 왕! 번개가 잘 통하고 불은 안 통해요','폭포를 지키는 커다란 거북! 등의 수정에서 물빛 광선을 쏴요. 번개에 약해요','물로 된 정령! 물방울을 쏘고 몸으로 휘감아요. 번개가 잘 통하고 불은 안 통해요','은빛 날개의 백조! 날개로 휘두르고 빛 깃털을 쏴요. 독에 약해요','폭포를 타고 노는 물의 용! 물 빔이 아파요. 독이 잘 통하고 번개는 안 통해요','신의 폭포 섬의 주인, 폭포의 신! 삼지창과 물구슬을 써요. 불이 잘 통해요','번개를 두른 천둥새! 날개 번개를 쏴요. 얼음에 약하고 번개는 안 통해요','번쩍이는 먹구름 정령! 번개와 빗줄기를 쏴요. 불에 약해요','갈기에서 번개가 튀는 사자! 공격이 빨라요. 독이 잘 통해요','망치를 든 폭풍 거인! 느리지만 한 방이 엄청 커요. 독이 잘 통해요','번개섬의 진짜 마지막 보스, 천둥의 신! 번개 창을 던져요. 얼음에 약하고 번개는 안 통해요'],ELE={fire:'🔥',ice:'❄️',bolt:'⚡',poison:'☠️'};
 const NICO=[
  `<path d="M-9 4L-5 -6L-1 4ZM-2 5L3 -8L8 5ZM5 4L8 -3L11 4Z" fill="#3c8a45"/><circle cx="0" cy="6" r="1.2" fill="#ff2a2a"/>`,
  `<path d="M-9 6V-1Q0 -12 9 -1V6Z" fill="#4a4358"/><path d="M-4 6V1Q0 -4 4 1V6Z" fill="#0b0710"/><circle cx="-1.4" cy="3" r=".9" fill="#ff2a4a"/><circle cx="1.4" cy="3" r=".9" fill="#ff2a4a"/>`,
@@ -1173,9 +1312,19 @@ const NICO=[
  `<rect x="-3.5" y="-9" width="7" height="18" rx="3" fill="#3a8a3a"/><path d="M-3.5 0H-8V-6M3.5 1H8V-5" stroke="#3a8a3a" stroke-width="3" fill="none"/><circle cx="-1.2" cy="-3" r=".9" fill="#ffe14a"/><circle cx="1.2" cy="-3" r=".9" fill="#ffe14a"/><circle cx="0" cy="-10" r="2" fill="#ff7aa8"/>`,
  `<path d="M-6 10Q-8 -2 0 -5Q8 -2 6 10" stroke="#9a6a4a" stroke-width="5" fill="none"/><circle cx="0" cy="-5" r="3.6" fill="#2a140c"/><path d="M-2.5 -7L0 -4L2.5 -7" stroke="#f4ecd8" stroke-width="1.2" fill="none"/>`,
  `<circle cx="0" cy="-5" r="3.6" fill="#d8cca8"/><rect x="-4" y="-1" width="8" height="10" rx="1.5" fill="#d8cca8"/><path d="M-4 2H4M-4 5H4" stroke="#b8a880" stroke-width="1"/><circle cx="-1.4" cy="-5" r=".9" fill="#7aff9a"/><circle cx="1.4" cy="-5" r=".9" fill="#7aff9a"/>`,
- `<path d="M-6 -9H6L7 2L0 9L-7 2Z" fill="#2a4a9a"/><rect x="-3.6" y="-8" width="7.2" height="10" rx="3" fill="#e8b83a"/><circle cx="-1.3" cy="-3" r=".9" fill="#4aaaff"/><circle cx="1.3" cy="-3" r=".9" fill="#4aaaff"/><path d="M-6 -9L-4 5M6 -9L4 5" stroke="#e8b83a" stroke-width="1.4"/>`
+ `<path d="M-6 -9H6L7 2L0 9L-7 2Z" fill="#2a4a9a"/><rect x="-3.6" y="-8" width="7.2" height="10" rx="3" fill="#e8b83a"/><circle cx="-1.3" cy="-3" r=".9" fill="#4aaaff"/><circle cx="1.3" cy="-3" r=".9" fill="#4aaaff"/><path d="M-6 -9L-4 5M6 -9L4 5" stroke="#e8b83a" stroke-width="1.4"/>`,
+ `<ellipse cx="0" cy="3" rx="8.5" ry="4.5" fill="#2f6a62"/><circle cx="7" cy="2" r="3" fill="#5aa890"/><path d="M-4 0L-1 -7L2 0M0 -1L4 -6L6 0" fill="#6ad8c0"/><circle cx="8" cy="1" r=".8" fill="#ffe14a"/><path d="M-6 6L-6 9M2 7L2 9" stroke="#5aa890" stroke-width="1.6"/>`,
+ `<path d="M0 -9C-5 -2 -7 2 -4 6C-2 9 2 9 4 6C7 2 5 -2 0 -9Z" fill="#4ab0ff" opacity=".9"/><circle cx="-1.6" cy="1" r="1" fill="#1a2a6a"/><circle cx="1.8" cy="1" r="1" fill="#1a2a6a"/><path d="M-1 4Q0 5 1 4" stroke="#1a2a6a" stroke-width=".8" fill="none"/>`,
+ `<ellipse cx="-1" cy="4" rx="7" ry="4" fill="#eef2ff"/><path d="M4 2Q9 0 8 -5Q8 -8 5 -7" stroke="#eef2ff" stroke-width="2.6" fill="none"/><circle cx="5" cy="-7" r="2" fill="#eef2ff"/><path d="M6.4 -7L9.5 -6.5L6.4 -5.8Z" fill="#ff9a3a"/><path d="M-8 3L-3 -4L1 3" fill="#aab8d8"/>`,
+ `<path d="M-9 4Q-8 -4 0 -6Q8 -4 9 4Q4 1 0 3Q-4 1 -9 4Z" fill="#2a7a9a"/><circle cx="3.6" cy="-2.5" r="1" fill="#7ffcff"/><path d="M-6 6Q0 9 6 6" stroke="#7ffcff" stroke-width="1.3" fill="none"/><path d="M-3 -6L-2 -9L0 -6" fill="#cfeeff"/>`,
+ `<path d="M-6 9L-3 -1H3L6 9Z" fill="#cfeeff"/><circle cx="0" cy="-4" r="3.4" fill="#e8d8c8"/><path d="M-6 -7L-3 -5M6 -7L3 -5M0 -10L0 -6" stroke="#ffe14a" stroke-width="1.4"/><circle cx="-1.2" cy="-4" r=".6" fill="#2a6aba"/><circle cx="1.2" cy="-4" r=".6" fill="#2a6aba"/>`,
+ `<ellipse cx="0" cy="1" rx="5" ry="6.5" fill="#3a3a7a"/><path d="M-5 -1L-11 -6L-8 3ZM5 -1L11 -6L8 3Z" fill="#2a2a62"/><circle cx="0" cy="-6" r="3" fill="#3a3a7a"/><path d="M0 -6L4 -5L0 -4Z" fill="#ff9a2a"/><path d="M-3 4L0 8L2 4" stroke="#ffe94a" stroke-width="1.4" fill="none"/>`,
+ `<ellipse cx="0" cy="-2" rx="9" ry="5.5" fill="#4a4f6a"/><circle cx="-4" cy="-4" r="4" fill="#5a6080"/><circle cx="4" cy="-4" r="4" fill="#5a6080"/><path d="M1 3L-2 6L1 6L-1 10" stroke="#ffe94a" stroke-width="1.6" fill="none"/><circle cx="-2" cy="-2" r="1" fill="#ffe94a"/><circle cx="2" cy="-2" r="1" fill="#ffe94a"/>`,
+ `<circle cx="0" cy="0" r="5" fill="#c8902a"/><path d="M0 -10L2 -6L6 -8L5 -4L9 -2L5 0L8 4L3 3L1 8L-1 3L-6 5L-5 1L-10 -1L-5 -3L-7 -7L-3 -5Z" fill="#ffd21a" opacity=".85"/><circle cx="-1.6" cy="-1" r=".8" fill="#fff"/><circle cx="1.6" cy="-1" r=".8" fill="#fff"/>`,
+ `<rect x="-4" y="-2" width="8" height="9" rx="1.5" fill="#3a4660"/><circle cx="0" cy="-5" r="3" fill="#6a7a9a"/><path d="M-4 -8L-2 -5M4 -8L2 -5" stroke="#e0e4f0" stroke-width="1.4"/><path d="M5 0L10 -6" stroke="#16192a" stroke-width="1.6"/><rect x="7" y="-10" width="6" height="4" fill="#3a4660"/>`,
+ `<circle cx="0" cy="-4" r="3.4" fill="#e0c4a8"/><path d="M-6 -6L-3 -10L0 -7L3 -10L6 -6" stroke="#ffe94a" stroke-width="1.6" fill="none"/><rect x="-5" y="-1" width="10" height="8" rx="1.5" fill="#3a4a8a"/><path d="M3 0L7 -4L5 -4L8 -9" stroke="#ffe94a" stroke-width="1.5" fill="none"/>`
 ];
-const MAPS=[{n:'안개 숲 섬',ang:[160,230,300,10,80]},{n:'화염 성 섬',ang:[200,270,340,50,120]},{n:'구름 신전 섬',ang:[250,320,30,100,170]},{n:'별빛 우주 섬',ang:[300,10,80,150,220]},{n:'깊은 바다 섬',ang:[20,90,160,230,300]},{n:'얼음 왕국 섬',ang:[45,115,185,255,325]},{n:'독 늪 섬',ang:[80,150,220,290,360]},{n:'사막 피라미드 섬',ang:[20,95,170,245,320]}];
+const MAPS=[{n:'안개 숲 섬',ang:[160,230,300,10,80]},{n:'화염 성 섬',ang:[200,270,340,50,120]},{n:'구름 신전 섬',ang:[250,320,30,100,170]},{n:'별빛 우주 섬',ang:[300,10,80,150,220]},{n:'깊은 바다 섬',ang:[20,90,160,230,300]},{n:'얼음 왕국 섬',ang:[45,115,185,255,325]},{n:'독 늪 섬',ang:[80,150,220,290,360]},{n:'사막 피라미드 섬',ang:[20,95,170,245,320]},{n:'신의 폭포 섬',ang:[70,140,210,280,350]},{n:'번개 폭풍 섬',ang:[110,180,250,320,30]}];
 const mapOf=i=>Math.min(MAPS.length-1,Math.floor(i/5)),
  npos=i=>{const a=MAPS[mapOf(i)].ang[i%5]*Math.PI/180;return [+(80+62*Math.cos(a)).toFixed(1),+(46+25*Math.sin(a)).toFixed(1)];};
 let curMap=0;
@@ -1186,7 +1335,9 @@ const BGS=[
 `<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#2f6a7a" stroke="#143a48" stroke-width="1" opacity=".95"/><ellipse cx="80" cy="44" rx="58" ry="26" fill="#1a4656" opacity=".6"/><g fill="none" stroke="#9ff0ff" stroke-width="1" opacity=".7"><path d="M20 62q8-6 16 0t16 0t16 0t16 0t16 0t16 0"/><path d="M30 68q8-6 16 0t16 0t16 0t16 0t16 0"/></g><path d="M50 56L56 36L62 56ZM72 56L80 28L88 56ZM98 56L104 40L110 56Z" fill="#ff7a8a" stroke="#7a2a3a" stroke-width=".8"/><g fill="#9ff0ff" opacity=".85"><circle cx="40" cy="30" r="2.4"/><circle cx="46" cy="22" r="1.6"/><circle cx="118" cy="34" r="2.2"/><circle cx="124" cy="24" r="1.4"/></g><g transform="translate(134 18)"><path d="M0 8Q-4 0 -8 -2Q-2 0 0 -6Q2 0 8 -2Q4 0 0 8Z" fill="#14303f" stroke="#45e8ff" stroke-width=".8"/></g><circle cx="26" cy="46" r="3" fill="#ffe14a" opacity=".9"/>`,
 `<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#dcecf8" stroke="#6a8aa8" stroke-width="1" opacity=".97"/><ellipse cx="80" cy="46" rx="56" ry="24" fill="#b8d4ea" opacity=".6"/><g fill="#eef6fc" stroke="#6a8aa8" stroke-width=".8"><path d="M30 60L38 36L46 60Z"/><path d="M44 62L54 28L64 62Z"/><path d="M104 58L112 38L120 58Z"/></g><g fill="#2a4a5a"><path d="M72 54L80 26L88 54Z" fill="#9fc8e8" stroke="#4a6a88" stroke-width=".8"/></g><g fill="#fff" opacity=".9"><circle cx="24" cy="24" r="1"/><circle cx="62" cy="14" r=".8"/><circle cx="96" cy="22" r="1"/><circle cx="138" cy="40" r=".9"/><circle cx="20" cy="56" r=".8"/></g><path d="M20 16Q50 6 80 14T140 12" stroke="#7affc0" stroke-width="2" fill="none" opacity=".6"/><path d="M30 10Q60 2 100 10" stroke="#c8a8ff" stroke-width="1.6" fill="none" opacity=".6"/><circle cx="128" cy="30" r="3" fill="#9fe8ff"/>`,
 `<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#587a4a" stroke="#243a22" stroke-width="1" opacity=".97"/><ellipse cx="80" cy="46" rx="56" ry="24" fill="#3a5a36" opacity=".6"/><ellipse cx="92" cy="52" rx="26" ry="9" fill="#8aff4a" opacity=".55"/><g fill="#e8dcc0"><rect x="38" y="40" width="3" height="12"/><rect x="122" y="36" width="3" height="14"/><rect x="60" y="34" width="3" height="10"/></g><g fill="#a02a7a"><path d="M32 41C32 33 48 33 48 41Z"/><path d="M116 37C116 28 132 28 132 37Z"/><path d="M55 35C55 28 69 28 69 35Z" fill="#d89aff"/></g><g fill="#f4ecd8"><circle cx="38" cy="37" r="1.2"/><circle cx="124" cy="32" r="1.2"/></g><g fill="#b0ff3a" opacity=".9"><circle cx="28" cy="26" r="1.8"/><circle cx="46" cy="20" r="1.3"/><circle cx="104" cy="22" r="1.8"/><circle cx="138" cy="42" r="1.4"/></g><g stroke="#2a3a22" stroke-width="2" fill="none"><path d="M100 30L100 16M100 22L106 18M100 26L94 22"/></g><path d="M18 66q8-4 16 0t16 0" stroke="#b0ff3a" stroke-width="1" fill="none" opacity=".6"/>`,
-`<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#d8b06a" stroke="#6a4a22" stroke-width="1" opacity=".97"/><path d="M20 50q20-14 40-2t40 0 40-6" stroke="#c0904a" stroke-width="3" fill="none" opacity=".7"/><path d="M26 62q24-10 48 0t52-4" stroke="#e8c888" stroke-width="2.4" fill="none" opacity=".7"/><g stroke="#6a4a22" stroke-width=".8"><path d="M70 50L92 22L114 50Z" fill="#e8c070"/><path d="M92 22L114 50L100 50Z" fill="#b8904a"/><path d="M38 52L52 34L66 52Z" fill="#dcb460"/><path d="M52 34L66 52L58 52Z" fill="#a8803c"/><path d="M118 54L128 42L138 54Z" fill="#dcb460"/></g><g fill="#3a8a3a"><rect x="28" y="40" width="3.4" height="12" rx="1.6"/><rect x="24" y="44" width="2.6" height="2.6"/><rect x="33" y="42" width="2.6" height="2.6"/></g><g stroke="#4a6a2a" stroke-width="1.6" fill="none"><path d="M138 62Q136 52 138 46"/><path d="M138 46Q132 42 128 46M138 46Q144 42 148 46M138 46Q138 40 140 38"/></g><circle cx="140" cy="22" r="5" fill="#ffd84a" opacity=".8"/>`];
+`<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#d8b06a" stroke="#6a4a22" stroke-width="1" opacity=".97"/><path d="M20 50q20-14 40-2t40 0 40-6" stroke="#c0904a" stroke-width="3" fill="none" opacity=".7"/><path d="M26 62q24-10 48 0t52-4" stroke="#e8c888" stroke-width="2.4" fill="none" opacity=".7"/><g stroke="#6a4a22" stroke-width=".8"><path d="M70 50L92 22L114 50Z" fill="#e8c070"/><path d="M92 22L114 50L100 50Z" fill="#b8904a"/><path d="M38 52L52 34L66 52Z" fill="#dcb460"/><path d="M52 34L66 52L58 52Z" fill="#a8803c"/><path d="M118 54L128 42L138 54Z" fill="#dcb460"/></g><g fill="#3a8a3a"><rect x="28" y="40" width="3.4" height="12" rx="1.6"/><rect x="24" y="44" width="2.6" height="2.6"/><rect x="33" y="42" width="2.6" height="2.6"/></g><g stroke="#4a6a2a" stroke-width="1.6" fill="none"><path d="M138 62Q136 52 138 46"/><path d="M138 46Q132 42 128 46M138 46Q144 42 148 46M138 46Q138 40 140 38"/></g><circle cx="140" cy="22" r="5" fill="#ffd84a" opacity=".8"/>`,
+ `<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#9ad0b0" stroke="#3a7a6a" stroke-width="1" opacity=".97"/><ellipse cx="80" cy="48" rx="46" ry="19" fill="#7ac8e8" opacity=".75"/><g fill="#7a9a96" stroke="#4a6a66" stroke-width=".7"><path d="M30 30h14v-14h-14z"/><path d="M66 24h16v-12h-16z"/><path d="M102 28h16v-14h-16z"/></g><g fill="#e8ffff" opacity=".9"><rect x="34" y="30" width="6" height="22"/><rect x="70" y="24" width="8" height="26"/><rect x="106" y="28" width="6" height="24"/></g><g fill="#fff" opacity=".8"><ellipse cx="37" cy="54" rx="7" ry="2.4"/><ellipse cx="74" cy="52" rx="9" ry="2.6"/><ellipse cx="109" cy="54" rx="7" ry="2.4"/></g><g fill="none" stroke-width="1.4" opacity=".7"><path d="M44 22Q80 -4 116 22" stroke="#ff7a7a"/><path d="M46 24Q80 0 114 24" stroke="#ffc84a"/><path d="M48 26Q80 4 112 26" stroke="#7aff9a"/><path d="M50 28Q80 8 110 28" stroke="#4ab0ff"/></g><g transform="translate(144 14)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`,
+ `<path d="M14 52C8 36 24 14 52 16C70 8 96 14 112 12C134 10 154 28 150 52C148 70 126 76 104 72C84 78 52 80 30 74C18 70 16 60 14 52Z" fill="#4a4e6e" stroke="#1a1c34" stroke-width="1" opacity=".97"/><ellipse cx="80" cy="46" rx="56" ry="24" fill="#2e3250" opacity=".6"/><g fill="#6a7090"><ellipse cx="36" cy="16" rx="14" ry="5"/><ellipse cx="50" cy="12" rx="10" ry="4.5"/><ellipse cx="116" cy="14" rx="14" ry="5"/><ellipse cx="130" cy="10" rx="9" ry="4"/></g><g fill="#2a2e48" stroke="#8a90b0" stroke-width=".6"><path d="M36 62L44 38L52 62Z"/><path d="M104 60L112 34L120 60Z"/><path d="M70 56L80 30L90 56Z"/></g><path d="M82 18L76 32L84 32L78 48" stroke="#ffe94a" stroke-width="2" fill="none"/><path d="M44 20L40 30L45 30L41 40" stroke="#ffe94a" stroke-width="1.4" fill="none" opacity=".8"/><path d="M118 20L114 30L119 30L115 40" stroke="#ffe94a" stroke-width="1.4" fill="none" opacity=".8"/><g stroke="#9aa8ff" stroke-width=".6" opacity=".7"><path d="M24 40l-2 6M32 44l-2 6M128 44l-2 6M138 40l-2 6"/></g><g transform="translate(146 66)" fill="#c0402a" opacity=".9"><path d="M0 0L2.5 6L0 4.5L-2.5 6Z"/><path d="M0 -7L1.5 0H-1.5Z" fill="#3a2a1a"/></g>`];
 function drawStages(){
   const st=stats(cfg),cur=Math.min(cleared,MONS.length-1);
   let from=cur,to=cur;
