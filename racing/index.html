@@ -476,7 +476,7 @@ function g3init(){
   const burst=(wp)=>{ const rg=new THREE.Mesh(new THREE.RingGeometry(.1,.17,28),ringMat()); rg.position.copy(wp); sc.add(rg); fx.push({o:rg,t:0,ring:1,life:.55}); for(let i=0;i<14;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.07),new THREE.MeshBasicMaterial({color:[0xffe27a,0xffffff,0xff8a1f][i%3]})); m.position.copy(wp); const a=Math.random()*6.28, u=1.5+Math.random()*2.2; sc.add(m); fx.push({o:m,t:0,life:.8,v:new THREE.Vector3(Math.cos(a)*u,2+Math.random()*2.5,Math.sin(a)*u)}); } };
   const S={ren,sc,cam,car,rot:.6,drag:null,tgt:null,tgtT:0,anim:null,lastDrag:0,run:false,t:0,fx,setAll,slots,slotLv,col,burst};
   S.setNo=n=>{ drawPlate(n); tx.needsUpdate=true; };
-  S.setArt=url=>{ artX.clearRect(0,0,960,640); artT.needsUpdate=true; artU.uOn.value=0; if(!url) return; const im=new Image(); im.onload=()=>{ artX.clearRect(0,0,960,640); if(im.width===660) artX.drawImage(im,0,420,960,220); else artX.drawImage(im,0,0,960,640); artT.needsUpdate=true; artU.uOn.value=1; }; im.src=url; };
+  S.setArt=url=>{ artX.clearRect(0,0,960,640); artT.needsUpdate=true; artU.uOn.value=0; if(!url) return; const im=new Image(); im.onload=()=>{ artX.clearRect(0,0,960,640); if(im.height===640) artX.drawImage(im,0,420,960,220,0,420,960,220); else artX.drawImage(im,0,420,960,220); artT.needsUpdate=true; artU.uOn.value=1; }; im.src=url; };
   S.setColor=c=>{ col.forEach(m=>m.color.set(c)); const alt=(c.toLowerCase()==='#ffc400')?0xffffff:0xffd21a; stripes.forEach(m=>m.material.color.setHex(alt)); };
   S.swap=(k,newLv)=>{ S.anim={k,t:0,newLv,sw:false}; S.tgt={eng:-.95,turbo:-.75,tank:2.35,tire:.45}[k]; S.tgtT=2.6; };
   const size=()=>{ const w=cv.clientWidth||600,h=cv.clientHeight||400; ren.setSize(w,h,false); cam.aspect=w/h; const d=w/h<1.1?13.5:9.4/Math.min(1,(w/h)/1.35); cam.position.set(0,2.8*(d/9.4)**.5,d); cam.lookAt(0,.7,0); cam.updateProjectionMatrix(); };
@@ -503,22 +503,20 @@ function g3init(){
 function paintEd(ci,done){
   let o=$('paint'); if(o) o.remove(); o=document.createElement('div'); o.id='paint'; o.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(10,6,20,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;touch-action:none';
   const cols=['#ffffff','#14141c','#e4162b','#ff8a00','#ffd21a','#2fb45a','#2a8cff','#8a3ff0','#ff6ab8'], bs='padding:7px 14px;border-radius:14px;border:0;color:#14141c;font-size:17px';
-  o.innerHTML=`<div style="color:#fff;font-size:18px;font-weight:800">🎨 ${CARS[ci].n} 전개도</div><div id="pw" style="position:relative;width:min(96vw,calc(52vh*1.5),900px);aspect-ratio:3/2"><canvas id="pbg" width="960" height="640" style="position:absolute;inset:0;width:100%;height:100%;border-radius:12px;background:${CARS[ci].col}"></canvas><canvas id="pcv" width="960" height="640" style="position:absolute;inset:0;width:100%;height:100%;border-radius:12px"></canvas></div>
+  o.innerHTML=`<div style="color:#fff;font-size:18px;font-weight:800">🎨 ${CARS[ci].n} 옆면 그림</div><div id="pw" style="position:relative;width:min(96vw,calc(40vh*4.36),900px);aspect-ratio:960/220"><canvas id="pbg" width="960" height="220" style="position:absolute;inset:0;width:100%;height:100%;border-radius:12px;background:${CARS[ci].col}"></canvas><canvas id="pcv" width="960" height="220" style="position:absolute;inset:0;width:100%;height:100%;border-radius:12px"></canvas></div>
   <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">${cols.map((c,i)=>`<button data-c="${c}" style="width:38px;height:38px;border-radius:50%;border:4px solid ${i?'#fff5':'#fff'};background:${c}"></button>`).join('')}<button id="peras" style="height:38px;padding:0 12px;border-radius:19px;border:4px solid #fff5;background:#fff;color:#14141c;font-size:16px">🧽 지우개</button></div>
   <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center"><button data-s="5" style="${bs}">가늘게</button><button data-s="12" style="${bs}">보통</button><button data-s="28" style="${bs}">굵게</button><button id="pclr" style="${bs}">🗑 전부 지우기</button></div>
   <div style="display:flex;gap:10px"><button id="pcan" style="padding:11px 22px;border-radius:16px;border:0;color:#14141c;font-size:20px">취소</button><button id="psave" style="padding:11px 26px;border-radius:16px;border:0;font-size:22px;font-weight:800;background:#2fb45a;color:#fff">✅ 저장</button></div>`;
   document.body.appendChild(o);
   /* 안내선 */
-  const bg=$('pbg').getContext('2d'), X=x=>(x/4.8+.5)*960, Z=z=>(.5-z/2.1)*420, Y=y=>420+(1-(y-.15)/1.1)*220;
+  const bg=$('pbg').getContext('2d'), X=x=>(x/4.8+.5)*960, Z=z=>(.5-z/2.1)*420, Y=y=>(1-(y-.15)/1.1)*220;
   bg.strokeStyle='rgba(255,255,255,.55)'; bg.lineWidth=3; bg.lineJoin='round';
-  bg.beginPath(); [[2.42,.3],[1.9,.62],[1.5,.95],[.6,1.0],[-1.45,1.02],[-2.1,.95],[-2.42,.8]].forEach(([x,z],i)=>i?bg.lineTo(X(x),Z(z)):bg.moveTo(X(x),Z(z))); [[-2.42,-.8],[-2.1,-.95],[-1.45,-1.02],[.6,-1.0],[1.5,-.95],[1.9,-.62],[2.42,-.3]].forEach(([x,z])=>bg.lineTo(X(x),Z(z))); bg.closePath(); bg.stroke();
-  bg.fillStyle='rgba(10,20,40,.55)'; bg.beginPath(); [[.95,.55],[.1,.62],[-1.1,.62],[-1.6,.5],[-1.6,-.5],[-1.1,-.62],[.1,-.62],[.95,-.55]].forEach(([x,z],i)=>i?bg.lineTo(X(x),Z(z)):bg.moveTo(X(x),Z(z))); bg.closePath(); bg.fill(); bg.stroke();
   bg.beginPath(); const sp=[[2.42,.5],[2.25,.58],[1.95,.67],[1.6,.75],[1.2,.83],[.8,.87],[.4,.9],[-.5,.94],[-1.3,.98],[-2.0,.96],[-2.42,.88]]; sp.forEach(([x,y],i)=>i?bg.lineTo(X(x),Y(y)):bg.moveTo(X(x),Y(y))); bg.lineTo(X(-2.42),Y(.3)); bg.lineTo(X(2.42),Y(.3)); bg.closePath(); bg.stroke();
   bg.setLineDash([8,8]); [1.5,-1.45].forEach(x=>{ bg.beginPath(); bg.arc(X(x),Y(.44),.46/4.8*960,0,7); bg.stroke(); }); bg.setLineDash([]);
-  bg.fillStyle='rgba(255,255,255,.8)'; bg.font='bold 22px sans-serif'; bg.fillText('⬆ 위에서 본 모습 (오른쪽이 앞)',14,30); bg.fillText('옆에서 본 모습 (양쪽 옆면 똑같이)',14,452); bg.fillText('앞→',860,Z(0)+8);
+  bg.fillStyle='rgba(255,255,255,.8)'; bg.font='bold 22px sans-serif'; bg.fillText('차 옆모습 (양쪽 옆면에 똑같이 나와요)',14,28); bg.fillText('앞→',880,30);
   const cv2=$('pcv'), c2=cv2.getContext('2d'); let col='#ffffff', sz=12, er=false, last=null;
-  if(ART[ci]){ const im=new Image(); im.onload=()=>{ if(im.width===660) c2.drawImage(im,0,420,960,220); else c2.drawImage(im,0,0,960,640); }; im.src=ART[ci]; }
-  const pos=e=>{ const r=cv2.getBoundingClientRect(); return [(e.clientX-r.left)*960/r.width,(e.clientY-r.top)*640/r.height]; };
+  if(ART[ci]){ const im=new Image(); im.onload=()=>{ if(im.height===640) c2.drawImage(im,0,420,960,220,0,0,960,220); else c2.drawImage(im,0,0,960,220); }; im.src=ART[ci]; }
+  const pos=e=>{ const r=cv2.getBoundingClientRect(); return [(e.clientX-r.left)*960/r.width,(e.clientY-r.top)*220/r.height]; };
   cv2.onpointerdown=e=>{ cv2.setPointerCapture(e.pointerId); last=pos(e); stroke(last,last); };
   cv2.onpointermove=e=>{ if(!last) return; const p=pos(e); stroke(last,p); last=p; };
   cv2.onpointerup=cv2.onpointercancel=()=>{ last=null; };
@@ -526,9 +524,9 @@ function paintEd(ci,done){
   o.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ col=b.dataset.c; er=false; o.querySelectorAll('[data-c]').forEach(x=>x.style.borderColor='#fff5'); b.style.borderColor='#fff'; });
   $('peras').onclick=()=>{ er=true; };
   o.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ sz=+b.dataset.s; });
-  $('pclr').onclick=()=>c2.clearRect(0,0,960,640);
+  $('pclr').onclick=()=>c2.clearRect(0,0,960,220);
   $('pcan').onclick=()=>o.remove();
-  $('psave').onclick=()=>{ const blank=!c2.getImageData(0,0,960,640).data.some((v,i)=>i%4===3&&v); if(blank) delete ART[ci]; else ART[ci]=cv2.toDataURL('image/png'); LS.set('race.art',ART); o.remove(); done&&done(); };
+  $('psave').onclick=()=>{ const blank=!c2.getImageData(0,0,960,220).data.some((v,i)=>i%4===3&&v); if(blank) delete ART[ci]; else ART[ci]=cv2.toDataURL('image/png'); LS.set('race.art',ART); o.remove(); done&&done(); };
 }
 function garage(sw){
   state='menu'; const ci=cfg.car, C=CARS[ci], U=getUp(ci); closeOv();
