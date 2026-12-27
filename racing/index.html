@@ -323,10 +323,10 @@ function cockpit(){
   if(boosting||padT>0){ g.save(); g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=2; for(let i=0;i<14;i++){ const a=i/14*Math.PI*2, r0=Math.min(W,H)*(.3+Math.random()*.1), r1=r0+Math.min(W,H)*.25; g.beginPath(); g.moveTo(cx+Math.cos(a)*r0*1.4,H*.45+Math.sin(a)*r0); g.lineTo(cx+Math.cos(a)*r1*1.5,H*.45+Math.sin(a)*r1); g.stroke(); } g.restore(); }
   /* 보닛 */
   g.save(); g.translate(0,bob);
-  const hy=H-Math.min(ch*2.8,W>H?H*.37:H*.3), hb=H+ch;
-  const hood=(wb,wt,y0)=>{ g.beginPath(); g.moveTo(cx-wb,hb); g.lineTo(cx-wt*1.0,y0+ch*.5); g.quadraticCurveTo(cx-wt*.9,y0,cx,y0-ch*.12); g.quadraticCurveTo(cx+wt*.9,y0,cx+wt,y0+ch*.18); g.lineTo(cx+wb,hb); g.closePath(); };
-  hood(W*.27,W*.03,hy); g.fillStyle=C.dk; g.fill();
-  hood(W*.23,W*.02,hy+ch*.05); g.fillStyle=C.col; g.fill();
+  const hy=H-ch*1.75, hb=H+ch;
+  const hood=(wb,wt,y0)=>{ g.beginPath(); g.moveTo(cx-wb,hb); g.lineTo(cx-wt*1.0,y0+ch*.18); g.quadraticCurveTo(cx-wt*.9,y0,cx,y0-ch*.12); g.quadraticCurveTo(cx+wt*.9,y0,cx+wt,y0+ch*.18); g.lineTo(cx+wb,hb); g.closePath(); };
+  hood(W*.34,W*.05,hy); g.fillStyle=C.dk; g.fill();
+  hood(W*.29,W*.036,hy+ch*.04); g.fillStyle=C.col; g.fill();
   g.fillStyle='rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(cx-W*.02,hb); g.lineTo(cx-W*.006,hy+ch*.05); g.lineTo(cx+W*.006,hy+ch*.05); g.lineTo(cx+W*.02,hb); g.fill();
   g.fillStyle='rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(cx-W*.2,hb); g.lineTo(cx-W*.03,hy+ch*.12); g.lineTo(cx-W*.016,hy+ch*.16); g.lineTo(cx-W*.12,hb); g.fill();
   /* 대시보드: 가운데만, 양끝은 둥글게 낮아짐 */
