@@ -121,7 +121,7 @@ function build(ti){
   /* 코인, 부스트 패드, 콘 */
   for(let n=40;n<segs.length-20;n+=1){
     if(n%53===0){ const o=[-.5,0,.5][Math.random()*3|0]; for(let k=0;k<6;k++) segs[n+k*2].sprites.push({t:'coin',off:o,sc:1,got:false}); }
-    if(n%97===0){ segs[n].pad=true; }
+    if(n%97===0&&n+6<segs.length){ const po=[-.6,0,.6][Math.random()*3|0]; for(let k=0;k<6;k++){ segs[n+k].pad=true; segs[n+k].padOff=po; } }
     if(n%71===0){ segs[n].sprites.push({t:'cone',off:[-.55,.55][Math.random()*2|0],sc:1}); }
   }
 }
@@ -130,11 +130,11 @@ function buildMap(){ let x=0,y=0,a=0; const P=[]; for(const sg of segs){ P.push(
 const segAt=z=>segs[Math.floor((((z%trackLen)+trackLen)%trackLen)/segLen)];
 const wrapD=d=>{ d=((d%trackLen)+trackLen)%trackLen; return d>trackLen/2?d-trackLen:d; };
 /* ---------- 상태 ---------- */
-let upg={eng:0,tire:0,turbo:0,tank:0}, bestLap=0, mapPts=[], mapB=null, state='menu', player=null, opps=[], pz=0, speed=0, px=0, maxSp=7200, nitro=.3, boosting=false, lap=1, lapT=0, raceT=0, coins=0, shake=0, skyOff=0, hillOff=0, steer=0, cdT=0, cdLast=-1, finT=0, result=null, bounce=0, padT=0;
+let padOn=false, upg={eng:0,tire:0,turbo:0,tank:0}, bestLap=0, mapPts=[], mapB=null, state='menu', player=null, opps=[], pz=0, speed=0, px=0, maxSp=7200, nitro=.3, boosting=false, lap=1, lapT=0, raceT=0, coins=0, shake=0, skyOff=0, hillOff=0, steer=0, cdT=0, cdLast=-1, finT=0, result=null, bounce=0, padT=0;
 const keys={}, ptr=new Map(); let boostDown=false, btnL=false, btnR=false;
 function startRace(){
   build(cfg.track); const C0=CARS[cfg.car], U=getUp(cfg.car); upg=U; player=Object.assign({},C0,{hd:C0.hd*(1+.06*U.tire),acc:C0.acc*(1+.09*U.turbo)}); maxSp=7200*C0.top*(1+.03*U.eng);
-  pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*U.tank); lap=1; lapT=0; raceT=0; coins=0; shake=0; steer=0; finT=0; result=null; padT=0;
+  padOn=false; pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*U.tank); lap=1; lapT=0; raceT=0; coins=0; shake=0; steer=0; finT=0; result=null; padT=0;
   const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.86:.95; bestLap=0;
   opps=[]; for(let i=0;i<nOpp;i++){ const row=Math.floor((i+1)/2)+1; opps.push({z:row*480+(i%2?0:0),off:(i%2?.5:-.5),base:maxSp*(k-.06+Math.random()*.1),speed:0,col:OPP[i],lane:(i%2?.5:-.5),prog:0,laps:1,done:false,rank:0,w:.9+Math.random()*.2}); }
   opps.forEach(o=>{ o.prog=o.z; });
@@ -167,8 +167,10 @@ function update(dt){
     if(state==='race'){ raceT+=dt; lapT+=dt; }
     const s=state==='race'?inputSteer():0; steer+=(s-steer)*Math.min(1,dt*7);
     boosting=state==='race'&&boostDown&&nitro>0&&speed>maxSp*.2; if(boosting) nitro=Math.max(0,nitro-dt*.28/(1+.12*upg.tank));
-    let top=maxSp*(boosting?1.32:1)*(padT>0?1.25:1); if(padT>0) padT-=dt;
-    const acc=(maxSp/(2.6/C.acc))*(boosting||padT>0?2.4:1);
+    if(padOn&&(Math.abs(px)>1.02||state!=='race')){ padOn=false; if(state==='race') beep(200,.2,.08,'sawtooth'); }
+    if(padOn) padT=1;
+    let top=maxSp*(boosting?1.32:1)*(padT>0?1.3:1); if(padT>0) padT-=dt;
+    const acc=(maxSp/(2.6/C.acc))*(boosting||padT>0?2.6:1);
     if(state==='fin'){ top=maxSp*.5; }
     const off=Math.abs(px)>1.02; if(off) top=Math.min(top,maxSp*.38);
     if(speed<top) speed=Math.min(top,speed+acc*dt); else speed=Math.max(top,speed-maxSp*(off?1.4:.9)*dt);
@@ -182,11 +184,11 @@ function update(dt){
     if(Math.floor(pz/trackLen)>Math.floor(oz/trackLen)){ if(state==='race'&&(!bestLap||lapT<bestLap)) bestLap=lapT; lap++; lapT=0; if(state==='race'){ if(lap>TRACKS[cfg.track].laps){ finish(); } else say(lap===TRACKS[cfg.track].laps?'마지막 바퀴!':lap+'바퀴째','Lap '+lap); beep(660,.18,.1); } }
     /* 아이템/충돌 */
     for(const off of[seg,segs[(seg.index+1)%segs.length]]){ for(const sp2 of off.sprites){ if(sp2.t==='coin'&&!sp2.got&&Math.abs(sp2.off-px)<.3){ sp2.got=true; coins++; nitro=Math.min(1,nitro+.07*(1+.25*upg.tank)); beep(1200+coins%5*60,.09,.07,'triangle'); }
-      else if(sp2.t==='cone'&&!sp2.hit&&Math.abs(sp2.off-px)<.22){ sp2.hit=true; speed*=.55; shake=.3; beep(140,.2,.1,'sawtooth'); }
-      else if((sp2.t==='tree'||sp2.t==='rock'||sp2.t==='cactus'||sp2.t==='bld'||sp2.t==='lamp'||sp2.t==='pine'||sp2.t==='palm'||sp2.t==='spire'||sp2.t==='snowman')&&Math.abs(sp2.off-px)<.32&&!sp2.hit){ sp2.hit=true; speed*=.3; shake=.4; px+=Math.sign(px)*-.15; beep(110,.3,.12,'sawtooth'); } } }
-    if(seg.pad&&!seg.padUsed){ seg.padUsed=true; padT=1.4; nitro=Math.min(1,nitro+.1*(1+.25*upg.tank)); say('쓩!'); beep(520,.3,.09,'triangle'); }
+      else if(sp2.t==='cone'&&!sp2.hit&&Math.abs(sp2.off-px)<.22){ sp2.hit=true; speed*=.55; shake=.3; padOn=false; beep(140,.2,.1,'sawtooth'); }
+      else if((sp2.t==='tree'||sp2.t==='rock'||sp2.t==='cactus'||sp2.t==='bld'||sp2.t==='lamp'||sp2.t==='pine'||sp2.t==='palm'||sp2.t==='spire'||sp2.t==='snowman')&&Math.abs(sp2.off-px)<.32&&!sp2.hit){ sp2.hit=true; speed*=.3; shake=.4; padOn=false; px+=Math.sign(px)*-.15; beep(110,.3,.12,'sawtooth'); } } }
+    if(seg.pad&&state==='race'&&Math.abs(px-seg.padOff)<.3){ if(!padOn){ padOn=true; nitro=Math.min(1,nitro+.06*(1+.25*upg.tank)); say('가속!'); beep(520,.3,.09,'triangle'); setTimeout(()=>beep(780,.25,.08,'triangle'),90); } padT=1; }
     if(seg.index%53===1) segs.forEach(q=>{});
-    for(const o of opps){ const dz=wrapD(o.z-pz); if(dz>-170&&dz<260&&Math.abs(o.off-px)<.3&&state==='race'){ if(speed>o.speed*.9){ speed=Math.min(speed,o.speed*.92); shake=Math.max(shake,.2); px+=(px>=o.off?1:-1)*.03; } if(dz>0) o.speed*=.995; } }
+    for(const o of opps){ const dz=wrapD(o.z-pz); if(dz>-170&&dz<260&&Math.abs(o.off-px)<.3&&state==='race'){ if(speed>o.speed*.9){ padOn=false; speed=Math.min(speed,o.speed*.92); shake=Math.max(shake,.2); px+=(px>=o.off?1:-1)*.03; } if(dz>0) o.speed*=.995; } }
     if(state==='fin'){ finT+=dt; if(finT>1.6&&!$('ov').classList.contains('on')) resultCard(); }
   }
   /* 상대 차 */
@@ -229,7 +231,7 @@ function drawSeg(s,T,fog){
   quad(p1.x-p1.w-r1,p1.y,p1.x-p1.w,p1.y,p2.x-p2.w,p2.y,p2.x-p2.w-r2,p2.y,T.rum[lt]);
   quad(p1.x+p1.w+r1,p1.y,p1.x+p1.w,p1.y,p2.x+p2.w,p2.y,p2.x+p2.w+r2,p2.y,T.rum[lt]);
   quad(p1.x-p1.w,p1.y,p1.x+p1.w,p1.y,p2.x+p2.w,p2.y,p2.x-p2.w,p2.y,s.fin?(lt?'#fff':'#222'):T.road[lt]);
-  if(s.pad){ quad(p1.x-p1.w*.3,p1.y,p1.x+p1.w*.3,p1.y,p2.x+p2.w*.3,p2.y,p2.x-p2.w*.3,p2.y,'#ffcf1a'); quad(p1.x-p1.w*.18,p1.y,p1.x+p1.w*.18,p1.y,p2.x+p2.w*.18,p2.y,p2.x-p2.w*.18,p2.y,'#ff5a14'); }
+  if(s.pad){ const c=s.padOff||0, w1=p1.w, w2=p2.w, a=((s.index||0)%2)?['#ffe14a','#ff6a14']:['#ff6a14','#ffe14a']; quad(p1.x+(c-.24)*w1,p1.y,p1.x+(c+.24)*w1,p1.y,p2.x+(c+.24)*w2,p2.y,p2.x+(c-.24)*w2,p2.y,a[0]); quad(p1.x+(c-.15)*w1,p1.y,p1.x+(c+.15)*w1,p1.y,p2.x+(c+.15)*w2,p2.y,p2.x+(c-.15)*w2,p2.y,a[1]); }
   if(lt&&!s.fin){ for(let i=1;i<lanes;i++){ const lw1=p1.w*2/lanes*i-p1.w, lw2=p2.w*2/lanes*i-p2.w; quad(p1.x+lw1-l1/2,p1.y,p1.x+lw1+l1/2,p1.y,p2.x+lw2+l2/2,p2.y,p2.x+lw2-l2/2,p2.y,T.lane); } }
   if(fog>0){ g.globalAlpha=fog; g.fillStyle=T.fog; g.fillRect(0,p2.y,W,p1.y-p2.y); g.globalAlpha=1; }
 }
@@ -354,6 +356,7 @@ function hud(){
   tx('바퀴 '+Math.min(lap,T.laps)+' / '+T.laps,14,y,fs*.8); y+=fs*.85;
   if(solo&&bestLap) { tx('최고 랩 '+fmt(bestLap),14,y,fs*.7); y+=fs*.8; }
   tx('🪙 '+coins,14,y,fs*.75);
+  if(padOn){ g.textAlign='center'; const pl=1+Math.sin(performance.now()/90)*.06; tx('🔥 가속 중!',W/2,Math.max(74,H*.14),fs*1.3*pl); g.textAlign='left'; }
   /* 트랙맵 (오른쪽 위) */
   if(mapB){ const S=Math.min(W*.24,H*.36,190), mx=W-S-12, my=W<H?56:12, pad=14; g.fillStyle='rgba(0,0,0,.5)'; rr(mx,my,S,S,14); g.fill();
     const sc=Math.min((S-pad*2)/mapB.w,(S-pad*2)/mapB.h), ox=mx+(S-mapB.w*sc)/2, oy=my+(S-mapB.h*sc)/2, pt=i=>[ox+(mapPts[i].x-mapB.x0)*sc,oy+(mapPts[i].y-mapB.y0)*sc];
