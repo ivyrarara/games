@@ -290,7 +290,7 @@ function render(){
 }
 let _bk='';
 function placeBtns(ch,R0){ const k=W+'x'+H; if(k===_bk)return; _bk=k; const sl=$('sl'), sr=$('sr'), bo=$('boost');
-  if(W>=H){ const z=Math.round(Math.min(ch*.62,76)), cy=H-ch*.12-R0*.28, off=R0-z*.08; [[sl,-1],[sr,1]].forEach(([b,d])=>{ b.style.width=b.style.height=z+'px'; b.style.fontSize=z*.46+'px'; b.style.left=(W/2+d*off-z/2)+'px'; b.style.bottom=(H-cy-z/2)+'px'; }); bo.style.left=bo.style.bottom=''; bo.style.right=''; }
+  if(W>=H){ const z=Math.round(Math.min(ch*.62,76)), cy=H-ch*.12-R0*.28, off=R0-z*.08; [[sl,-1],[sr,1]].forEach(([b,d])=>{ b.style.width=b.style.height=z+'px'; b.style.fontSize=z*.46+'px'; b.style.left=(W/2+d*off-z/2)+'px'; b.style.bottom=(H-cy-z/2)+'px'; }); const bd=Math.round(Math.min(2*(off-z/2)-8,104)); bo.style.right='auto'; bo.style.width=bo.style.height=bd+'px'; bo.style.left=(W/2-bd/2)+'px'; bo.style.bottom=(H-cy-bd/2)+'px'; }
   else { const z=76, bd=Math.min(W*.26,130), gap=bd/2+10+z/2, bt=Math.round(H*.13+4); [[sl,-1],[sr,1]].forEach(([b,d])=>{ b.style.width=b.style.height=z+'px'; b.style.fontSize=z*.46+'px'; b.style.left=(W/2+d*gap-z/2)+'px'; b.style.bottom=bt+'px'; }); bo.style.right='auto'; bo.style.left=(W/2-bd/2)+'px'; bo.style.bottom=bt+'px'; bo.style.width=bo.style.height=bd+'px'; } }
 function cockpit(){
   const sp=Math.min(1.4,speed/maxSp), ch=H*(W>H?.2:.15), bob=Math.sin(bounce)*sp*2, cx=W/2, C=player;
