@@ -71,7 +71,8 @@ const CARS=[
  {n:'빨강 번개',col:'#e4162b',dk:'#8c0d1b',top:1.0,acc:1.0,hd:1.0,d:'균형 잡힌 차'},
  {n:'파랑 돌고래',col:'#2a6ae0',dk:'#163a8c',top:.96,acc:1.0,hd:1.25,d:'코너를 잘 돌아요'},
  {n:'노랑 치타',col:'#ffc400',dk:'#a37800',top:1.06,acc:.85,hd:.85,d:'제일 빨라요'},
- {n:'초록 개구리',col:'#2fb45a',dk:'#146b32',top:.95,acc:1.4,hd:1.0,d:'가속이 빨라요'}
+ {n:'초록 개구리',col:'#2fb45a',dk:'#146b32',top:.95,acc:1.4,hd:1.0,d:'가속이 빨라요'},
+ {n:'민트 크라켄',col:'#2fd6b0',dk:'#14806a',top:1.02,acc:1.15,hd:1.15,d:'착 달라붙어 달려요'}
 ];
 const OPP=['#ff7ac8','#8a5cff','#ff8a1f','#19c6d8','#ffffff','#7a7a8a'];
 const TRACKS=[
@@ -135,8 +136,8 @@ const keys={}, ptr=new Map(); let boostDown=false, btnL=false, btnR=false;
 function startRace(){
   build(cfg.track); const C0=CARS[cfg.car], U=getUp(cfg.car); upg=U; player=Object.assign({},C0,{hd:C0.hd*(1+.06*U.tire),acc:C0.acc*(1+.09*U.turbo)}); maxSp=7200*C0.top*(1+.03*U.eng);
   padOn=false; pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*U.tank); lap=1; lapT=0; raceT=0; coins=0; shake=0; steer=0; finT=0; result=null; padT=0;
-  const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.86:.95; bestLap=0;
-  opps=[]; for(let i=0;i<nOpp;i++){ const row=Math.floor((i+1)/2)+1; opps.push({z:row*480+(i%2?0:0),off:(i%2?.5:-.5),base:maxSp*(k-.06+Math.random()*.1),speed:0,col:OPP[i],lane:(i%2?.5:-.5),prog:0,laps:1,done:false,rank:0,w:.9+Math.random()*.2}); }
+  const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.96:1.1; bestLap=0;
+  opps=[]; for(let i=0;i<nOpp;i++){ const row=Math.floor((i+1)/2)+1; opps.push({z:row*480+(i%2?0:0),off:(i%2?.5:-.5),base:maxSp*(k-.05+Math.random()*.12),burst:3+Math.random()*6,speed:0,col:OPP[i],lane:(i%2?.5:-.5),prog:0,laps:1,done:false,rank:0,w:.9+Math.random()*.2}); }
   opps.forEach(o=>{ o.prog=o.z; });
   state='count'; cdT=3.2; cdLast=-1; $('boost').classList.add('on'); $('sl').classList.add('on'); $('sr').classList.add('on'); closeOv(); sndInit();
 }
@@ -196,8 +197,8 @@ function update(dt){
     const myProg=pz;
     for(const o of opps){
       const sg=segAt(o.z), tgt=state==='count'?0:o.base*(1-Math.min(.08,Math.abs(sg.curve)*.012)); let rub=0;
-      if(state!=='count'){ const diff=(myProg-o.prog); rub=Math.max(-.14,Math.min(.14,diff/trackLen*.7)); }
-      const goal=tgt*(1+rub); o.speed+= (goal-o.speed)*Math.min(1,dt*1.6);
+      if(state!=='count'){ const diff=(myProg-o.prog); rub=Math.max(-.1,Math.min(.3,diff/trackLen*1.6)); o.burst-=dt; if(o.burst<-1.8) o.burst=4+Math.random()*7; }
+      const goal=tgt*(1+rub)*(o.burst<0&&o.burst>-1.8?1.18:1); o.speed+= (goal-o.speed)*Math.min(1,dt*1.6);
       const oz=o.z; o.z=(o.z+o.speed*dt); o.prog+=o.speed*dt; sg.cars=sg.cars.filter(c=>c!==o);
       o.z=((o.z%trackLen)+trackLen)%trackLen; segAt(o.z).cars.push(o);
       /* 차선 피하기 */
