@@ -378,7 +378,7 @@ function g3init(){
     [0,st.length-1].forEach((e,k)=>{ const [x,hw,yb,yt]=st[e], ci=pos.length/3; pos.push(x,(yb+yt)/2,0); for(let j=0;j<N;j++){ const a=e*N+j,b=e*N+(j+1)%N; if(k===0) idx.push(ci,b,a); else idx.push(ci,a,b); } });
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g,mat); m.castShadow=m.receiveShadow=true; return m; };
   const paint=new THREE.MeshStandardMaterial({color:0xe4162b,roughness:.22,metalness:.5,flatShading:false,side:THREE.DoubleSide}), glass=new THREE.MeshStandardMaterial({color:0x101a2c,roughness:.12,metalness:.7,side:THREE.DoubleSide}), carbon=MT(0x1b232c,{roughness:.5,metalness:.4});
-  const BODY=[[2.42,.6,.34,.5],[2.25,.86,.28,.6],[1.85,.99,.27,.74],[1.2,1.02,.26,.84],[.4,1.03,.26,.9],[-.5,1.04,.26,.94],[-1.3,1.04,.27,.98],[-2.0,1.0,.3,.96],[-2.42,.86,.36,.88]];
+  const BODY=[[2.42,.4,.34,.5],[2.25,.52,.29,.58],[1.95,.7,.27,.67],[1.6,.88,.26,.75],[1.2,.98,.26,.83],[.8,1.02,.26,.87],[.4,1.03,.26,.9],[-.5,1.04,.26,.94],[-1.3,1.04,.27,.98],[-2.0,1.0,.3,.96],[-2.42,.86,.36,.88]];
   car.add(loft(BODY,3.4,28,paint));
   car.add(loft([[.95,.76,.8,.88],[.55,.78,.8,1.1],[.1,.74,.8,1.24],[-.6,.72,.8,1.24],[-1.1,.76,.8,1.1],[-1.6,.84,.8,.95]],2.6,24,glass));
   const CAP=[[.18,.66,1.12,1.255],[-.1,.68,1.12,1.265],[-.62,.68,1.12,1.265],[-.98,.7,1.1,1.2]]; car.add(loft(CAP,2.8,24,paint));
@@ -387,9 +387,9 @@ function g3init(){
   const SC=[0xffd21a,0xffffff], stripeCols=[[0xffd21a,.3],[0xffffff,.07]];
   const ribbon=(x0,x1,w,col,dy)=>{ const pos=[],idx=[],n=Math.max(2,Math.round(Math.abs(x1-x0)/.12)); for(let i=0;i<=n;i++){ const x=x0+(x1-x0)*i/n, y=topY(x)+dy; pos.push(x,y,-w/2,x,y,w/2); if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i); } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals(); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,roughness:.4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})); return m; };
   const stripes=[]; [[2.3,.95],[.15,-.95],[-1.6,-2.3]].forEach(([a,b])=>{ const r1=ribbon(a,b,.36,0xffd21a,.006), r2=ribbon(a,b,.08,0x1a1a22,.009); car.add(r1,r2); stripes.push(r1); });
-  car.add(at(E(new THREE.BoxGeometry(.6,.05,2.1),0x1b232c,{roughness:.5}),2.45,.3,0)); [-.82,.82].forEach(z=>car.add(at(Bx(.35,.12,.03,0xffd21a),2.45,.36,z)));
-  car.add(at(Bx(.06,.14,1.0,0x07070b),2.38,.46,0)); car.add(at(Bx(.5,.12,1.7,0x1b232c),-2.4,.32,0)); car.add(at(Bx(2.7,.1,.06,0x1b232c),0,.31,1.03)); car.add(at(Bx(2.7,.1,.06,0x1b232c),0,.31,-1.03));
-  [-.62,.62].forEach(z=>{ car.add(at(Bx(.28,.06,.4,0xcfeaff,{emissive:0x7ad0ff,emissiveIntensity:1}),2.12,.6,z,0,z>0?.3:-.3)); });
+  car.add(at(E(new THREE.BoxGeometry(.6,.05,1.45),0x1b232c,{roughness:.5}),2.42,.3,0)); [-.62,.62].forEach(z=>car.add(at(Bx(.35,.12,.03,0xffd21a),2.42,.36,z)));
+  car.add(at(Bx(.06,.13,.6,0x07070b),2.4,.44,0)); car.add(at(Bx(.5,.12,1.7,0x1b232c),-2.4,.32,0)); car.add(at(Bx(2.7,.1,.06,0x1b232c),0,.31,1.03)); car.add(at(Bx(2.7,.1,.06,0x1b232c),0,.31,-1.03));
+  [-.46,.46].forEach(z=>{ car.add(at(Bx(.28,.06,.34,0xcfeaff,{emissive:0x7ad0ff,emissiveIntensity:1}),2.1,.58,z,0,z>0?.35:-.35)); });
   car.add(at(Bx(.04,.07,1.5,0xff2a2a,{emissive:0xff1010,emissiveIntensity:1}),-2.42,.84,0)); [-.3,.3].forEach(z=>car.add(at(Cy(.07,.07,.3,0x2a2a32,{metalness:.8},10),-2.5,.42,z,0,0,Math.PI/2)));
   [-1,1].forEach(d=>{ car.add(at(Bx(.5,.03,.07,0x050507),1.55,.9,d*.52,0,0,0)); car.add(at(Bx(.5,.03,.07,0x050507),1.3,.88,d*.52)); car.add(at(Bx(.5,.03,.07,0x050507),1.05,.86,d*.52)); car.add(at(E(new THREE.BoxGeometry(.2,.1,.14),0x1b232c),.62,.96,d*.9)); });
   /* 리어 윙 */
