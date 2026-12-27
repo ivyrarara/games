@@ -85,8 +85,8 @@ const TRACKS=[
  {n:'화산 지대',e:'🌋',laps:2,sky:['#2a0d14','#a8321a'],hill:['#3a1a1e','#2a1216'],grass:['#2e2024','#271c20'],road:['#4a3f44','#433a3e'],rum:['#ff6a00','#2a1a1a'],lane:'#ffb347',fog:'#7a2a1a',sun:'#ff7a3a',kind:'lava'}
 ];
 const PARTS=[{k:'eng',e:'🔧',n:'엔진',d:'최고 속도 +3%'},{k:'tire',e:'🛞',n:'타이어',d:'핸들링 +6%'},{k:'turbo',e:'⚡',n:'터보',d:'가속 +9%'},{k:'tank',e:'🚀',n:'부스터 탱크',d:'부스터가 더 잘 차요'}];
-const MAXLV=10, costOf=lv=>lv+1, eff=lv=>Math.min(lv,5)+Math.max(0,lv-5)*.5;
-let inv=Object.assign({eng:0,tire:0,turbo:0,tank:0},LS.get('race.inv',{})), ups=LS.get('race.up',{});
+const MAXLV=10, costOf=lv=>Math.min(lv+1,10), maxOf=(U,k)=>MAXLV+5*(U[k+'T']||0), starNeed=(U,k)=>3*((U[k+'T']||0)+1), eff=lv=>Math.min(lv,5)+Math.max(0,lv-5)*.5;
+let inv=Object.assign({eng:0,tire:0,turbo:0,tank:0,star:0},LS.get('race.inv',{})), ups=LS.get('race.up',{});
 const getUp=ci=>Object.assign({eng:0,tire:0,turbo:0,tank:0},ups[ci]||{});
 const saveInv=()=>{ LS.set('race.inv',inv); LS.set('race.up',ups); };
 const cfg=Object.assign({car:0,track:0,easy:true,mode:'cpu'},LS.get('race.cfg',{}));
@@ -219,7 +219,7 @@ function update(dt){
   engSnd();
 }
 function finish(){ state='fin'; finT=0; const prog=pz; let r=1; for(const o of opps) if(o.prog>prog) r++; if(!opps.length) r=0; result={rank:r,time:raceT,coins}; const key=bestKey(); const best=LS.get(key,0); result.newBest=!best||raceT<best; if(result.newBest) LS.set(key,raceT);
-  const n=!r?(result.newBest?1:0):r===1?(cfg.easy?2:3):r<=3?1:0; result.gain=[]; for(let i=0;i<n;i++){ const p=PARTS[Math.random()*4|0]; inv[p.k]++; result.gain.push(p); } if(n) saveInv();
+  const n=!r?(result.newBest?1:0):r===1?(cfg.easy?2:3):r<=3?1:0; result.gain=[]; for(let i=0;i<n;i++){ const p=PARTS[Math.random()*4|0]; inv[p.k]++; result.gain.push(p); } { const sp=r===1?.5:(r&&r<=3)?.2:0; if(Math.random()<sp){ inv.star++; result.gain.push({k:'star',e:'⭐',n:'진화석'}); } } if(n||result.gain.length) saveInv();
   say(!r?'골인!':r===1?'1등!':r+'등','골인!'); beep(880,.15,.1); setTimeout(()=>beep(1100,.3,.1),160); }
 const bestKey=()=>'race.best.'+cfg.track+(cfg.mode==='solo'?'s':cfg.easy?'e':'n');
 const fmt=t=>{ const m=Math.floor(t/60), s=t-m*60; return m+':'+(s<10?'0':'')+s.toFixed(1); };
@@ -497,12 +497,12 @@ function garage(sw){
   let el=$('gbay'); if(!el){ el=document.createElement('div'); el.id='gbay'; el.innerHTML='<canvas id="gcv"></canvas><div id="gtip">↔ 손가락으로 돌려 보세요</div><div class="gp" id="gp"></div>'; document.body.appendChild(el); }
   el.style.display='block';
   $('gp').innerHTML=`<h1>🔧 정비소</h1><div class="chips">${CARS.map((c,i)=>`<button class="chip${ci===i?' on':''}" data-car="${i}"><span class="car" style="background:${c.col}"></span><span>${c.n}</span></button>`).join('')}</div>
-  <div class="res" style="font-size:17px;margin:2px 0 4px">가진 부품: ${PARTS.map(p=>`${p.e} ${inv[p.k]}`).join(' &nbsp; ')}</div>
-  ${PARTS.map(p=>{ const lv=U[p.k], need=costOf(lv), max=lv>=MAXLV, ok=!max&&inv[p.k]>=need; return `<div class="up"><div class="ue">${p.e}</div><div class="ut"><b>${p.n}</b> <small>${p.d}</small><div class="pips">${Array.from({length:MAXLV},(_,i)=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div></div><button class="ub${ok?'':' off'}" data-up="${p.k}">${max?'최고!':ok?'올리기 ('+need+'개)':p.e+' '+need+'개 필요'}</button></div>`; }).join('')}
-  <div class="hint">경기에서 3등 안에 들면 부품을 받아요. 1등이면 더 많이!</div><button class="go" id="gback" style="min-height:46px;font-size:22px">⬅ 돌아가기</button>`;
+  <div class="res" style="font-size:17px;margin:2px 0 4px">가진 부품: ${PARTS.concat([{k:'star',e:'⭐'}]).map(p=>`${p.e} ${inv[p.k]}`).join(' &nbsp; ')}</div>
+  ${PARTS.map(p=>{ const lv=U[p.k], mx=maxOf(U,p.k), need=costOf(lv), atMax=lv>=mx, sn=starNeed(U,p.k), ok=!atMax&&inv[p.k]>=need, evo=atMax&&inv.star>=sn, T=U[p.k+'T']||0; return `<div class="up"><div class="ue">${p.e}</div><div class="ut"><b>${p.n}</b>${T?' <small style="color:#c28a00">✨진화 '+T+'</small>':''} <small>${p.d}</small><div class="pips" style="flex-wrap:wrap">${Array.from({length:mx},(_,i)=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div></div><button class="ub${(atMax?evo:ok)?'':' off'}" data-up="${p.k}"${atMax?' data-evo="1"':''}>${atMax?(evo?'✨ 진화 (⭐'+sn+'개)':'⭐ '+sn+'개 필요'):ok?'올리기 ('+need+'개)':p.e+' '+need+'개 필요'}</button></div>`; }).join('')}
+  <div class="hint">경기에서 3등 안에 들면 부품을 받아요. 1등이면 더 많이! 가끔 ⭐진화석도 나와요.</div><button class="go" id="gback" style="min-height:46px;font-size:22px">⬅ 돌아가기</button>`;
   const gp=$('gp');
   gp.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{ cfg.car=+b.dataset.car; LS.set('race.cfg',cfg); garage('car'); });
-  gp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ if(G3&&G3.anim) return; const k=b.dataset.up, lv=U[k], need=costOf(lv); if(lv>=MAXLV||inv[k]<need) return; inv[k]-=need; ups[ci]=Object.assign(U,{[k]:lv+1}); saveInv(); beep(500,.1,.08,'square'); setTimeout(()=>beep(900,.12,.08,'triangle'),260); setTimeout(()=>beep(1300,.2,.08,'triangle'),480); garage(k); });
+  gp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ if(G3&&G3.anim) return; const k=b.dataset.up, lv=U[k], need=costOf(lv); if(lv>=maxOf(U,k)){ const sn=starNeed(U,k); if(inv.star<sn) return; inv.star-=sn; ups[ci]=Object.assign(U,{[k+'T']:(U[k+'T']||0)+1}); saveInv(); beep(700,.15,.09,'square'); setTimeout(()=>beep(1000,.15,.09,'triangle'),200); setTimeout(()=>beep(1500,.3,.09,'triangle'),420); garage(); return; } if(inv[k]<need) return; inv[k]-=need; ups[ci]=Object.assign(U,{[k]:lv+1}); saveInv(); beep(500,.1,.08,'square'); setTimeout(()=>beep(900,.12,.08,'triangle'),260); setTimeout(()=>beep(1300,.2,.08,'triangle'),480); garage(k); });
   $('gback').onclick=()=>{ if(G3)G3.run=false; el.style.display='none'; menu(); };
   const go=()=>{ if(!G3||!G3.sc) return; G3.size(); G3.setColor(C.col); if(sw&&sw!=='car'){ G3.swap(sw,U[sw]); } else { G3.setAll(U); } if(!G3.run){ G3.run=true; G3.loop(); } };
   if(window.THREE){ if(!G3) try{ G3=g3init(); }catch(e){ G3=null; } go(); }
