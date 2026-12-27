@@ -399,8 +399,8 @@ function g3init(){
   const tx=new THREE.CanvasTexture(cvn); [-1,1].forEach(d=>{ const pl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})); pl.position.set(-.35,.6,d*1.045); pl.rotation.y=d>0?0:Math.PI; car.add(pl); });
   const col=[paint];
   /* 펜더 */
-  const flare=(x,z)=>{ const sh=new THREE.Shape(); sh.moveTo(.5,0); sh.absarc(0,0,.5,0,Math.PI,false); sh.lineTo(-.43,0); sh.absarc(0,0,.43,Math.PI,0,true); const g=new THREE.ExtrudeGeometry(sh,{depth:.62,bevelEnabled:false}); g.translate(0,0,-.31); const m=new THREE.Mesh(g,paint); m.position.set(x,.44,z); m.castShadow=true; car.add(m); };
-  [[1.5,1.08],[1.5,-1.08],[-1.45,1.08],[-1.45,-1.08]].forEach(([x,z])=>flare(x,z));
+  const flare=(x,z,r,dp)=>{ const sh=new THREE.Shape(); sh.moveTo(r,0); sh.absarc(0,0,r,0,Math.PI,false); sh.lineTo(-(r-.07),0); sh.absarc(0,0,r-.07,Math.PI,0,true); const g=new THREE.ExtrudeGeometry(sh,{depth:dp,bevelEnabled:false}); g.translate(0,0,-dp/2); const m=new THREE.Mesh(g,paint); m.position.set(x,.44,z); m.castShadow=true; car.add(m); };
+  [[1.5,.98,.46,.5],[1.5,-.98,.46,.5],[-1.45,1.08,.5,.62],[-1.45,-1.08,.5,.62]].forEach(([x,z,r,dp])=>flare(x,z,r,dp));
   /* 부품 슬롯 */
   const slots={eng:[],tire:[],turbo:[],tank:[]}; const mk=(k,x,y,z,fn)=>{ const h=new THREE.Group(); h.position.set(x,y,z); h.userData={bx:x,by:y,fn}; car.add(h); slots[k].push(h); return h; };
   const RIM=[0xb8bcc8,0xd0d4e0,0x4ac0ff,0xffc21a,0xff4a3a,0xe040ff];
