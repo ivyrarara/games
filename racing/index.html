@@ -263,7 +263,7 @@ function render(){
   if(shake>0) g.translate((Math.random()-.5)*shake*20,(Math.random()-.5)*shake*20);
   const sp=speed/maxSp; drawBg(T,sp);
   if(!segs.length){ g.restore(); return; }
-  const camZ=pz, base=segAt(camZ), bp=(camZ%segLen)/segLen, camY=camH+(base.p1.world.y+(base.p2.world.y-base.p1.world.y)*bp);
+  const camZ=((pz%trackLen)+trackLen)%trackLen, base=segAt(camZ), bp=(camZ%segLen)/segLen, camY=camH+(base.p1.world.y+(base.p2.world.y-base.p1.world.y)*bp);
   let x=0, dx=-(base.curve*bp), maxy=H; const bi=base.index, N=segs.length, dd=drawDist;
   const list=[];
   for(let n=0;n<dd;n++){
