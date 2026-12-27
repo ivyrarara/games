@@ -323,10 +323,10 @@ function cockpit(){
   if(boosting||padT>0){ g.save(); g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=2; for(let i=0;i<14;i++){ const a=i/14*Math.PI*2, r0=Math.min(W,H)*(.3+Math.random()*.1), r1=r0+Math.min(W,H)*.25; g.beginPath(); g.moveTo(cx+Math.cos(a)*r0*1.4,H*.45+Math.sin(a)*r0); g.lineTo(cx+Math.cos(a)*r1*1.5,H*.45+Math.sin(a)*r1); g.stroke(); } g.restore(); }
   /* 보닛 */
   g.save(); g.translate(0,bob);
-  const hy=H-ch*1.75, hb=H+ch;
-  const hood=(wb,wt,y0)=>{ g.beginPath(); g.moveTo(cx-wb,hb); g.lineTo(cx-wt*1.0,y0+ch*.18); g.quadraticCurveTo(cx-wt*.9,y0,cx,y0-ch*.12); g.quadraticCurveTo(cx+wt*.9,y0,cx+wt,y0+ch*.18); g.lineTo(cx+wb,hb); g.closePath(); };
-  hood(W*.34,W*.05,hy); g.fillStyle=C.dk; g.fill();
-  hood(W*.29,W*.036,hy+ch*.04); g.fillStyle=C.col; g.fill();
+  const hy=H-Math.min(ch*2.9,H*.5), hb=H+ch;
+  const hood=(wb,wt,y0)=>{ g.beginPath(); g.moveTo(cx-wb,hb); g.lineTo(cx-wt*1.0,y0+ch*.5); g.quadraticCurveTo(cx-wt*.9,y0,cx,y0-ch*.12); g.quadraticCurveTo(cx+wt*.9,y0,cx+wt,y0+ch*.18); g.lineTo(cx+wb,hb); g.closePath(); };
+  hood(W*.34,W*.032,hy); g.fillStyle=C.dk; g.fill();
+  hood(W*.29,W*.022,hy+ch*.05); g.fillStyle=C.col; g.fill();
   g.fillStyle='rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(cx-W*.02,hb); g.lineTo(cx-W*.006,hy+ch*.05); g.lineTo(cx+W*.006,hy+ch*.05); g.lineTo(cx+W*.02,hb); g.fill();
   g.fillStyle='rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(cx-W*.2,hb); g.lineTo(cx-W*.03,hy+ch*.12); g.lineTo(cx-W*.016,hy+ch*.16); g.lineTo(cx-W*.12,hb); g.fill();
   /* 대시보드: 가운데만, 양끝은 둥글게 낮아짐 */
@@ -438,7 +438,7 @@ function g3init(){
   car.add(at(Bx(.04,.07,1.5,0xff2a2a,{emissive:0xff1010,emissiveIntensity:1}),-2.42,.84,0)); [-.3,.3].forEach(z=>car.add(at(Cy(.07,.07,.3,0x2a2a32,{metalness:.8},10),-2.5,.42,z,0,0,Math.PI/2)));
   [-1,1].forEach(d=>{ car.add(at(Bx(.5,.03,.07,0x050507),1.55,.9,d*.52,0,0,0)); car.add(at(Bx(.5,.03,.07,0x050507),1.3,.88,d*.52)); car.add(at(Bx(.5,.03,.07,0x050507),1.05,.86,d*.52)); car.add(at(E(new THREE.BoxGeometry(.2,.1,.14),0x1b232c),.62,.96,d*.9)); });
   /* 리어 윙 */
-  [-.62,.62].forEach(z=>car.add(at(Bx(.2,.6,.05,0x1b232c),-2.45,1.22,z,0,0,-.12))); car.add(at(Bx(.6,.05,2.2,0x1b232c,{roughness:.4}),-2.55,1.55,0)); car.add(at(Bx(.5,.02,2.2,0xffd21a),-2.5,1.585,0)); [-1.1,1.1].forEach(z=>car.add(at(Bx(.8,.42,.04,0x1b232c),-2.55,1.45,z)));
+  [-.3,.3].forEach(z=>car.add(at(Bx(.1,.42,.04,0x1b232c),-2.42,1.12,z))); car.add(at(Bx(.42,.035,1.7,0x1b232c,{roughness:.4}),-2.5,1.36,0)); car.add(at(Bx(.36,.012,1.7,0xffd21a),-2.49,1.385,0)); [-.85,.85].forEach(z=>car.add(at(Bx(.5,.26,.03,0x1b232c),-2.5,1.3,z)));
   /* 번호판 */
   const cvn=document.createElement('canvas'); cvn.width=cvn.height=128; const cx2=cvn.getContext('2d'); cx2.fillStyle='#fff'; cx2.beginPath(); cx2.roundRect?cx2.roundRect(8,8,112,112,22):cx2.rect(8,8,112,112); cx2.fill(); cx2.fillStyle='#14141c'; cx2.font='bold 78px sans-serif'; cx2.textAlign='center'; cx2.textBaseline='middle'; cx2.fillText('7',64,70);
   const tx=new THREE.CanvasTexture(cvn); [-1,1].forEach(d=>{ const pl=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})); pl.position.set(-.35,.6,d*1.045); pl.rotation.y=d>0?0:Math.PI; car.add(pl); });
@@ -449,17 +449,17 @@ function g3init(){
   /* 부품 슬롯 */
   const slots={eng:[],tire:[],turbo:[],tank:[]}; const mk=(k,x,y,z,fn)=>{ const h=new THREE.Group(); h.position.set(x,y,z); h.userData={bx:x,by:y,fn}; car.add(h); slots[k].push(h); return h; };
   const RIM=[0xb8bcc8,0xd0d4e0,0x4ac0ff,0xffc21a,0xff4a3a,0xe040ff];
-  const fTire=(h,lv,sz)=>{ const w=.42+.07*lv, zz=Math.sign(h.userData.bz||1); const t=Cy(.46,.46,w,0x14141a,{roughness:.9,metalness:0},18); t.rotation.x=Math.PI/2; h.add(t);
+  const fTire=(h,lv,sz)=>{ const w=.42+.05*lv, zz=Math.sign(h.userData.bz||1); const t=Cy(.46,.46,w,0x14141a,{roughness:.9,metalness:0},18); t.rotation.x=Math.PI/2; h.add(t);
     const rm=Cy(.3,.3,w+.03,RIM[lv],{roughness:.25,metalness:.8,emissive:lv>=2?RIM[lv]:0x000000,emissiveIntensity:.15},18); rm.rotation.x=Math.PI/2; h.add(rm);
     for(let i=0;i<5;i++){ const sp=Bx(.5,.07,w+.06,0x30303c); sp.rotation.z=i*Math.PI*2/5; h.add(sp); } const hub=Cy(.09,.09,w+.1,0xe8e8f0,{},10); hub.rotation.x=Math.PI/2; h.add(hub);
     if(lv>=3){ const rg=E(new THREE.TorusGeometry(.38,.025,6,20),RIM[lv],{emissive:RIM[lv],emissiveIntensity:.6}); rg.position.z=zz*(w/2+.01); h.add(rg); } h.userData.spin=1; };
-  [[1.5,.95],[1.5,-.95],[-1.45,.95],[-1.45,-.95]].forEach(([x,z])=>{ const h=mk('tire',x,.44,0,null); h.position.z=z; h.userData.bz=z; h.userData.fn=(lv)=>{ while(h.children.length)h.remove(h.children[0]); fTire(h,lv); const w=.42+.07*lv; h.position.z=Math.sign(z)*(.76+w/2); h.userData.bzz=h.position.z; }; });
-  mk('eng',1.2,.84,0,function(lv){ const h=this; while(h.children.length)h.remove(h.children[0]); h.add(at(Bx(1.0,.22,.82,0x3a3f4c,{metalness:.6}),0,.11,0)); const k=Math.min(3,1+Math.ceil(lv/2)), ph=.22+.035*lv, cc=lv<2?0x9aa0ad:lv<4?0xffa21a:0xff3a2a, em=lv<2?0x000000:lv<4?0xff7a00:0xff2200;
-    for(let i=0;i<k;i++)for(const z of[-.2,.2]){ h.add(at(Cy(.1,.1,ph,cc,{metalness:.7,roughness:.3,emissive:em,emissiveIntensity:.35},10),(i-(k-1)/2)*.3,.22+ph/2,z)); h.add(at(Cy(.06,.06,.06,0x20202a,{},8),(i-(k-1)/2)*.3,.22+ph+.03,z)); }
-    h.add(at(Bx(.12,.12,.7+.0*lv,0x6a7080),-.45,.34,0)); if(lv>=3) h.add(at(Cy(.17,.17,.16,0xdde2f0,{metalness:.8,roughness:.2},12),0,.22+ph+.12,0)); if(lv>=5) h.add(at(Bx(1.1,.04,.9,0xff3a2a,{emissive:0xff2200,emissiveIntensity:.7}),0,.23,0)); });
-  mk('turbo',1.95,.66,0,function(lv){ const h=this; while(h.children.length)h.remove(h.children[0]); const r=.2+.035*lv, tc=[0x56607a,0x4a78c8,0x2f8bff,0x2fd0ff,0xb040ff,0xff40d0][lv]; h.add(at(Bx(.5,.12,.5,0x2a2a34),0,.06,0)); const sn=at(Cy(r,r,.36,tc,{metalness:.7,roughness:.3,emissive:tc,emissiveIntensity:lv?.35:0},16),0,.12+r,0,Math.PI/2); h.add(sn);
-    h.add(at(E(new THREE.TorusGeometry(r*.9,.04,6,18),0xe0e6f4,{metalness:.8}),0,.12+r,.19)); const fan=new THREE.Group(); fan.position.set(0,.12+r,.2); for(let i=0;i<6;i++){ const b=Bx(r*.7,.05,.02,0xe8ecf8); b.position.x=0; b.rotation.z=i*Math.PI/3; const o=new THREE.Group(); o.add(b); b.position.x=r*.38; o.rotation.z=i*Math.PI/3; fan.add(o);} h.add(fan); h.userData.fan=fan; h.add(at(Cy(r*.55,r*.8,.3,tc,{metalness:.6},10),r*.9,.12+r,0,0,0,-Math.PI/2)); });
-  mk('tank',-1.85,1.18,0,function(lv){ const h=this; while(h.children.length)h.remove(h.children[0]); const n=Math.min(3,1+Math.ceil(lv/2)), r=.15+.012*lv, tc=lv<3?0x2f8bff:lv<5?0x1fd1c8:0xffc21a; h.add(at(Bx(.7,.08,1.3,0x2a2a34),0,-.2,0)); for(let i=0;i<n;i++){ const x=(i-(n-1)/2)*.27; h.add(at(Cy(r,r,1.2,tc,{metalness:.5,roughness:.3,emissive:tc,emissiveIntensity:.12},14),x,0,0,Math.PI/2)); for(const z of[-.35,.35]) h.add(at(Cy(r*1.06,r*1.06,.08,0xf2f4fa,{},14),x,0,z,Math.PI/2)); h.add(at(Cy(r*.5,r*.7,.16,0xdde2f0,{metalness:.8},8),x,0,.66,Math.PI/2)); } });
+  [[1.5,.95],[1.5,-.95],[-1.45,.95],[-1.45,-.95]].forEach(([x,z])=>{ const h=mk('tire',x,.44,0,null); h.position.z=z; h.userData.bz=z; h.userData.fn=(lv)=>{ while(h.children.length)h.remove(h.children[0]); fTire(h,lv); const w=.42+.05*lv; h.position.z=Math.sign(z)*(.76+w/2); h.userData.bzz=h.position.z; }; });
+  mk('eng',1.2,.835,0,function(lv){ const h=this; while(h.children.length)h.remove(h.children[0]); const k=2+lv, em=lv<2?0x000000:lv<4?0xff7a00:0xff2200, wd=.3+.03*lv;
+    h.add(at(Bx(.8,.025,wd+.04,0x12161d,{roughness:.5}),0,.012,0));
+    for(let i=0;i<k;i++){ const x=-.3+i*.6/(k-1); h.add(at(Bx(.045,.03,wd,lv>=2?0xff7a1a:0x3a404c,{emissive:em,emissiveIntensity:lv>=2?.8:0}),x,.03,0)); } });
+  mk('turbo',1.9,.5,0,function(lv){ const h=this; while(h.children.length)h.remove(h.children[0]); const tc=[0x3a424e,0x4a78c8,0x2f8bff,0x2fd0ff,0xb040ff,0xff40d0][lv], L=.34+.05*lv, Wd=.16+.03*lv;
+    [-1,1].forEach(d=>{ h.add(at(Bx(L,.022,Wd,0x1b232c,{roughness:.4}),0,0,d*.66,0,d*.3,0)); h.add(at(Bx(L*.8,.026,.045,tc,{emissive:tc,emissiveIntensity:lv?.5:0}),.02,.02,d*(.66+Wd*.45),0,d*.3,0)); h.add(at(Bx(L*.7,.1,.02,0x1b232c),0,.05,d*(.66+Wd*.55),0,d*.3,0)); }); });
+  mk('tank',-1.85,.94,0,function(lv){ const h=this; while(h.children.length)h.remove(h.children[0]); const H=.16+.05*lv, tc=lv<1?0x1b232c:lv<3?0x2f8bff:lv<5?0x1fd1c8:0xffc21a; const sh=new THREE.Shape(); sh.moveTo(.9,0); sh.lineTo(-.9,0); sh.lineTo(-.86,H); sh.lineTo(.1,H*.35); sh.closePath(); const g=new THREE.ExtrudeGeometry(sh,{depth:.045,bevelEnabled:false}); g.translate(0,0,-.0225); const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:tc,roughness:.3,metalness:.5,emissive:lv?tc:0,emissiveIntensity:lv?.25:0,side:THREE.DoubleSide})); m.castShadow=true; h.add(m); });
   const slotLv={eng:0,tire:0,turbo:0,tank:0};
   const setAll=lv=>{ for(const k in slots){ slotLv[k]=lv[k]; slots[k].forEach(h=>h.userData.fn.call(h,lv[k])); } };
   /* 효과 */
