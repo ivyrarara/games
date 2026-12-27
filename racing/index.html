@@ -324,12 +324,10 @@ function cockpit(){
   if(boosting||padT>0){ g.save(); g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=2; for(let i=0;i<14;i++){ const a=i/14*Math.PI*2, r0=Math.min(W,H)*(.3+Math.random()*.1), r1=r0+Math.min(W,H)*.25; g.beginPath(); g.moveTo(cx+Math.cos(a)*r0*1.4,H*.45+Math.sin(a)*r0); g.lineTo(cx+Math.cos(a)*r1*1.5,H*.45+Math.sin(a)*r1); g.stroke(); } g.restore(); }
   /* 보닛 */
   g.save(); g.translate(0,bob);
-  const hy=H-ch*1.75, hb=H+ch;
-  const hood=(wb,wt,y0)=>{ g.beginPath(); g.moveTo(cx-wb,hb); g.lineTo(cx-wt*1.0,y0+ch*.18); g.quadraticCurveTo(cx-wt*.9,y0,cx,y0-ch*.12); g.quadraticCurveTo(cx+wt*.9,y0,cx+wt,y0+ch*.18); g.lineTo(cx+wb,hb); g.closePath(); };
-  hood(W*.34,W*.05,hy); g.fillStyle=C.dk; g.fill();
-  hood(W*.29,W*.036,hy+ch*.04); g.fillStyle=C.col; g.fill();
-  g.fillStyle='rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(cx-W*.02,hb); g.lineTo(cx-W*.006,hy+ch*.05); g.lineTo(cx+W*.006,hy+ch*.05); g.lineTo(cx+W*.02,hb); g.fill();
-  g.fillStyle='rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(cx-W*.2,hb); g.lineTo(cx-W*.03,hy+ch*.12); g.lineTo(cx-W*.016,hy+ch*.16); g.lineTo(cx-W*.12,hb); g.fill();
+  g.fillStyle=C.dk; g.beginPath(); g.moveTo(cx-W*.34,H+ch); g.lineTo(cx-W*.1,H-ch*1.05); g.lineTo(cx+W*.1,H-ch*1.05); g.lineTo(cx+W*.34,H+ch); g.fill();
+  g.fillStyle=C.col; g.beginPath(); g.moveTo(cx-W*.29,H+ch); g.lineTo(cx-W*.085,H-ch*1.0); g.lineTo(cx+W*.085,H-ch*1.0); g.lineTo(cx+W*.29,H+ch); g.fill();
+  g.fillStyle='rgba(255,255,255,.85)'; g.beginPath(); g.moveTo(cx-W*.02,H+ch); g.lineTo(cx-W*.008,H-ch*1.0); g.lineTo(cx+W*.008,H-ch*1.0); g.lineTo(cx+W*.02,H+ch); g.fill();
+  g.fillStyle='rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(cx-W*.2,H+ch); g.lineTo(cx-W*.075,H-ch*.95); g.lineTo(cx-W*.05,H-ch*.95); g.lineTo(cx-W*.13,H+ch); g.fill();
   /* 대시보드: 가운데만, 양끝은 둥글게 낮아짐 */
   const gx0=Math.min(ch*1.5,W*.3), gr1=Math.min(ch*.32,W*.1), hw=gx0+gr1+ch*.3, dt=H-ch*.86, dg=g.createLinearGradient(0,dt,0,H); dg.addColorStop(0,'#2b2b36'); dg.addColorStop(1,'#111118');
   const L=cx-hw, R=cx+hw, rc=ch*.34, fl=ch*.32;
