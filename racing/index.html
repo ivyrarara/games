@@ -123,6 +123,7 @@ function build(ti){
   for(let n=40;n<segs.length-20;n+=1){
     if(n%53===0){ const o=[-.5,0,.5][Math.random()*3|0]; for(let k=0;k<6;k++) segs[n+k*2].sprites.push({t:'coin',off:o,sc:1,got:false}); }
     if(n%97===0&&n+6<segs.length){ const po=[-.6,0,.6][Math.random()*3|0]; for(let k=0;k<6;k++){ segs[n+k].pad=true; segs[n+k].padOff=po; } }
+    if(n%131===60&&n+6<segs.length&&!segs[n].pad){ const ho=[-.6,0,.6][Math.random()*3|0], ht={forest:'mud',desert:'sand',city:'oil',snow:'ice',coast:'puddle',lava:'lava'}[K]; for(let k=0;k<6;k++) segs[n+k].hz={t:ht,off:ho,k}; }
     if(n%71===0){ segs[n].sprites.push({t:'cone',off:[-.55,.55][Math.random()*2|0],sc:1}); }
   }
 }
@@ -131,11 +132,11 @@ function buildMap(){ let x=0,y=0,a=0; const P=[]; for(const sg of segs){ P.push(
 const segAt=z=>segs[Math.floor((((z%trackLen)+trackLen)%trackLen)/segLen)];
 const wrapD=d=>{ d=((d%trackLen)+trackLen)%trackLen; return d>trackLen/2?d-trackLen:d; };
 /* ---------- 상태 ---------- */
-let padOn=false, upg={eng:0,tire:0,turbo:0,tank:0}, bestLap=0, mapPts=[], mapB=null, state='menu', player=null, opps=[], pz=0, speed=0, px=0, maxSp=7200, nitro=.3, boosting=false, lap=1, lapT=0, raceT=0, coins=0, shake=0, skyOff=0, hillOff=0, steer=0, cdT=0, cdLast=-1, finT=0, result=null, bounce=0, padT=0;
+let padOn=false, curHz=null, slideV=0, upg={eng:0,tire:0,turbo:0,tank:0}, bestLap=0, mapPts=[], mapB=null, state='menu', player=null, opps=[], pz=0, speed=0, px=0, maxSp=7200, nitro=.3, boosting=false, lap=1, lapT=0, raceT=0, coins=0, shake=0, skyOff=0, hillOff=0, steer=0, cdT=0, cdLast=-1, finT=0, result=null, bounce=0, padT=0;
 const keys={}, ptr=new Map(); let boostDown=false, btnL=false, btnR=false;
 function startRace(){
   build(cfg.track); const C0=CARS[cfg.car], U=getUp(cfg.car); upg=U; player=Object.assign({},C0,{hd:C0.hd*(1+.06*U.tire),acc:C0.acc*(1+.09*U.turbo)}); maxSp=7200*C0.top*(1+.03*U.eng);
-  padOn=false; pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*U.tank); lap=1; lapT=0; raceT=0; coins=0; shake=0; steer=0; finT=0; result=null; padT=0;
+  padOn=false; curHz=null; slideV=0; pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*U.tank); lap=1; lapT=0; raceT=0; coins=0; shake=0; steer=0; finT=0; result=null; padT=0;
   const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.96:1.1; bestLap=0;
   opps=[]; for(let i=0;i<nOpp;i++){ const row=Math.floor((i+1)/2)+1; opps.push({z:row*480+(i%2?0:0),off:(i%2?.5:-.5),base:maxSp*(k-.05+Math.random()*.12),burst:3+Math.random()*6,speed:0,col:OPP[i],lane:(i%2?.5:-.5),prog:0,laps:1,done:false,rank:0,w:.9+Math.random()*.2}); }
   opps.forEach(o=>{ o.prog=o.z; });
@@ -170,14 +171,18 @@ function update(dt){
     boosting=state==='race'&&boostDown&&nitro>0&&speed>maxSp*.2; if(boosting) nitro=Math.max(0,nitro-dt*.28/(1+.12*upg.tank));
     if(padOn&&(Math.abs(px)>1.02||state!=='race')){ padOn=false; if(state==='race') beep(200,.2,.08,'sawtooth'); }
     if(padOn) padT=1;
+    const hzz=(state==='race'&&seg.hz&&Math.abs(px-seg.hz.off)<.36)?seg.hz.t:null;
+    if(hzz!==curHz){ if(hzz){ const M={ice:'미끄러워!',oil:'기름이다!',mud:'진흙탕!',sand:'모래밭!',puddle:'첨벙!',lava:'앗, 뜨거워!'}; say(M[hzz]); shake=Math.max(shake,.2); if(hzz==='ice'||hzz==='oil') slideV=(Math.abs(steer)>.2?Math.sign(steer):(Math.random()<.5?-1:1))*.8; if(hzz==='lava'){ padOn=false; shake=.4; } beep(hzz==='lava'?150:260,.25,.09,'sawtooth'); } curHz=hzz; }
+    const slip=hzz==='ice'||hzz==='oil';
     let top=maxSp*Math.max(boosting?1.32:1,padOn?1.6:1,padT>0?1.3:1); if(padT>0) padT-=dt;
+    if(hzz){ top=Math.min(top,maxSp*({mud:.55,sand:.6,puddle:.72,lava:.5}[hzz]||9)); }
     const acc=(maxSp/(2.6/C.acc))*(boosting?2.4:padT>0?1.25:1);
     if(state==='fin'){ top=maxSp*.5; }
     const off=Math.abs(px)>1.02; if(off) top=Math.min(top,maxSp*.38);
     if(speed<top) speed=Math.min(top,speed+acc*dt); else speed=Math.max(top,speed-maxSp*(off?1.4:.9)*dt);
     const dx=dt*1.5*C.hd*Math.max(.35,Math.min(1,sp+.2));
-    px+=steer*dx; px-=dx*sp*seg.curve*.2*(state==='fin'?0:1);
-    if(Math.abs(s)<.1&&sp>.08) px-=px*dt*.8; /* 손을 떼면 조금씩 가운데로 */
+    px+=steer*dx*(slip?.3:1); if(slip){ slideV+=steer*dt*.9; slideV*=1-dt*.25; } else slideV*=Math.max(0,1-dt*3); px+=slideV*dt; px-=dx*sp*seg.curve*.2*(state==='fin'?0:1);
+    if(Math.abs(s)<.1&&sp>.08&&!slip) px-=px*dt*.8; /* 손을 떼면 조금씩 가운데로 */
     if(Math.abs(px)>1&&s*Math.sign(px)<=0) px-=Math.sign(px)*dt*(.6+2.2*(Math.abs(px)-1)); /* 길 밖이면 부드럽게 돌아옴 */
     px=Math.max(-1.5,Math.min(1.5,px));
     skyOff+=seg.curve*sp*dt*.045; hillOff+=seg.curve*sp*dt*.09;
@@ -232,7 +237,8 @@ function drawSeg(s,T,fog){
   quad(p1.x-p1.w-r1,p1.y,p1.x-p1.w,p1.y,p2.x-p2.w,p2.y,p2.x-p2.w-r2,p2.y,T.rum[lt]);
   quad(p1.x+p1.w+r1,p1.y,p1.x+p1.w,p1.y,p2.x+p2.w,p2.y,p2.x+p2.w+r2,p2.y,T.rum[lt]);
   quad(p1.x-p1.w,p1.y,p1.x+p1.w,p1.y,p2.x+p2.w,p2.y,p2.x-p2.w,p2.y,s.fin?(lt?'#fff':'#222'):T.road[lt]);
-  if(s.pad){ const c=s.padOff||0, w1=p1.w, w2=p2.w, a=((s.index||0)%2)?['#ffe14a','#ff6a14']:['#ff6a14','#ffe14a']; quad(p1.x+(c-.24)*w1,p1.y,p1.x+(c+.24)*w1,p1.y,p2.x+(c+.24)*w2,p2.y,p2.x+(c-.24)*w2,p2.y,a[0]); quad(p1.x+(c-.15)*w1,p1.y,p1.x+(c+.15)*w1,p1.y,p2.x+(c+.15)*w2,p2.y,p2.x+(c-.15)*w2,p2.y,a[1]); }
+  if(s.pad){ const c=s.padOff||0, w1=p1.w, w2=p2.w, a=((s.index||0)%2)?['#2fe07a','#eafff0']:['#eafff0','#2fe07a']; quad(p1.x+(c-.24)*w1,p1.y,p1.x+(c+.24)*w1,p1.y,p2.x+(c+.24)*w2,p2.y,p2.x+(c-.24)*w2,p2.y,a[0]); quad(p1.x+(c-.15)*w1,p1.y,p1.x+(c+.15)*w1,p1.y,p2.x+(c+.15)*w2,p2.y,p2.x+(c-.15)*w2,p2.y,a[1]); }
+  if(s.hz){ const c=s.hz.off, w1=p1.w, w2=p2.w, X=(k,t,w)=>t.x+(c+k)*w; const C0={ice:['#bfeaff','#eaf8ff'],oil:['#14101c','#3a2a5a'],mud:['#5a3d22','#7a5632'],sand:['#e6c070','#f4d98c'],puddle:['#3f9ad8','#8ad0f4'],lava:['#8c1010','#ff5a14']}[s.hz.t]; quad(X(-.3,p1,w1),p1.y,X(.3,p1,w1),p1.y,X(.3,p2,w2),p2.y,X(-.3,p2,w2),p2.y,C0[0]); if(((s.index||0)%2)===0) quad(X(-.2,p1,w1),p1.y,X(.2,p1,w1),p1.y,X(.2,p2,w2),p2.y,X(-.2,p2,w2),p2.y,C0[1]); }
   if(lt&&!s.fin){ for(let i=1;i<lanes;i++){ const lw1=p1.w*2/lanes*i-p1.w, lw2=p2.w*2/lanes*i-p2.w; quad(p1.x+lw1-l1/2,p1.y,p1.x+lw1+l1/2,p1.y,p2.x+lw2+l2/2,p2.y,p2.x+lw2-l2/2,p2.y,T.lane); } }
   if(fog>0){ g.globalAlpha=fog; g.fillStyle=T.fog; g.fillRect(0,p2.y,W,p1.y-p2.y); g.globalAlpha=1; }
 }
