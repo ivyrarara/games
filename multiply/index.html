@@ -995,7 +995,7 @@ function wkBody(c,X){
   if(c.type===35){const x0=24,x1=316,pc=(p,lo,hi)=>Math.min(hi,Math.max(lo,(x0+(x1-x0)*p/10)/340*100)).toFixed(1);
     return '<div class="nlw">'+T('u1','<div class="nlr nlt" style="left:'+pc(c.p1,30,70)+'%">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm</span></div>')+T('nl',numLineSVG(c.K,c.p1*100,c.p2*100,'cm'))+T('u2','<div class="nlr nlb" style="left:'+pc(c.p2,14,86)+'%">'+bx(2)+'<span>mm</span></div>')+'</div>';}
   if(c.type===41||c.type===46) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+(c.type===41?c.names[i]+': ':'')+t))).join('')+'</div><div class="sent"><span>'+c.lab+' (</span>'+bx(0)+'<span>)</span></div>';
-  if(c.type===45) return '<div class="t8box t23b">'+c.names.map((u,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+u))).join('')+'</div><div class="sent"><span>'+c.obj+'의 길이를 나타내기에 가장 알맞은 단위 (</span>'+bx(0)+'<span>)</span></div>';
+  if(c.type===45) return '<div class="t8box t23b">'+c.names.map((u,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+u))).join('')+'</div><div class="sent"><span>'+c.obj+' 길이에 알맞은 단위 (</span>'+bx(0)+'<span>)</span></div>';
   if(c.type===43) return '<div class="sent">'+T('qa','<span>'+c.q+'</span>')+'<span>=</span>'+bx(0)+'<span>'+c.u+'</span></div>';
   if(c.type===44) return '<div class="sent">'+T('qa','<span>'+c.A+' mm +</span>')+bx(0)+'<span>mm =</span>'+T('qb','<span>'+c.B+' cm</span>')+'</div>';
   if(c.type===21) return '<div class="t21"><div class="sent">'+T('n','<span>'+c.N+' m</span>')+'</div><div class="sent">'+T('l2','<span>=</span>')+bx(0)+T('l2b','<span>m + '+c.r+' m</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'<span>km</span>'+bx(2)+'<span>m</span></div></div>';
