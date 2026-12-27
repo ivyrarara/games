@@ -18,6 +18,9 @@ a,button{font-family:inherit;color:inherit}
 .pill:active{transform:translateY(2px)}
 #timeBox.lim{color:#ff8a80;font-variant-numeric:tabular-nums}
 #boost{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:min(26vmin,130px);height:min(26vmin,130px);border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffe27a,#ff8a00 60%,#c2410c);box-shadow:0 6px 0 #7c2d12,0 0 0 4px rgba(255,255,255,.55);font-size:min(11vmin,54px);display:none;align-items:center;justify-content:center;flex-direction:column;line-height:1;touch-action:none}
+#sl,#sr{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:min(21vmin,108px);height:min(21vmin,108px);border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ffffff,#cfd6ea 70%);box-shadow:0 6px 0 #6b7390,0 0 0 4px rgba(255,255,255,.5);font-size:min(10vmin,50px);color:#23304f;display:none;align-items:center;justify-content:center;touch-action:none;opacity:.92}
+#sl{left:max(18px,env(safe-area-inset-left))}#sr{left:calc(max(18px,env(safe-area-inset-left)) + min(21vmin,108px) + 14px)}
+#sl.on,#sr.on{display:flex}#sl.down,#sr.down{transform:translateY(4px);box-shadow:0 2px 0 #6b7390,0 0 0 4px #ffd21a}
 #boost small{font-size:.3em;color:#fff;text-shadow:0 1px 0 #000;margin-top:2px}
 #boost.on{display:flex}
 #boost:active,#boost.down{transform:translateY(4px);box-shadow:0 2px 0 #7c2d12,0 0 0 4px #fff}
@@ -41,12 +44,13 @@ a,button{font-family:inherit;color:inherit}
 .res{margin:6px 0;font-size:22px;line-height:1.5}.res b{font-size:30px;color:#e4572e}
 .up{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border-radius:14px;padding:6px 10px;margin:5px 0;border:2px solid #eadfbf}.up .ue{font-size:32px}.up .ut{flex:1;min-width:0}.up small{opacity:.65;font-size:12px}.pips{display:flex;gap:4px;margin-top:3px}.pips i{width:20px;height:9px;border-radius:5px;background:#e4dcc6}.pips i.f{background:#ff8a00}.ub{border:0;border-radius:12px;background:#2fb45a;color:#fff;font-size:15px;padding:10px 10px;min-width:104px;box-shadow:0 3px 0 #1a7a3a;cursor:pointer}.ub.off{background:#c9c5b8;box-shadow:0 3px 0 #a8a496}.medal{font-size:78px;line-height:1.1}
 .hint{font-size:14px;opacity:.7;margin-top:6px}
-@media (max-aspect-ratio:21/20){#boost{bottom:calc(16vh + 8px)}.card{padding:14px 14px}.chip{padding:8px 10px;font-size:16px}.chip .car{width:38px}}
+@media (max-aspect-ratio:21/20){#boost,#sl,#sr{bottom:calc(16vh + 8px)}.card{padding:14px 14px}.chip{padding:8px 10px;font-size:16px}.chip .car{width:38px}}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="hud"><a class="pill" href="../">🏠 처음</a><div id="timeBox" class="pill"></div><button class="pill" id="bSnd">🔊</button><button class="pill" id="bMenu">🏁</button></div>
+<button id="sl" type="button">◀</button><button id="sr" type="button">▶</button>
 <button id="boost" type="button">🚀<small>부스터</small></button>
 <div id="msg"></div>
 <div id="ov"></div>
@@ -112,25 +116,26 @@ const segAt=z=>segs[Math.floor((((z%trackLen)+trackLen)%trackLen)/segLen)];
 const wrapD=d=>{ d=((d%trackLen)+trackLen)%trackLen; return d>trackLen/2?d-trackLen:d; };
 /* ---------- 상태 ---------- */
 let upg={eng:0,tire:0,turbo:0,tank:0}, bestLap=0, mapPts=[], mapB=null, state='menu', player=null, opps=[], pz=0, speed=0, px=0, maxSp=7200, nitro=.3, boosting=false, lap=1, lapT=0, raceT=0, coins=0, shake=0, skyOff=0, hillOff=0, steer=0, cdT=0, cdLast=-1, finT=0, result=null, bounce=0, padT=0;
-const keys={}, ptr=new Map(); let boostDown=false;
+const keys={}, ptr=new Map(); let boostDown=false, btnL=false, btnR=false;
 function startRace(){
   build(cfg.track); const C0=CARS[cfg.car], U=getUp(cfg.car); upg=U; player=Object.assign({},C0,{hd:C0.hd*(1+.06*U.tire),acc:C0.acc*(1+.09*U.turbo)}); maxSp=7200*C0.top*(1+.03*U.eng);
   pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*U.tank); lap=1; lapT=0; raceT=0; coins=0; shake=0; steer=0; finT=0; result=null; padT=0;
   const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.86:.95; bestLap=0;
   opps=[]; for(let i=0;i<nOpp;i++){ const row=Math.floor((i+1)/2)+1; opps.push({z:row*480+(i%2?0:0),off:(i%2?.5:-.5),base:maxSp*(k-.06+Math.random()*.1),speed:0,col:OPP[i],lane:(i%2?.5:-.5),prog:0,laps:1,done:false,rank:0,w:.9+Math.random()*.2}); }
   opps.forEach(o=>{ o.prog=o.z; });
-  state='count'; cdT=3.2; cdLast=-1; $('boost').classList.add('on'); closeOv(); sndInit();
+  state='count'; cdT=3.2; cdLast=-1; $('boost').classList.add('on'); $('sl').classList.add('on'); $('sr').classList.add('on'); closeOv(); sndInit();
 }
 /* ---------- 입력 ---------- */
-cv.addEventListener('pointerdown',e=>{ ptr.set(e.pointerId,e.clientX); sndInit(); });
+cv.addEventListener('pointerdown',e=>{ sndInit(); });
 addEventListener('pointermove',e=>{ if(ptr.has(e.pointerId)) ptr.set(e.pointerId,e.clientX); });
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>ptr.delete(e.pointerId)));
 addEventListener('keydown',e=>{ keys[e.key]=1; if(e.key===' ')boostDown=true; });
 addEventListener('keyup',e=>{ keys[e.key]=0; if(e.key===' ')boostDown=false; });
 const bb=$('boost');
+for(const [id,fn] of [['sl',v=>btnL=v],['sr',v=>btnR=v]]){ const b=$(id); b.addEventListener('pointerdown',e=>{ e.preventDefault(); fn(true); b.classList.add('down'); b.setPointerCapture(e.pointerId); sndInit(); }); ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{ fn(false); b.classList.remove('down'); })); }
 bb.addEventListener('pointerdown',e=>{ e.stopPropagation(); boostDown=true; bb.classList.add('down'); bb.setPointerCapture(e.pointerId); });
 ['pointerup','pointercancel'].forEach(t=>bb.addEventListener(t,()=>{ boostDown=false; bb.classList.remove('down'); }));
-function inputSteer(){ let s=0; if(keys.ArrowLeft||keys.a)s-=1; if(keys.ArrowRight||keys.d)s+=1; for(const x of ptr.values()) s+=x<W/2?-1:1; return Math.max(-1,Math.min(1,s)); }
+function inputSteer(){ let s=0; if(keys.ArrowLeft||keys.a)s-=1; if(keys.ArrowRight||keys.d)s+=1; s+=(btnL?-1:0)+(btnR?1:0); return Math.max(-1,Math.min(1,s)); }
 /* ---------- 소리 ---------- */
 let AC=null, eng=null, engG=null, sndOn=LS.get('race.snd',true);
 function sndInit(){ try{ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); eng=AC.createOscillator(); engG=AC.createGain(); eng.type='sawtooth'; eng.frequency.value=60; engG.gain.value=0; const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=500; eng.connect(f); f.connect(engG); engG.connect(AC.destination); eng.start(); } if(AC.state==='suspended')AC.resume(); }catch(e){} }
@@ -285,12 +290,10 @@ function cockpit(){
   g.fillStyle='rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(cx-W*.2,H+ch); g.lineTo(cx-W*.075,H-ch*.95); g.lineTo(cx-W*.05,H-ch*.95); g.lineTo(cx-W*.13,H+ch); g.fill();
   /* 대시보드: 가운데만, 양끝은 둥글게 낮아짐 */
   const gx0=Math.min(ch*1.5,W*.3), gr1=Math.min(ch*.36,W*.11), hw=gx0+gr1*1.45, dt=H-ch*.7, dg=g.createLinearGradient(0,dt,0,H); dg.addColorStop(0,'#2b2b36'); dg.addColorStop(1,'#111118');
-  const sy=H-ch*.3, ex=cx-hw-ch*.85;
-  const dp=()=>{ g.beginPath(); g.moveTo(0,H+4); g.lineTo(0,sy+ch*.04); g.quadraticCurveTo(ex*.5,sy-ch*.02,ex,sy-ch*.02);
-    g.bezierCurveTo(ex+ch*.55,sy-ch*.02,cx-hw-ch*.15,dt+ch*.3,cx-hw*.6,dt); g.lineTo(cx+hw*.6,dt);
-    g.bezierCurveTo(cx+hw+ch*.15,dt+ch*.3,W-ex-ch*.55,sy-ch*.02,W-ex,sy-ch*.02); g.quadraticCurveTo(W-ex*.5,sy-ch*.02,W,sy+ch*.04); g.lineTo(W,H+4); g.closePath(); };
-  dp(); g.fillStyle=dg; g.fill(); g.strokeStyle='rgba(255,255,255,.2)'; g.lineWidth=3; g.stroke();
-  g.save(); dp(); g.clip(); g.strokeStyle=C.col; g.lineWidth=ch*.05; g.beginPath(); g.moveTo(0,sy+ch*.14); g.quadraticCurveTo(ex*.5,sy+ch*.08,ex,sy+ch*.08); g.bezierCurveTo(ex+ch*.55,sy+ch*.08,cx-hw-ch*.15,dt+ch*.38,cx-hw*.6,dt+ch*.08); g.lineTo(cx+hw*.6,dt+ch*.08); g.bezierCurveTo(cx+hw+ch*.15,dt+ch*.38,W-ex-ch*.55,sy+ch*.08,W-ex,sy+ch*.08); g.quadraticCurveTo(W-ex*.5,sy+ch*.08,W,sy+ch*.14); g.stroke(); g.restore();
+  const L=cx-hw, R=cx+hw, rc=ch*.34;
+  const dp=()=>{ g.beginPath(); g.moveTo(L-ch*.55,H+4); g.bezierCurveTo(L-ch*.18,H-ch*.04,L-ch*.02,H-ch*.3,L,dt+rc); g.quadraticCurveTo(L+ch*.01,dt,L+rc*1.1,dt); g.lineTo(R-rc*1.1,dt); g.quadraticCurveTo(R-ch*.01,dt,R,dt+rc); g.bezierCurveTo(R+ch*.02,H-ch*.3,R+ch*.18,H-ch*.04,R+ch*.55,H+4); g.closePath(); };
+  dp(); g.fillStyle=dg; g.fill(); g.strokeStyle='rgba(255,255,255,.22)'; g.lineWidth=3; g.stroke();
+  g.save(); dp(); g.clip(); g.fillStyle=C.col; g.fillRect(L-ch,dt+ch*.15,hw*2+ch*2,ch*.05); g.fillStyle='rgba(255,255,255,.08)'; g.fillRect(L-ch,dt+ch*.02,hw*2+ch*2,ch*.05); g.restore();
   /* 계기판 */
   const gx=Math.min(ch*1.5,W*.3), gr0=Math.min(ch*.36,W*.11), gy=H-gr0*1.18;
   const gauge=(x,v,lab,col)=>{ g.fillStyle='#0b0b12'; g.beginPath(); g.arc(x,gy,gr0,0,7); g.fill(); g.strokeStyle='#4a4a5a'; g.lineWidth=3; g.stroke(); for(let i=0;i<=8;i++){ const a=(-210+i*30)*Math.PI/180; g.strokeStyle=i>=7?'#ff4a3a':'#cfd3e8'; g.lineWidth=2; g.beginPath(); g.moveTo(x+Math.cos(a)*gr0*.74,gy+Math.sin(a)*gr0*.74); g.lineTo(x+Math.cos(a)*gr0*.9,gy+Math.sin(a)*gr0*.9); g.stroke(); }
@@ -346,7 +349,7 @@ function garage(){
 /* ---------- 메뉴 ---------- */
 function closeOv(){ $('ov').classList.remove('on'); }
 function menu(){
-  state='menu'; $('boost').classList.remove('on'); boosting=false; if(engG) engG.gain.value=0; player=null; opps=[]; build(cfg.track);
+  state='menu'; $('boost').classList.remove('on'); $('sl').classList.remove('on'); $('sr').classList.remove('on'); btnL=btnR=false; boosting=false; if(engG) engG.gain.value=0; player=null; opps=[]; build(cfg.track);
   const best=LS.get(bestKey(),0);
   $('ov').innerHTML=`<div class="card"><h1>🏎️ 카레이싱</h1><h2>차를 고르세요</h2><div class="chips">${CARS.map((c,i)=>`<button class="chip${cfg.car===i?' on':''}" data-car="${i}"><span class="car" style="background:${c.col}"></span><span>${c.n}${Object.values(getUp(i)).reduce((a,b)=>a+b,0)?' <small style="display:inline">Lv.'+Object.values(getUp(i)).reduce((a,b)=>a+b,0)+'</small>':''}<small>${c.d}</small></span></button>`).join('')}</div><h2>코스</h2><div class="chips">${TRACKS.map((t,i)=>`<button class="chip${cfg.track===i?' on':''}" data-tr="${i}">${t.e} ${t.n}</button>`).join('')}</div><h2>모드</h2><div class="chips"><button class="chip${cfg.mode==='cpu'?' on':''}" data-md="cpu">🤖 컴퓨터와 레이싱</button><button class="chip${cfg.mode==='solo'?' on':''}" data-md="solo">⏱️ 혼자 기록 레이싱</button></div>${cfg.mode==='cpu'?`<h2>난이도</h2><div class="chips"><button class="chip${cfg.easy?' on':''}" data-ez="1">🐢 쉬움</button><button class="chip${!cfg.easy?' on':''}" data-ez="0">🐇 보통</button></div>`:''}<button class="go" id="go">🏁 출발!</button><button class="go alt" id="gar" type="button">🔧 정비소 (부품 ${Object.values(inv).reduce((a,b)=>a+b,0)}개)</button><div class="hint">화면 왼쪽을 누르면 왼쪽, 오른쪽을 누르면 오른쪽으로 가요. 🚀 부스터는 코인을 모으면 차올라요.${best?'<br>이 코스 최고 기록 '+fmt(best):''}</div><a class="go alt" href="../">🏠 처음으로</a></div>`;
   $('ov').classList.add('on');
