@@ -285,9 +285,12 @@ function cockpit(){
   g.fillStyle='rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(cx-W*.2,H+ch); g.lineTo(cx-W*.075,H-ch*.95); g.lineTo(cx-W*.05,H-ch*.95); g.lineTo(cx-W*.13,H+ch); g.fill();
   /* 대시보드: 가운데만, 양끝은 둥글게 낮아짐 */
   const gx0=Math.min(ch*1.5,W*.3), gr1=Math.min(ch*.36,W*.11), hw=gx0+gr1*1.45, dt=H-ch*.7, dg=g.createLinearGradient(0,dt,0,H); dg.addColorStop(0,'#2b2b36'); dg.addColorStop(1,'#111118');
-  const dp=()=>{ g.beginPath(); g.moveTo(cx-hw-ch*.5,H+4); g.quadraticCurveTo(cx-hw-ch*.1,H-ch*.1,cx-hw,dt+ch*.2); g.quadraticCurveTo(cx-hw*.8,dt,cx-hw*.5,dt); g.lineTo(cx+hw*.5,dt); g.quadraticCurveTo(cx+hw*.8,dt,cx+hw,dt+ch*.2); g.quadraticCurveTo(cx+hw+ch*.1,H-ch*.1,cx+hw+ch*.5,H+4); g.closePath(); };
-  dp(); g.fillStyle=dg; g.fill(); g.strokeStyle='rgba(255,255,255,.18)'; g.lineWidth=3; g.stroke();
-  g.save(); dp(); g.clip(); g.fillStyle=C.col; g.fillRect(0,dt+ch*.14,W,ch*.05); g.restore();
+  const sy=H-ch*.3, ex=cx-hw-ch*.85;
+  const dp=()=>{ g.beginPath(); g.moveTo(0,H+4); g.lineTo(0,sy+ch*.04); g.quadraticCurveTo(ex*.5,sy-ch*.02,ex,sy-ch*.02);
+    g.bezierCurveTo(ex+ch*.55,sy-ch*.02,cx-hw-ch*.15,dt+ch*.3,cx-hw*.6,dt); g.lineTo(cx+hw*.6,dt);
+    g.bezierCurveTo(cx+hw+ch*.15,dt+ch*.3,W-ex-ch*.55,sy-ch*.02,W-ex,sy-ch*.02); g.quadraticCurveTo(W-ex*.5,sy-ch*.02,W,sy+ch*.04); g.lineTo(W,H+4); g.closePath(); };
+  dp(); g.fillStyle=dg; g.fill(); g.strokeStyle='rgba(255,255,255,.2)'; g.lineWidth=3; g.stroke();
+  g.save(); dp(); g.clip(); g.strokeStyle=C.col; g.lineWidth=ch*.05; g.beginPath(); g.moveTo(0,sy+ch*.14); g.quadraticCurveTo(ex*.5,sy+ch*.08,ex,sy+ch*.08); g.bezierCurveTo(ex+ch*.55,sy+ch*.08,cx-hw-ch*.15,dt+ch*.38,cx-hw*.6,dt+ch*.08); g.lineTo(cx+hw*.6,dt+ch*.08); g.bezierCurveTo(cx+hw+ch*.15,dt+ch*.38,W-ex-ch*.55,sy+ch*.08,W-ex,sy+ch*.08); g.quadraticCurveTo(W-ex*.5,sy+ch*.08,W,sy+ch*.14); g.stroke(); g.restore();
   /* 계기판 */
   const gx=Math.min(ch*1.5,W*.3), gr0=Math.min(ch*.36,W*.11), gy=H-gr0*1.18;
   const gauge=(x,v,lab,col)=>{ g.fillStyle='#0b0b12'; g.beginPath(); g.arc(x,gy,gr0,0,7); g.fill(); g.strokeStyle='#4a4a5a'; g.lineWidth=3; g.stroke(); for(let i=0;i<=8;i++){ const a=(-210+i*30)*Math.PI/180; g.strokeStyle=i>=7?'#ff4a3a':'#cfd3e8'; g.lineWidth=2; g.beginPath(); g.moveTo(x+Math.cos(a)*gr0*.74,gy+Math.sin(a)*gr0*.74); g.lineTo(x+Math.cos(a)*gr0*.9,gy+Math.sin(a)*gr0*.9); g.stroke(); }
