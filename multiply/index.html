@@ -742,7 +742,7 @@ function genWk(type,rnd){
       if(type===43){ const k1=ri(2,9),k2=ri(2,9)*1,k3=ri(11,19); if(k2===10||k2===k3) continue; return {type:43,rows:[['cm',k1],['mm',k2*10],['mm',k3*10]],blanks:[k1*10,k2,k3]}; }
       if(type===44){ const B=ri(2,9),A=ri(5,10*B-5); if(A%10===0) continue; return {type:44,A,B,blanks:[10*B-A]}; }
       if(type===45){
-        const P=[['클립 짧은 쪽',1],['지우개 두께',1],['연필 길이',2],['교실 긴 쪽 길이',3],['동전 두께',1],['책상 높이',2],['쌀알 길이',1],['공책 긴 쪽 길이',2],['복도 길이',3],['풀 길이',2]],q=P[ri(0,P.length-1)];
+        const P=[['클립 짧은 쪽',1],['지우개 두께',1],['연필 길이',2],['집 높이',3],['동전 두께',1],['책상 높이',2],['쌀알 길이',1],['공책 긴 쪽 길이',2],['자전거 높이',2],['풀 길이',2]],q=P[ri(0,P.length-1)];
         return {type:45,obj:q[0],names:['mm','cm','m'],blanks:[q[1]]};
       }
       if(type===46){
@@ -1028,16 +1028,16 @@ function objSVG(n){
   if(n==='클립 짧은 쪽') b='<g fill="none" stroke="#8a97a6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M60,38 H170 A13,13 0 0 1 170,64 H80 A7,7 0 0 1 80,50 H150"/><path d="M60,38 A12,12 0 0 0 60,62 H105"/></g>'+vb(205,38,64)+vb(215,38,64).replace(/<g /,'<g opacity="0" ');
   else if(n==='지우개 두께') b='<rect x="50" y="42" width="150" height="26" rx="5" fill="#f4a6b8" stroke="#c06078" stroke-width="2"/><rect x="50" y="42" width="55" height="26" rx="5" fill="#fff" stroke="#c06078" stroke-width="2"/><text x="124" y="60" font-size="11" fill="#7a3b4c" font-weight="700">ERASER</text>'+vb(225,42,68);
   else if(n==='연필 길이') b='<polygon points="30,60 52,48 52,72" fill="#f2cf9a" stroke="#8a6a3a" stroke-width="1.5"/><polygon points="30,60 38,56 38,64" fill="#333"/><rect x="52" y="48" width="170" height="24" fill="#f5c518" stroke="#9a7a00" stroke-width="1.5"/><line x1="52" x2="222" y1="60" y2="60" stroke="#c99a00"/><rect x="222" y="48" width="14" height="24" fill="#c9ccd2" stroke="#7a7f88"/><rect x="236" y="48" width="14" height="24" rx="5" fill="#f4a6b8" stroke="#c06078"/>'+hb(30,250,92);
-  else if(n==='교실 긴 쪽 길이') b='<rect x="20" y="14" width="220" height="80" fill="#fbf5e1" stroke="#8a6a3a" stroke-width="3"/>'+[0,1,2,3,4].map(i=>[0,1].map(j=>`<rect x="${40+i*40}" y="${34+j*30}" width="26" height="16" fill="#d8b98a" stroke="#8a6a3a"/>`).join('')).join('')+'<rect x="20" y="14" width="40" height="8" fill="#2f6b3f"/>'+hb(20,240,108);
+  else if(n==='집 높이') b='<polygon points="30,50 100,10 170,50" fill="#c2543a" stroke="#7a2e1c" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="50" width="120" height="70" fill="#f3e2b8" stroke="#8a6a3a" stroke-width="3"/><rect x="85" y="75" width="30" height="45" fill="#8a5a2e" stroke="#5a3b1a" stroke-width="2"/><rect x="52" y="64" width="24" height="22" fill="#a9d4f0" stroke="#3d5c8a" stroke-width="2"/><rect x="124" y="64" width="24" height="22" fill="#a9d4f0" stroke="#3d5c8a" stroke-width="2"/><rect x="132" y="18" width="14" height="26" fill="#9a6a4a" stroke="#5a3b1a" stroke-width="2"/>'+vb(200,10,120);
   else if(n==='동전 두께') b='<ellipse cx="120" cy="52" rx="62" ry="17" fill="#e0b640" stroke="#9a7a1a" stroke-width="2"/><path d="M58,52 v14 a62,17 0 0 0 124,0 v-14" fill="#caa02c" stroke="#9a7a1a" stroke-width="2"/><ellipse cx="120" cy="52" rx="48" ry="12" fill="none" stroke="#9a7a1a"/>'+vb(206,52,66);
   else if(n==='책상 높이') b='<rect x="50" y="28" width="150" height="9" rx="2" fill="#d8b98a" stroke="#8a6a3a" stroke-width="2"/><rect x="60" y="37" width="7" height="60" fill="#9aa4ae"/><rect x="183" y="37" width="7" height="60" fill="#9aa4ae"/>'+vb(222,28,97);
   else if(n==='쌀알 길이') b='<ellipse cx="130" cy="58" rx="40" ry="15" fill="#fffdf0" stroke="#b8a878" stroke-width="2"/><path d="M100,56 q30,-8 60,0" fill="none" stroke="#e0d6b0" stroke-width="1.5"/>'+hb(90,170,88);
   else if(n==='공책 긴 쪽 길이') b='<rect x="85" y="10" width="90" height="100" rx="5" fill="#fff" stroke="#4a86c8" stroke-width="3"/><rect x="85" y="10" width="90" height="16" rx="5" fill="#4a86c8"/>'+[0,1,2,3,4,5].map(i=>`<line x1="97" x2="163" y1="${40+i*11}" y2="${40+i*11}" stroke="#bcd3ee" stroke-width="2"/>`).join('')+vb(200,10,110);
-  else if(n==='복도 길이') b='<rect x="12" y="34" width="236" height="44" fill="#eee6cf" stroke="#8a6a3a" stroke-width="3"/>'+[0,1,2,3,4].map(i=>`<rect x="${28+i*44}" y="20" width="22" height="14" fill="#7a9ccf" stroke="#3d5c8a"/>`).join('')+hb(12,248,98);
+  else if(n==='자전거 높이') b='<g fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="92" r="26"/><circle cx="160" cy="92" r="26"/></g><g fill="none" stroke="#2f6bd0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M60,92 L90,92 L116,50 L146,50 L160,92 M90,92 L78,50 L116,50 M146,50 L140,30"/></g><path d="M130,26 L152,26" stroke="#333" stroke-width="6" stroke-linecap="round"/><path d="M68,44 L92,44" stroke="#333" stroke-width="7" stroke-linecap="round"/><circle cx="90" cy="92" r="5" fill="#333"/>'+vb(200,26,118);
   else if(n==='풀 길이') b='<rect x="40" y="38" width="140" height="30" rx="6" fill="#4a9ad8" stroke="#245a8a" stroke-width="2"/><rect x="40" y="38" width="46" height="30" rx="6" fill="#fff" stroke="#245a8a" stroke-width="2"/><text x="104" y="58" font-size="13" fill="#fff" font-weight="700">GLUE</text><rect x="180" y="43" width="40" height="20" rx="4" fill="#d93025" stroke="#8a1a12" stroke-width="2"/>'+hb(40,220,88);
   else if(n==='콩 한 알') b='<ellipse cx="130" cy="58" rx="40" ry="26" fill="#9c6b3d" stroke="#5a3b1a" stroke-width="2"/><path d="M96,58 q34,-14 68,0" fill="none" stroke="#5a3b1a"/>'+hb(90,170,96);
-  const VB={'클립 짧은 쪽':'45 26 185 50','지우개 두께':'40 32 200 44','연필 길이':'22 40 236 64','교실 긴 쪽 길이':'10 8 240 108','동전 두께':'45 30 180 50','책상 높이':'40 18 200 90','쌀알 길이':'80 28 110 78','공책 긴 쪽 길이':'75 4 140 112','복도 길이':'5 14 250 92','풀 길이':'30 30 200 66','콩 한 알':'80 28 110 78'};
-  const SZ={'클립 짧은 쪽':'width:78px','지우개 두께':'width:133px','연필 길이':'width:315px','교실 긴 쪽 길이':'width:300px','동전 두께':'width:70px','책상 높이':'height:130px','쌀알 길이':'width:60px','공책 긴 쪽 길이':'height:170px','복도 길이':'width:340px','풀 길이':'width:178px','콩 한 알':'width:60px'};   /* 실제 크기 비율에 가깝게: 클립 < 지우개 < 풀 < 연필 */
+  const VB={'클립 짧은 쪽':'45 26 185 50','지우개 두께':'40 32 200 44','연필 길이':'22 40 236 64','집 높이':'20 4 200 124','동전 두께':'45 30 180 50','책상 높이':'40 18 200 90','쌀알 길이':'80 28 110 78','공책 긴 쪽 길이':'75 4 140 112','자전거 높이':'25 14 200 112','풀 길이':'30 30 200 66','콩 한 알':'80 28 110 78'};
+  const SZ={'클립 짧은 쪽':'width:78px','지우개 두께':'width:133px','연필 길이':'width:315px','집 높이':'height:150px','동전 두께':'width:70px','책상 높이':'height:130px','쌀알 길이':'width:60px','공책 긴 쪽 길이':'height:170px','자전거 높이':'width:200px','풀 길이':'width:178px','콩 한 알':'width:60px'};   /* 실제 크기 비율에 가깝게: 클립 < 지우개 < 풀 < 연필 */
   return '<svg class="oimg" style="'+(SZ[n]||'')+';max-height:none;max-width:84vw" viewBox="'+(VB[n]||'0 0 260 120')+'">'+b+'</svg>';
 }
 function wkBody(c,X){
@@ -1274,7 +1274,7 @@ EX[44]={ex:{type:44,A:15,B:3,blanks:[15]},steps:[
 EX[45]={ex:{type:45,obj:'콩 한 알',names:['mm','cm','m'],blanks:[1]},steps:[
    {hl:['s1'],cap:"아주 짧은 길이는 <b>mm</b> 로 나타내요<br>(손톱 두께, 콩, 클립 폭…)",bub:"짧으면 mm"},
    {hl:['s2'],cap:"연필, 공책 같은 건 <b>cm</b>",bub:"연필 = cm"},
-   {hl:['s3','b0'],vals:{0:1},cap:"교실, 운동장은 <b>m</b><br>콩 한 알은 <b>mm</b>",bub:"콩 = mm"}]};
+   {hl:['s3','b0'],vals:{0:1},cap:"집, 운동장은 <b>m</b><br>콩 한 알은 <b>mm</b>",bub:"콩 = mm"}]};
 EX[31]={ex:{type:31,N:75,r:5,blanks:[70,7,5]},steps:[
    {hl:['n'],cap:"<b>10 mm = 1 cm</b> 예요<br>75 mm 에서 10 mm 씩 묶어 봐요",bub:"10 mm = 1 cm"},
    {hl:['l2','l2b','b0'],vals:{0:70},cap:"75 mm 를 <b>70 mm</b> 와 <b>5 mm</b> 로 나눠요",bub:"75 = 70 + 5"},
