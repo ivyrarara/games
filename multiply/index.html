@@ -742,7 +742,7 @@ function genWk(type,rnd){
       if(type===43){ const k1=ri(2,9),k2=ri(2,9)*1,k3=ri(11,19); if(k2===10||k2===k3) continue; return {type:43,rows:[['cm',k1],['mm',k2*10],['mm',k3*10]],blanks:[k1*10,k2,k3]}; }
       if(type===44){ const B=ri(2,9),A=ri(5,10*B-5); if(A%10===0) continue; return {type:44,A,B,blanks:[10*B-A]}; }
       if(type===45){
-        const P=[['클립 짧은 쪽',1],['지우개 두께',1],['연필 길이',2],['집 높이',3],['동전 두께',1],['책상 높이',2],['쌀알 길이',1],['공책 긴 쪽 길이',2],['자전거 높이',2],['풀 길이',2]],q=P[ri(0,P.length-1)];
+        const P=[['클립 짧은 쪽',1],['지우개 두께',1],['연필 길이',2],['집 높이',3],['동전 두께',1],['책상 높이',2],['쌀알 길이',1],['공책 긴 쪽 길이',2],['자전거 높이',2],['AA건전지 길이',2]],q=P[ri(0,P.length-1)];
         return {type:45,obj:q[0],names:['mm','cm','m'],blanks:[q[1]]};
       }
       if(type===46){
@@ -1034,10 +1034,10 @@ function objSVG(n){
   else if(n==='쌀알 길이') b='<ellipse cx="130" cy="58" rx="40" ry="15" fill="#fffdf0" stroke="#b8a878" stroke-width="2"/><path d="M100,56 q30,-8 60,0" fill="none" stroke="#e0d6b0" stroke-width="1.5"/>'+hb(90,170,88);
   else if(n==='공책 긴 쪽 길이') b='<rect x="85" y="10" width="90" height="100" rx="5" fill="#fff" stroke="#4a86c8" stroke-width="3"/><rect x="85" y="10" width="90" height="16" rx="5" fill="#4a86c8"/>'+[0,1,2,3,4,5].map(i=>`<line x1="97" x2="163" y1="${40+i*11}" y2="${40+i*11}" stroke="#bcd3ee" stroke-width="2"/>`).join('')+vb(200,10,110);
   else if(n==='자전거 높이') b='<g fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="92" r="26"/><circle cx="160" cy="92" r="26"/></g><g fill="none" stroke="#2f6bd0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M60,92 L90,92 L116,50 L146,50 L160,92 M90,92 L78,50 L116,50 M146,50 L140,30"/></g><path d="M130,26 L152,26" stroke="#333" stroke-width="6" stroke-linecap="round"/><path d="M68,44 L92,44" stroke="#333" stroke-width="7" stroke-linecap="round"/><circle cx="90" cy="92" r="5" fill="#333"/>'+vb(200,26,118);
-  else if(n==='풀 길이') b='<rect x="40" y="38" width="140" height="30" rx="6" fill="#4a9ad8" stroke="#245a8a" stroke-width="2"/><rect x="40" y="38" width="46" height="30" rx="6" fill="#fff" stroke="#245a8a" stroke-width="2"/><text x="104" y="58" font-size="13" fill="#fff" font-weight="700">GLUE</text><rect x="180" y="43" width="40" height="20" rx="4" fill="#d93025" stroke="#8a1a12" stroke-width="2"/>'+hb(40,220,88);
+  else if(n==='AA건전지 길이') b='<rect x="40" y="38" width="160" height="30" rx="4" fill="#1f1f1f" stroke="#000" stroke-width="2"/><rect x="40" y="38" width="100" height="30" rx="4" fill="#e0a82e"/><rect x="200" y="46" width="10" height="14" rx="2" fill="#c9ccd2" stroke="#7a7f88" stroke-width="2"/><text x="150" y="59" font-size="14" font-weight="800" fill="#e0a82e">AA</text>'+hb(40,210,84);
   else if(n==='콩 한 알') b='<ellipse cx="130" cy="58" rx="40" ry="26" fill="#9c6b3d" stroke="#5a3b1a" stroke-width="2"/><path d="M96,58 q34,-14 68,0" fill="none" stroke="#5a3b1a"/>'+hb(90,170,96);
-  const VB={'클립 짧은 쪽':'45 26 185 50','지우개 두께':'40 32 200 44','연필 길이':'22 40 236 64','집 높이':'20 4 200 124','동전 두께':'45 30 180 50','책상 높이':'40 18 200 90','쌀알 길이':'80 28 110 78','공책 긴 쪽 길이':'75 4 140 112','자전거 높이':'25 14 200 112','풀 길이':'30 30 200 66','콩 한 알':'80 28 110 78'};
-  const SZ={'클립 짧은 쪽':'width:78px','지우개 두께':'width:133px','연필 길이':'width:315px','집 높이':'height:150px','동전 두께':'width:70px','책상 높이':'height:130px','쌀알 길이':'width:60px','공책 긴 쪽 길이':'height:170px','자전거 높이':'width:200px','풀 길이':'width:178px','콩 한 알':'width:60px'};   /* 실제 크기 비율에 가깝게: 클립 < 지우개 < 풀 < 연필 */
+  const VB={'클립 짧은 쪽':'45 26 185 50','지우개 두께':'40 32 200 44','연필 길이':'22 40 236 64','집 높이':'20 4 200 124','동전 두께':'45 30 180 50','책상 높이':'40 18 200 90','쌀알 길이':'80 28 110 78','공책 긴 쪽 길이':'75 4 140 112','자전거 높이':'25 14 200 112','AA건전지 길이':'30 30 190 66','콩 한 알':'80 28 110 78'};
+  const SZ={'클립 짧은 쪽':'width:78px','지우개 두께':'width:133px','연필 길이':'width:315px','집 높이':'height:150px','동전 두께':'width:70px','책상 높이':'height:130px','쌀알 길이':'width:60px','공책 긴 쪽 길이':'height:170px','자전거 높이':'width:200px','AA건전지 길이':'width:100px','콩 한 알':'width:60px'};   /* 실제 크기 비율에 가깝게: 클립 < 지우개 < 풀 < 연필 */
   return '<svg class="oimg" style="'+(SZ[n]||'')+';max-height:none;max-width:84vw" viewBox="'+(VB[n]||'0 0 260 120')+'">'+b+'</svg>';
 }
 function wkBody(c,X){
