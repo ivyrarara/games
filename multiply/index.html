@@ -967,6 +967,27 @@ function mmRulerSVG(L){
   for(let i=0;i<=n*10;i++){ const x=x0+i*sc/10,h=i%10===0?14:i%5===0?10:6; s+='<line x1="'+x.toFixed(2)+'" x2="'+x.toFixed(2)+'" y1="'+top+'" y2="'+(top+h)+'" stroke="#555" stroke-width="'+(i%10===0?1.6:1)+'"/>'; if(i%10===0) s+='<text x="'+x.toFixed(2)+'" y="'+(top+28)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#333">'+(i/10)+'</text>'; }
   return s+'</svg>';
 }
+function mmDragSVG(c){
+  const L=c.L,n=Math.max(5,Math.ceil(L/10)+1),sc=Math.min(28,300/(n+4)),x0=14,xo=x0+sc,W=x0*2+(n+5)*sc,xe=xo+L/10*sc,top=40,H=132,dx0=xo-x0;
+  if(c.rdx==null){ c.rdx=dx0+sc*(1.2+(L%3)*.4); c.rdy=40; }
+  const ok=Math.abs(c.rdx-dx0)<.5&&c.rdy<1, cols=['#e8a33d','#6aa84f','#4a86c8','#c2543a'],col=cols[L%4];
+  let s='<svg class="mmr mmd" viewBox="0 0 '+W.toFixed(0)+' '+H+'" data-w="'+W.toFixed(1)+'" data-dx0="'+dx0.toFixed(2)+'" style="touch-action:none"><rect x="'+xo.toFixed(1)+'" y="8" width="'+(xe-xo).toFixed(1)+'" height="22" rx="6" fill="'+col+'" stroke="#444" stroke-width="1.5"/>';
+  s+='<g id="rgrp" data-drag="1" transform="translate('+c.rdx.toFixed(2)+' '+c.rdy.toFixed(2)+')" style="cursor:grab"><rect x="'+(x0-8)+'" y="'+(top-4)+'" width="'+(n*sc+16).toFixed(1)+'" height="44" rx="5" fill="'+(ok?'#e1f5d8':'#f6e7b8')+'" stroke="'+(ok?'#2f8f4e':'#9a6b2b')+'" stroke-width="2"/>';
+  for(let i=0;i<=n*10;i++){ const x=x0+i*sc/10,h=i%10===0?14:i%5===0?10:6; s+='<line x1="'+x.toFixed(2)+'" x2="'+x.toFixed(2)+'" y1="'+top+'" y2="'+(top+h)+'" stroke="#555" stroke-width="'+(i%10===0?1.6:1)+'"/>'; if(i%10===0) s+='<text x="'+x.toFixed(2)+'" y="'+(top+29)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#333">'+(i/10)+'</text>'; }
+  s+='</g>';
+  s+='<g stroke="#d93025" stroke-width="1.3" stroke-dasharray="3 2" opacity=".75" pointer-events="none"><line x1="'+xo.toFixed(1)+'" x2="'+xo.toFixed(1)+'" y1="30" y2="'+(H-14)+'"/><line x1="'+xe.toFixed(1)+'" x2="'+xe.toFixed(1)+'" y1="30" y2="'+(H-14)+'"/></g>';
+  s+='<text x="'+(W/2).toFixed(0)+'" y="'+(H-2)+'" text-anchor="middle" font-size="11" fill="#777" pointer-events="none">자를 끌어서 물건 왼쪽 끝에 0을 맞춰 보세요 ↔</text>';
+  return s+'</svg>';
+}
+let rDrag=null;
+function bindRuler(){
+  const g=document.getElementById('rgrp'); if(!g||!cur||cur.type!==33||phase!=='ask') return;
+  const svg=g.ownerSVGElement, W=+svg.dataset.w, dx0=+svg.dataset.dx0, put=()=>g.setAttribute('transform','translate('+cur.rdx.toFixed(2)+' '+cur.rdy.toFixed(2)+')');
+  g.addEventListener('pointerdown',e=>{ e.preventDefault(); try{g.setPointerCapture(e.pointerId);}catch(_){} const r=svg.getBoundingClientRect(); rDrag={x:e.clientX,y:e.clientY,dx:cur.rdx,dy:cur.rdy,k:W/r.width}; });
+  g.addEventListener('pointermove',e=>{ if(!rDrag) return; cur.rdx=Math.max(-30,Math.min(W-30,rDrag.dx+(e.clientX-rDrag.x)*rDrag.k)); cur.rdy=Math.max(0,Math.min(44,rDrag.dy+(e.clientY-rDrag.y)*rDrag.k)); put(); });
+  const up=()=>{ if(!rDrag) return; rDrag=null; if(Math.abs(cur.rdx-dx0)<5&&cur.rdy<10){ cur.rdx=dx0; cur.rdy=0; put(); const r0=g.firstElementChild; r0.setAttribute('fill','#e1f5d8'); r0.setAttribute('stroke','#2f8f4e'); } else { const r0=g.firstElementChild; r0.setAttribute('fill','#f6e7b8'); r0.setAttribute('stroke','#9a6b2b'); } };
+  g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up);
+}
 function objSVG(n){
   const R='#d93025', hb=(x1,x2,y)=>`<g stroke="${R}" stroke-width="2.2"><line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}"/><line x1="${x1}" x2="${x1}" y1="${y-6}" y2="${y+6}"/><line x1="${x2}" x2="${x2}" y1="${y-6}" y2="${y+6}"/></g>`, vb=(x,y1,y2)=>`<g stroke="${R}" stroke-width="2.2"><line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}"/><line x1="${x-6}" x2="${x+6}" y1="${y1}" y2="${y1}"/><line x1="${x-6}" x2="${x+6}" y1="${y2}" y2="${y2}"/></g>`;
   let b='';
@@ -1007,7 +1028,7 @@ function wkBody(c,X){
   if(c.type===7) return '<div class="t7"><div class="sent">'+T('sum',Array(c.n).fill(c.a).join('+'))+'</div><div class="sent"><span>➜</span>'+bx(0)+'<span>×</span>'+bx(1)+'</div></div>';
   if(c.type===31) return '<div class="t21"><div class="sent">'+T('n','<span>'+c.N+' mm</span>')+'</div><div class="sent">'+T('l2','<span>=</span>')+bx(0)+T('l2b','<span>mm + '+c.r+' mm</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'<span>cm</span>'+bx(2)+'<span>mm</span></div></div>';
   if(c.type===32) return '<div class="sent">'+T('qa','<span>'+c.a+' cm</span>')+T('qb','<span>'+c.b+' mm</span>')+'<span>=</span>'+bx(0)+'<span>mm</span></div>';
-  if(c.type===33) return T('rul',mmRulerSVG(c.L))+'<div class="t33">'+'<div class="sent">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm,</span></div><div class="sent"><span>=</span>'+bx(2)+'<span>mm</span></div></div>';
+  if(c.type===33) return T('rul',X.drag?mmDragSVG(c):mmRulerSVG(c.L))+'<div class="t33">'+'<div class="sent">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm,</span></div><div class="sent"><span>=</span>'+bx(2)+'<span>mm</span></div></div>';
   if(c.type===34) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+c.names[i]+': '+t))).join('')+'</div><div class="sent"><span>한 뼘이 더 긴 사람 (</span>'+bx(0)+'<span>)</span></div>';
   if(c.type===35){const x0=24,x1=316,pc=(p,lo,hi)=>Math.min(hi,Math.max(lo,(x0+(x1-x0)*p/10)/340*100)).toFixed(1);
     return '<div class="nlw">'+T('u1','<div class="nlr nlt" style="left:'+pc(c.p1,30,70)+'%">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm</span></div>')+T('nl',numLineSVG(c.K,c.p1*100,c.p2*100,'cm'))+T('u2','<div class="nlr nlb" style="left:'+pc(c.p2,14,86)+'%">'+bx(2)+'<span>mm</span></div>')+'</div>';}
@@ -1058,11 +1079,11 @@ function renderWk(){
   const chips=n=>'<div class="chrow">'+[1,2,3,4].slice(0,n||4).map(o=>'<button class="chp'+(used.has(o)?' used':'')+'" data-c="'+o+'">'+SYM8[o]+'</button>').join('')+'</div>';
   const opt=(i,h)=>'<button class="optb'+(used.has(i)?' on':'')+'" data-c="'+i+'">'+h+'</button>';
   const MSG='<div id="msg" class="'+msgC+'">'+msgT+'</div>';
-  const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips,opt});
+  const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips,opt,drag:true});
   let f;
   if(isVert(c.type)) f='<div class="wkq"><div class="ins">'+WK_INS[c.type]+'</div>'+body+'</div><div class="side">'+MSG+'</div>';
   else f='<div class="wkq w'+({31:21,32:22,34:23,35:25,41:23,46:23,45:23,42:24,43:22,44:22}[c.type]||c.type)+'">'+(c.type===25?'<div class="kmn">1 km = 1000 m</div>':'')+'<div class="ins">'+WK_INS[c.type]+'</div>'+body+MSG+'</div>';
-  $('prob').innerHTML=f;
+  $('prob').innerHTML=f; bindRuler();
   $('bSound').innerHTML=(muted?'🔇':'🔊')+'<span>'+(muted?'소리 꺼짐':'소리')+'</span>';
   const hb=$('pad').querySelector('.hint'); if(hb) hb.classList.toggle('hl',phase==='ask'&&cur.wrong>0&&!cur.hinted);
   layoutAct();
@@ -1504,7 +1525,7 @@ pen.addEventListener('pointermove',e=>{
 /* 연습장: 숙제 문제 위·주변 아무 곳에나 필기 (칸·보기 버튼은 그대로 터치) */
 let wd=null; const pw=$('probwrap');
 pw.addEventListener('pointerdown',e=>{
-  if(!cur||!cur.wk||phase!=='ask'||e.target.closest('[data-c],#pentools')) return;
+  if(!cur||!cur.wk||phase!=='ask'||e.target.closest('[data-c],#pentools,[data-drag]')) return;
   unlock(); sizePen(); try{pw.setPointerCapture(e.pointerId);}catch(_){}
   const q=pp(e),k=(!erase&&MODEL)?zoneAt(q):null;
   if(k!==null){
