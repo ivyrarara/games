@@ -1298,7 +1298,8 @@ EX[43]={ex:{type:43,rows:[['cm',7],['mm',50],['mm',130]],blanks:[70,5,13]},steps
    {hl:['b2'],vals:{0:70,1:5,2:13},cap:"130 mm = <b>13 cm</b>",bub:"130 mm = 13 cm"}]};
 EX[44]={ex:{type:44,A:15,B:3,blanks:[15]},steps:[
    {hl:['qb'],cap:"먼저 <b>3 cm</b> 를 mm 로 바꿔요<br>3 cm = <b>30 mm</b>",bub:"3 cm = 30 mm"},
-   {hl:['qa','b0'],vals:{0:15},cap:"15 mm 에 얼마를 더해야 30 mm 일까요?<br>30 − 15 = <b>15</b>",bub:"30 − 15 = 15"}]};
+   {hl:['qb'],swapT:{qb:'30 mm'},cap:"15 mm 에 얼마를 더해야 <b style='color:#d93025'>30 mm</b> 일까요?",bub:"15 + □ = 30"},
+   {hl:['b0'],swapT:{qb:'30 mm'},vals:{0:15},cap:"30 − 15 = <b>15</b>",bub:"30 − 15 = 15"}]};
 EX[45]={ex:{type:45,obj:'콩 한 알',names:['mm','cm','m'],blanks:[1]},steps:[
    {hl:['s1'],cap:"아주 짧은 길이는 <b>mm</b> 로 나타내요<br>(손톱 두께, 콩, 클립 폭…)",bub:"짧으면 mm"},
    {hl:['s2'],cap:"연필, 공책 같은 건 <b>cm</b>",bub:"연필 = cm"},
@@ -1342,6 +1343,7 @@ function exStep(i){
   const a=$('exArea'); if(!a) return;
   const WR=st.wrong||{},GR=st.gray||{},VV=Object.assign({},st.vals||{},GR,WR);
   a.innerHTML=exHTML(D.ex,st.hl||[],VV); a.style.position='relative'; a.classList.toggle('xv4',exType===4||String(exType)[0]==='1'&&String(exType).length===3);
+  Object.keys(st.swapT||{}).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"]'); if(c) c.innerHTML='<span style="color:#d93025;font-weight:800">'+st.swapT[t]+'</span>'; });
   Object.keys(st.eAns||{}).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"] .t8i'); if(c) c.innerHTML+=' = <span style="color:#d93025">'+st.eAns[t]+'</span>'; });
   (st.twinkle||[]).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"]'); if(c) c.classList.add('xtw'); });
   Object.keys(st.grayT||{}).forEach(t=>{ const c=a.querySelector('[data-t="'+t+'"]'); if(c){ c.textContent=st.grayT[t]; c.classList.remove('good','xhl'); c.classList.add('xgray'); if(st.pulseG) c.classList.add('xpg'); } });
