@@ -273,6 +273,7 @@ button,a{font-family:inherit;color:inherit}
 @media (orientation:landscape) and (min-height:521px) and (min-width:800px){.nlw{width:min(70%,101vh,752px);margin:24vh auto 0 9%;padding:6.4vh 0 6.4vh;font-size:4vh}.nlw .bx{height:6.4vh;min-width:11.2vh;font-size:4vh}.nlr{gap:1vh}.nlb{bottom:calc(6.4vh - 3px)}.nlt{top:0}}
 .t43{border-collapse:collapse;margin:6px auto;font-size:22px}.t43 th{background:#d9eed9;padding:6px 26px;border:2px solid #fff}.t43 td{padding:4px 18px;border-bottom:2px solid #cfe3cf;text-align:center;font-weight:600}.t43 td.no{color:#888;font-weight:400;font-size:16px;padding:4px 6px}.t43 .bx{width:84px;height:44px;font-size:24px}#exArea .t43{font-size:17px}#exArea .t43 .bx{width:60px;height:34px;font-size:19px}#exArea g.xhl rect.rb{stroke:#f59f00;stroke-width:4;fill:#fff3bf}
 .urow{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}#exArea .uref{width:230px!important}@media (orientation:portrait){.uref{width:min(92vw,340px)!important}}
+@keyframes rdemo{0%,14%{transform:translate(var(--sx),var(--sy))}62%,100%{transform:translate(var(--ex),0)}}@keyframes rfill{0%,55%{fill:#f6e7b8;stroke:#9a6b2b}64%,100%{fill:#e1f5d8;stroke:#2f8f4e}}.rdm{animation:rdemo 3.4s ease-in-out infinite}.rfl{animation:rfill 3.4s linear infinite}
 </style>
 </head>
 <body>
@@ -1019,6 +1020,15 @@ function unitRefSVG(){
   g+='<text x="150" y="103" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1f5a33" font-family="sans-serif">1 m = 100 cm</text>';
   return g+'</svg>';
 }
+
+function mmDemoSVG(L){
+  const c={L}; let h=mmDragSVG(c);
+  const n=Math.max(5,Math.ceil(L/10)+1),sc=Math.min(28,300/(n+4)),x0=14,xo=x0+sc,dx0=xo-x0,top=40;
+  h=h.replace(/<g id="rgrp" data-drag="1" transform="[^"]*" style="cursor:grab">/,'<g class="rdm" style="--sx:'+c.rdx.toFixed(1)+'px;--sy:'+c.rdy.toFixed(1)+'px;--ex:'+dx0.toFixed(1)+'px">');
+  h=h.replace(/(<g class="rdm"[^>]*><rect )/,'$1class="rfl" ');
+  h=h.replace(/자를 끌어서 물건 왼쪽 끝에 0을 맞춰 보세요 ↔/,'자를 끌어서 0을 물건 왼쪽 끝에 맞춰요');
+  return h.replace('</svg>','<g class="rdm" style="--sx:'+c.rdx.toFixed(1)+'px;--sy:'+c.rdy.toFixed(1)+'px;--ex:'+dx0.toFixed(1)+'px"><text x="'+(x0+2)+'" y="'+(top+44)+'" font-size="30" text-anchor="middle">👆</text></g></svg>');
+}
 function mmDragSVG(c){
   const L=c.L,n=Math.max(5,Math.ceil(L/10)+1),sc=Math.min(28,300/(n+4)),x0=14,xo=x0+sc,W=x0*2+(n+5)*sc,xe=xo+L/10*sc,top=40,H=132,dx0=xo-x0;
   if(c.rdx==null){ c.rdx=dx0+sc*(1.2+(L%3)*.4); c.rdy=40; }
@@ -1081,7 +1091,7 @@ function wkBody(c,X){
   if(c.type===7) return '<div class="t7"><div class="sent">'+T('sum',Array(c.n).fill(c.a).join('+'))+'</div><div class="sent"><span>➜</span>'+bx(0)+'<span>×</span>'+bx(1)+'</div></div>';
   if(c.type===31) return '<div class="t21"><div class="sent">'+T('n','<span>'+c.N+' mm</span>')+'</div><div class="sent">'+T('l2','<span>=</span>')+bx(0)+T('l2b','<span>mm + '+c.r+' mm</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'<span>cm</span>'+bx(2)+'<span>mm</span></div></div>';
   if(c.type===32) return '<div class="sent">'+T('qa','<span>'+c.a+' cm</span>')+T('qb','<span>'+c.b+' mm</span>')+'<span>=</span>'+bx(0)+'<span>mm</span></div>';
-  if(c.type===33) return T('rul',X.drag?mmDragSVG(c):mmRulerSVG(c.L))+'<div class="t33">'+'<div class="sent">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm,</span></div><div class="sent"><span>=</span>'+bx(2)+'<span>mm</span></div></div>';
+  if(c.type===33) return T('rul',X.demo?mmDemoSVG(c.L):X.drag?mmDragSVG(c):mmRulerSVG(c.L))+'<div class="t33">'+'<div class="sent">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm,</span></div><div class="sent"><span>=</span>'+bx(2)+'<span>mm</span></div></div>';
   if(c.type===34) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+c.names[i]+': '+t))).join('')+'</div><div class="sent"><span>한 뼘이 더 긴 사람 (</span>'+bx(0)+'<span>)</span></div>';
   if(c.type===35){const x0=24,x1=316,pc=(p,lo,hi)=>Math.min(hi,Math.max(lo,(x0+(x1-x0)*p/10)/340*100)).toFixed(1);
     return '<div class="nlw">'+T('u1','<div class="nlr nlt" style="left:'+pc(c.p1,30,70)+'%">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm</span></div>')+T('nl',numLineSVG(c.K,c.p1*100,c.p2*100,'cm'))+T('u2','<div class="nlr nlb" style="left:'+pc(c.p2,14,86)+'%">'+bx(2)+'<span>mm</span></div>')+'</div>';}
@@ -1303,7 +1313,7 @@ EX[32]={ex:{type:32,a:5,b:3,blanks:[53]},steps:[
    {hl:['qb'],cap:"남은 <b>3 mm</b> 를 더해요<br>50 + 3",bub:"50 + 3"},
    {hl:['b0'],vals:{0:53},cap:"5 cm 3 mm = <b>53 mm</b><br>(503 mm 가 아니에요! 3 mm 는 일의 자리예요)",bub:"5 cm 3 mm = 53 mm"}]};
 EX[33]={ex:{type:33,L:47,blanks:[4,7,47]},steps:[
-   {hl:['rul'],cap:"물건의 왼쪽 끝을 자의 <b>0</b> 에 맞추고<br>오른쪽 끝이 닿은 눈금을 읽어요",bub:"0 에서 시작!"},
+   {hl:['rul'],cap:"자를 끌어서 <b>0</b> 을 물건의 왼쪽 끝에 맞추고<br>오른쪽 끝이 닿은 눈금을 읽어요",bub:"0 에서 시작!"},
    {hl:['b0','b1'],vals:{0:4,1:7},cap:"큰 눈금 <b>4</b> 까지가 4 cm<br>거기서 작은 눈금 <b>7칸</b> 더 가면 7 mm<br>→ <b>4 cm 7 mm</b>",bub:"4 cm + 7칸 = 4 cm 7 mm"},
    {hl:['b2'],vals:{0:4,1:7,2:47},cap:"4 cm 7 mm = 40 mm + 7 mm = <b>47 mm</b>",bub:"40 + 7 = 47"}]};
 EX[34]={ex:{type:34,names:['민지','준호'],S:['내 한 뼘의 길이는 14 cm 2 mm야.','내 한 뼘의 길이는 145 mm야.'],blanks:[2]},steps:[
@@ -1322,7 +1332,7 @@ function exHTML(e,hl,vals){
   const T=(tok,h)=>'<span class="tk'+H(tok)+'" data-t="'+tok+'">'+h+'</span>';
   const chips=n=>'<div class="chrow">'+[1,2,3,4].slice(0,n||4).map(o=>'<button class="chp'+H('c'+o)+'">'+SYM8[o]+'</button>').join('')+'</div>';
   const opt=(i,h)=>'<button class="optb'+(V(0)&&vals[0]===i||V(1)&&vals[1]===i?' on':'')+H('c'+i)+'">'+h+'</button>';
-  return '<div class="wkq">'+wkBody(e,{bx,cl,fx,T,em,chips,opt,ex:true,lv:{vals,res:{},hl}})+'</div>';
+  return '<div class="wkq">'+wkBody(e,{bx,cl,fx,T,em,chips,opt,ex:true,demo:hl.includes('rul')&&e.type===33,lv:{vals,res:{},hl}})+'</div>';
 }
 Object.values(EX).forEach(d=>{ d.steps=d.steps.filter(x=>!/이제 네 문제/.test(x.cap)); });
 let exI=0,exT=null,exType=1;
