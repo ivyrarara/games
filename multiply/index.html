@@ -271,6 +271,7 @@ button,a{font-family:inherit;color:inherit}
 @media (orientation:landscape) and (max-height:520px){.nlw .nlx{display:inline}}
 #exArea .nlx{display:none!important}
 @media (orientation:landscape) and (min-height:521px) and (min-width:800px){.nlw{width:min(70%,101vh,752px);margin:24vh auto 0 9%;padding:6.4vh 0 6.4vh;font-size:4vh}.nlw .bx{height:6.4vh;min-width:11.2vh;font-size:4vh}.nlr{gap:1vh}.nlb{bottom:calc(6.4vh - 3px)}.nlt{top:0}}
+.t43{border-collapse:collapse;margin:6px auto;font-size:22px}.t43 th{background:#d9eed9;padding:6px 26px;border:2px solid #fff}.t43 td{padding:4px 18px;border-bottom:2px solid #cfe3cf;text-align:center;font-weight:600}.t43 td.no{color:#888;font-weight:400;font-size:16px;padding:4px 6px}.t43 .bx{width:84px;height:44px;font-size:24px}#exArea .t43{font-size:17px}#exArea .t43 .bx{width:60px;height:34px;font-size:19px}#exArea g.xhl rect.rb{stroke:#f59f00;stroke-width:4;fill:#fff3bf}
 </style>
 </head>
 <body>
@@ -697,7 +698,7 @@ const SC14=[
 const WK={};
 const SYM8=['','㉠','㉡','㉢','㉣'];
 const isChip=t=>t===8||t===9||t===10||t===23||t===24||t===34||t===41||t===42||t===45||t===46, isNm=t=>t===23||t===34||t===41||t===45||t===46, isVert=t=>t===4||t===15, chipN=c=>c.type===9?2:(c.type===23||c.type===24||c.type===41||c.type===42||c.type===45||c.type===46)?3:c.type===34?2:4;
-const WKT=[[45,1],[33,2],[43,2],[44,2],[42,1],[41,1],[46,1],[31,1]];   /* 유형·하루 문제 수: 1번=45, 2·7번=33, 3번=43, 4번=44, 5번=42, 6번=41, 8번 틀린 문장=46, 8번 고치기=31 */
+const WKT=[[45,1],[33,2],[43,1],[44,2],[42,1],[41,1],[46,1],[31,1]];   /* 유형·하루 문제 수: 1번=45, 2·7번=33, 3번=43, 4번=44, 5번=42, 6번=41, 8번 틀린 문장=46, 8번 고치기=31 */
 const NAMES2=[['형섭','수진'],['민지','준호'],['하늘','서우'],['지아','도윤'],['유나','시우'],['예린','건우']];
 const NAMES3=[['영수','한빛','서현'],['민지','준호','하늘'],['지아','도윤','서우'],['하준','유나','시우'],['예린','건우','소율']];
 const wkMode=t=>isVert(t)?'cell':isChip(t)?'chip':'free';   /* cell: 칸마다 한 자리 · chip: 기호 고르기 · free: 칸에 여러 자리 */
@@ -738,7 +739,7 @@ function genWk(type,rnd){
         const L=shuf(v),Rv=shuf(v);
         return {type:42,L:L.map(x=>x[0]+' mm'),Rt:Rv.map(x=>x[1]),blanks:L.map(x=>Rv.findIndex(y=>y[0]===x[0])+1)};
       }
-      if(type===43){ const K=ri(2,19); return rnd()<.5?{type:43,q:K+' cm',u:'mm',blanks:[K*10]}:{type:43,q:(K*10)+' mm',u:'cm',blanks:[K]}; }
+      if(type===43){ const k1=ri(2,9),k2=ri(2,9)*1,k3=ri(11,19); if(k2===10||k2===k3) continue; return {type:43,rows:[['cm',k1],['mm',k2*10],['mm',k3*10]],blanks:[k1*10,k2,k3]}; }
       if(type===44){ const B=ri(2,9),A=ri(5,10*B-5); if(A%10===0) continue; return {type:44,A,B,blanks:[10*B-A]}; }
       if(type===45){
         const P=[['클립 짧은 쪽',1],['지우개 두께',1],['연필 길이',2],['교실 긴 쪽 길이',3],['동전 두께',1],['책상 높이',2],['개미 몸길이',1],['공책 긴 쪽 길이',2],['복도 길이',3],['풀 길이',2]],q=P[ri(0,P.length-1)];
@@ -825,7 +826,7 @@ function genWk(type,rnd){
 /* 1일차의 문제는 교재(111쪽 1~8번) 그대로 먼저 나와요 (2번·7번 자로 재기는 그림 길이를 알 수 없어서 새로 만든 문제) */
 const WK1={
  45:[{type:45,obj:'클립 짧은 쪽',names:['mm','cm','m'],blanks:[1]}],
- 43:[{type:43,q:'5 cm',u:'mm',blanks:[50]},{type:43,q:'100 mm',u:'cm',blanks:[10]}],
+ 43:[{type:43,rows:[['cm',5],['mm',100],['mm',120]],blanks:[50,10,12]}],
  44:[{type:44,A:10,B:2,blanks:[10]},{type:44,A:25,B:5,blanks:[25]}],
  42:[{type:42,L:['403 mm','430 mm','43 mm'],Rt:['43 cm','40 cm 3 mm','4 cm 3 mm'],blanks:[2,1,3]}],
  41:[{type:41,names:['도윤','지유','주원'],S:['내 한 걸음의 길이는 63 cm야.','내 한 걸음의 길이는 605 mm야.','내 한 걸음의 길이는 61 cm 8 mm야.'],lab:'한 걸음이 가장 긴 사람',blanks:[1]}],
@@ -967,6 +968,39 @@ function mmRulerSVG(L){
   for(let i=0;i<=n*10;i++){ const x=x0+i*sc/10,h=i%10===0?14:i%5===0?10:6; s+='<line x1="'+x.toFixed(2)+'" x2="'+x.toFixed(2)+'" y1="'+top+'" y2="'+(top+h)+'" stroke="#555" stroke-width="'+(i%10===0?1.6:1)+'"/>'; if(i%10===0) s+='<text x="'+x.toFixed(2)+'" y="'+(top+28)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#333">'+(i/10)+'</text>'; }
   return s+'</svg>';
 }
+
+const LROW=[26,86,146];
+function lineSVG(c,lv){
+  const vals=lv.vals||{},res=lv.res||{},hl=lv.hl||[],H=t=>hl.includes(t)?' xhl':'';
+  let g='<svg class="t42" viewBox="0 0 380 190" xmlns="http://www.w3.org/2000/svg" style="width:min(94%,430px);height:auto;display:block;margin:4px auto;touch-action:none">';
+  const col=i=>res[i]==='ok'?'#2e9e55':res[i]==='bad'?'#d93025':'#3b6fd4';
+  c.L.forEach((_,i)=>{ if(vals[i]!==undefined){ const j=vals[i]-1; g+='<line x1="166" y1="'+LROW[i]+'" x2="214" y2="'+LROW[j]+'" stroke="'+col(i)+'" stroke-width="4" stroke-linecap="round"/>'; } });
+  c.L.forEach((t,i)=>{ const on=vals[i]!==undefined;
+    g+='<g data-drag="1" data-l="'+i+'" data-t="l'+(i+1)+'" class="'+H('l'+(i+1))+'" style="cursor:grab"><rect class="rb" x="6" y="'+(LROW[i]-21)+'" width="140" height="42" rx="9" fill="#e6e0f5" stroke="#b9acdc" stroke-width="2"/><text x="76" y="'+(LROW[i]+8)+'" text-anchor="middle" font-size="21" font-weight="600" fill="#2a2540">'+t+'</text><circle cx="166" cy="'+LROW[i]+'" r="'+(on?8:6)+'" fill="'+(on?col(i):'#6b6485')+'"/><rect x="150" y="'+(LROW[i]-26)+'" width="34" height="52" fill="transparent"/></g>'; });
+  c.Rt.forEach((t,j)=>{ const used=Object.values(vals).includes(j+1);
+    g+='<g data-t="r'+(j+1)+'" class="'+H('r'+(j+1))+'"><circle cx="214" cy="'+LROW[j]+'" r="'+(used?8:6)+'" fill="'+(used?'#3b6fd4':'#6b6485')+'"/><rect class="rb" x="234" y="'+(LROW[j]-21)+'" width="140" height="42" rx="9" fill="#d9eed9" stroke="#a6cfa6" stroke-width="2"/><text x="304" y="'+(LROW[j]+7)+'" text-anchor="middle" font-size="'+(t.length>8?18:21)+'" font-weight="600" fill="#1f3a22">'+t+'</text></g>'; });
+  return g+'<line id="tmpl" x1="0" y1="0" x2="0" y2="0" stroke="#3b6fd4" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7" visibility="hidden"/></svg>';
+}
+function bindLines(){
+  const sv=document.querySelector('#prob svg.t42'); if(!sv||!cur||!cur.wk||cur.type!==42) return;
+  const pt=e=>{ const m=sv.getScreenCTM().inverse(),p=sv.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(m); };
+  let from=null; const tmp=sv.querySelector('#tmpl');
+  sv.addEventListener('pointerdown',e=>{
+    if(phase!=='ask'||overlayMode) return; const g=e.target.closest('[data-l]'); if(!g) return;
+    const i=+g.dataset.l; if(cur.res[i]==='ok') return; e.preventDefault(); e.stopPropagation(); unlock(); sfx.key();
+    from=i; try{ sv.setPointerCapture(e.pointerId); }catch(_){}
+    const p=pt(e); tmp.setAttribute('x1',166); tmp.setAttribute('y1',LROW[i]); tmp.setAttribute('x2',p.x); tmp.setAttribute('y2',p.y); tmp.setAttribute('visibility','visible');
+  });
+  sv.addEventListener('pointermove',e=>{ if(from===null) return; const p=pt(e); tmp.setAttribute('x2',p.x); tmp.setAttribute('y2',p.y); });
+  const end=e=>{
+    if(from===null) return; const p=pt(e),i=from; from=null; tmp.setAttribute('visibility','hidden');
+    let j=-1; if(p.x>190) LROW.forEach((y,k)=>{ if(Math.abs(p.y-y)<=29) j=k; });
+    if(j<0) return;
+    for(const k of Object.keys(cur.vals)) if(+k!==i&&cur.vals[k]===j+1&&cur.res[k]!=='ok'){ delete cur.vals[k]; delete cur.res[k]; }
+    sfx.key(); cur.sel=i; wkEnter(j+1);
+  };
+  sv.addEventListener('pointerup',end); sv.addEventListener('pointercancel',e=>{ from=null; tmp.setAttribute('visibility','hidden'); });
+}
 function mmDragSVG(c){
   const L=c.L,n=Math.max(5,Math.ceil(L/10)+1),sc=Math.min(28,300/(n+4)),x0=14,xo=x0+sc,W=x0*2+(n+5)*sc,xe=xo+L/10*sc,top=40,H=132,dx0=xo-x0;
   if(c.rdx==null){ c.rdx=dx0+sc*(1.2+(L%3)*.4); c.rdy=40; }
@@ -1034,12 +1068,13 @@ function wkBody(c,X){
     return '<div class="nlw">'+T('u1','<div class="nlr nlt" style="left:'+pc(c.p1,30,70)+'%">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm</span></div>')+T('nl',numLineSVG(c.K,c.p1*100,c.p2*100,'cm'))+T('u2','<div class="nlr nlb" style="left:'+pc(c.p2,14,86)+'%">'+bx(2)+'<span>mm</span></div>')+'</div>';}
   if(c.type===41||c.type===46) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+(c.type===41?c.names[i]+': ':'')+t))).join('')+'</div><div class="sent"><span>'+c.lab+' (</span>'+bx(0)+'<span>)</span></div>';
   if(c.type===45) return T('img',objSVG(c.obj))+'<div class="t8box t23b">'+c.names.map((u,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+u))).join('')+'</div><div class="sent"><span>'+c.obj+' 길이에 알맞은 단위 (</span>'+bx(0)+'<span>)</span></div>';
-  if(c.type===43) return '<div class="sent">'+T('qa','<span>'+c.q+'</span>')+'<span>=</span>'+bx(0)+'<span>'+c.u+'</span></div>';
+  if(c.type===43) return '<table class="t43"><tr><th></th><th>cm</th><th>mm</th></tr>'+c.rows.map((r,i)=>'<tr><td class="no">('+(i+1)+')</td>'+['cm','mm'].map(u=>'<td>'+(r[0]===u?T('q'+(i+1),'<span>'+r[1]+' '+u+'</span>'):bx(i))+'</td>').join('')+'</tr>').join('')+'</table>';
   if(c.type===44) return '<div class="sent">'+T('qa','<span>'+c.A+' mm +</span>')+bx(0)+'<span>mm =</span>'+T('qb','<span>'+c.B+' cm</span>')+'</div>';
   if(c.type===21) return '<div class="t21"><div class="sent">'+T('n','<span>'+c.N+' m</span>')+'</div><div class="sent">'+T('l2','<span>=</span>')+bx(0)+T('l2b','<span>m + '+c.r+' m</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'<span>km</span>'+bx(2)+'<span>m</span></div></div>';
   if(c.type===22) return '<div class="sent">'+T('qa','<span>'+c.k+' km</span>')+T('qb','<span>'+c.r+' m</span>')+'<span>=</span>'+bx(0)+'<span>m</span></div>';
   if(c.type===23) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+c.names[i]+': '+t))).join('')+'</div><div class="sent"><span>바르게 말한 사람 (</span>'+bx(0)+'<span>)</span></div>';
-  if(c.type===24||c.type===42) return '<div class="t8box t9r t24r">'+c.Rt.map((it,i)=>T('r'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+it))).join('')+'</div><div class="t9l">'+c.L.map((it,i)=>T('l'+(i+1),'<div class="sent"><span>'+it+'</span><span>➜</span>'+bx(i)+'</div>')).join('')+'</div>';
+  if(c.type===42) return lineSVG(c,X.lv||{});
+  if(c.type===24) return '<div class="t8box t9r t24r">'+c.Rt.map((it,i)=>T('r'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+it))).join('')+'</div><div class="t9l">'+c.L.map((it,i)=>T('l'+(i+1),'<div class="sent"><span>'+it+'</span><span>➜</span>'+bx(i)+'</div>')).join('')+'</div>';
   if(c.type===25){const x0=24,x1=316,pc=(p,lo,hi)=>Math.min(hi,Math.max(lo,(x0+(x1-x0)*p/1000)/340*100)).toFixed(1),r0=c.sw?1:0,b0=c.sw?0:2;
     return '<div class="nlw">'+T('u1','<div class="nlr nlt" style="left:'+pc(c.p1,30,70)+'%">'+bx(r0)+'<span>km</span>'+bx(r0+1)+'<span>m</span></div>')+T('nl',numLineSVG(c.K,c.p1,c.p2))+T('u2','<div class="nlr nlb" style="left:'+pc(c.p2,14,86)+'%">'+bx(b0)+'<span>m</span></div>')+'</div>';}
   if(c.type===9){
@@ -1079,11 +1114,11 @@ function renderWk(){
   const chips=n=>'<div class="chrow">'+[1,2,3,4].slice(0,n||4).map(o=>'<button class="chp'+(used.has(o)?' used':'')+'" data-c="'+o+'">'+SYM8[o]+'</button>').join('')+'</div>';
   const opt=(i,h)=>'<button class="optb'+(used.has(i)?' on':'')+'" data-c="'+i+'">'+h+'</button>';
   const MSG='<div id="msg" class="'+msgC+'">'+msgT+'</div>';
-  const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips,opt,drag:true});
+  const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips,opt,drag:true,lv:{vals:c.vals,res:c.flash?c.res:Object.assign({},c.res)}});
   let f;
   if(isVert(c.type)) f='<div class="wkq"><div class="ins">'+WK_INS[c.type]+'</div>'+body+'</div><div class="side">'+MSG+'</div>';
   else f='<div class="wkq w'+({31:21,32:22,34:23,35:25,41:23,46:23,45:23,42:24,43:22,44:22}[c.type]||c.type)+'">'+(c.type===25?'<div class="kmn">1 km = 1000 m</div>':'')+'<div class="ins">'+WK_INS[c.type]+'</div>'+body+MSG+'</div>';
-  $('prob').innerHTML=f; bindRuler();
+  $('prob').innerHTML=f; bindRuler(); bindLines();
   $('bSound').innerHTML=(muted?'🔇':'🔊')+'<span>'+(muted?'소리 꺼짐':'소리')+'</span>';
   const hb=$('pad').querySelector('.hint'); if(hb) hb.classList.toggle('hl',phase==='ask'&&cur.wrong>0&&!cur.hinted);
   layoutAct();
@@ -1228,9 +1263,10 @@ EX[42]={ex:{type:42,L:['302 mm','320 mm','32 mm'],Rt:['3 cm 2 mm','30 cm 2 mm','
    {hl:['l1','r2'],vals:{0:2},cap:"<b>302 mm</b> = 300 mm + 2 mm<br>= 30 cm + 2 mm = <b>30 cm 2 mm</b>",bub:"302 mm = 30 cm 2 mm"},
    {hl:['l2','r3'],vals:{0:2,1:3},cap:"<b>320 mm</b> = 32 cm",bub:"320 mm = 32 cm"},
    {hl:['l3','r1'],vals:{0:2,1:3,2:1},cap:"<b>32 mm</b> = 3 cm 2 mm",bub:"32 mm = 3 cm 2 mm"}]};
-EX[43]={ex:{type:43,q:'7 cm',u:'mm',blanks:[70]},steps:[
-   {hl:['qa'],cap:"<b>1 cm = 10 mm</b> 이에요<br>7 cm 는 10 mm 가 7개",bub:"1 cm = 10 mm"},
-   {hl:['b0'],vals:{0:70},cap:"7 cm = <b>70 mm</b><br>(mm → cm 는 10으로 나눠요)",bub:"10 × 7 = 70"}]};
+EX[43]={ex:{type:43,rows:[['cm',7],['mm',50],['mm',130]],blanks:[70,5,13]},steps:[
+   {hl:['q1','b0'],vals:{0:70},cap:"<b>1 cm = 10 mm</b> 이에요<br>7 cm = <b>70 mm</b>",bub:"7 cm = 70 mm"},
+   {hl:['q2','b1'],vals:{0:70,1:5},cap:"mm → cm 는 10 mm 씩 묶어요<br>50 mm = <b>5 cm</b>",bub:"50 mm = 5 cm"},
+   {hl:['q3','b2'],vals:{0:70,1:5,2:13},cap:"130 mm = <b>13 cm</b>",bub:"130 mm = 13 cm"}]};
 EX[44]={ex:{type:44,A:15,B:3,blanks:[15]},steps:[
    {hl:['qb'],cap:"먼저 <b>3 cm</b> 를 mm 로 바꿔요<br>3 cm = <b>30 mm</b>",bub:"3 cm = 30 mm"},
    {hl:['qa','b0'],vals:{0:15},cap:"15 mm 에 얼마를 더해야 30 mm 일까요?<br>30 − 15 = <b>15</b>",bub:"30 − 15 = 15"}]};
@@ -1266,7 +1302,7 @@ function exHTML(e,hl,vals){
   const T=(tok,h)=>'<span class="tk'+H(tok)+'" data-t="'+tok+'">'+h+'</span>';
   const chips=n=>'<div class="chrow">'+[1,2,3,4].slice(0,n||4).map(o=>'<button class="chp'+H('c'+o)+'">'+SYM8[o]+'</button>').join('')+'</div>';
   const opt=(i,h)=>'<button class="optb'+(V(0)&&vals[0]===i||V(1)&&vals[1]===i?' on':'')+H('c'+i)+'">'+h+'</button>';
-  return '<div class="wkq">'+wkBody(e,{bx,cl,fx,T,em,chips,opt})+'</div>';
+  return '<div class="wkq">'+wkBody(e,{bx,cl,fx,T,em,chips,opt,lv:{vals,res:{},hl}})+'</div>';
 }
 Object.values(EX).forEach(d=>{ d.steps=d.steps.filter(x=>!/이제 네 문제/.test(x.cap)); });
 let exI=0,exT=null,exType=1;
