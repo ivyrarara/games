@@ -164,7 +164,7 @@ $('bSnd').onclick=()=>{ sndOn=!sndOn; LS.set('race.snd',sndOn); $('bSnd').textCo
 /* ---------- 업데이트 ---------- */
 function say(a,b){ const m=$('msg'); m.innerHTML=a+(b?'<small>'+b+'</small>':''); m.classList.remove('on'); void m.offsetWidth; m.classList.add('on'); }
 function update(dt){
-  if(state==='menu'||!player){ skyOff+=dt*.02; return; }
+  if(state==='menu'||!player){ skyOff+=dt*.02; engSnd(); return; }
   if(state==='count'){ cdT-=dt; const n=Math.ceil(cdT-.2); if(n!==cdLast){ cdLast=n; if(n>0){ say(String(n)); beep(440,.25,.1); } else { say('GO!'); beep(880,.5,.12); state='race'; } } }
   const C=player, sp=speed/maxSp, seg=segAt(pz+playerZ);
   if(state==='race'||state==='fin'){
@@ -529,7 +529,7 @@ function paintEd(ci,done){
   $('psave').onclick=()=>{ const blank=!c2.getImageData(0,0,960,220).data.some((v,i)=>i%4===3&&v); if(blank) delete ART[ci]; else ART[ci]=cv2.toDataURL('image/png'); LS.set('race.art',ART); o.remove(); done&&done(); };
 }
 function garage(sw){
-  state='menu'; const ci=cfg.car, C=CARS[ci], U=getUp(ci); closeOv();
+  state='menu'; if(engG) engG.gain.value=0; const ci=cfg.car, C=CARS[ci], U=getUp(ci); closeOv();
   let el=$('gbay'); if(!el){ el=document.createElement('div'); el.id='gbay'; el.innerHTML='<canvas id="gcv"></canvas><div id="gtip">↔ 손가락으로 돌려 보세요</div><div class="gp" id="gp"></div>'; document.body.appendChild(el); }
   el.style.display='block';
   $('gp').innerHTML=`<h1>🔧 정비소</h1><div class="chips">${CARS.map((c,i)=>`<button class="chip${ci===i?' on':''}" data-car="${i}"><span class="car" style="background:${c.col}"></span><span>${c.n}</span></button>`).join('')}</div>
