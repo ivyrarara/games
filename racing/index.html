@@ -186,8 +186,8 @@ function update(dt){
     const off=Math.abs(px)>1.02; if(off) top=Math.min(top,maxSp*.38);
     if(speed<top) speed=Math.min(top,speed+acc*dt); else speed=Math.max(top,speed-maxSp*(off?1.4:.9)*dt);
     const dx=dt*1.5*C.hd*Math.max(.35,Math.min(1,sp+.2));
-    px+=steer*dx*(slip?.3:1); if(slip){ slideV+=steer*dt*.9; slideV*=1-dt*.25; } else slideV*=Math.max(0,1-dt*3); px+=slideV*dt; px-=dx*sp*seg.curve*.2*(state==='fin'?0:1);
-    if(Math.abs(s)<.1&&sp>.08&&!slip) px-=px*dt*.8; /* 손을 떼면 조금씩 가운데로 */
+    px+=steer*dx*(slip?.3:1); if(slip){ slideV+=steer*dt*.9; slideV*=1-dt*.25; } else slideV*=Math.max(0,1-dt*3); px+=slideV*dt; px-=dx*sp*seg.curve*.6*(state==='fin'?0:1);
+    if(Math.abs(s)<.1&&sp>.08&&!slip) px-=px*dt*.3; /* 손을 떼면 조금씩 가운데로 */
     if(Math.abs(px)>1&&s*Math.sign(px)<=0) px-=Math.sign(px)*dt*(.6+2.2*(Math.abs(px)-1)); /* 길 밖이면 부드럽게 돌아옴 */
     px=Math.max(-1.5,Math.min(1.5,px));
     skyOff+=seg.curve*sp*dt*.045; hillOff+=seg.curve*sp*dt*.09;
@@ -770,7 +770,7 @@ function sessTick(){ const now=Date.now(); let dt=Math.min(2,(now-tickT)/1000); 
 sessTick(); setInterval(sessTick,1000);
 requestAnimationFrame(frame);
 loadThree(ok=>{ if(!ok) return; try{ mkBay(); if(!G3) G3=g3init(); R3=r3init(); }catch(e){ console.error('3D init',e); R3=null; } });
-window.__race={setPx(v){px=v;},get R3(){return R3;},get G3(){return G3;},get state(){return state;},get pz(){return pz;},get lap(){return lap;},get result(){return result;},get opps(){return opps;},cfg,startRace,update,menu,get segs(){return segs;},TRACKS,get speed(){return speed;}};
+window.__race={setPx(v){px=v;},get px(){return px;},get R3(){return R3;},get G3(){return G3;},get state(){return state;},get pz(){return pz;},get lap(){return lap;},get result(){return result;},get opps(){return opps;},cfg,startRace,update,menu,get segs(){return segs;},TRACKS,get speed(){return speed;}};
 </script>
 </body>
 </html>
