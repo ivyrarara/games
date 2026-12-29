@@ -496,11 +496,12 @@ function r3rebuild(ti){
     mkMesh(rd,M.road,true); if(dc.P.length) mkMesh(dc,M.decal,true); }
   if(padO.P.length) mkMesh(padO,M.pad,false);
   /* 지형 (양쪽) */
+  const DM=new Float32Array(N+1), DS=new Float32Array(N+1); { const dk=new Float32Array(N); for(let i=0;i<N;i++) dk[i]=A[i+1]-A[i]; for(let i=0;i<=N;i++){ let sg=0,ab=0; for(let o=-5;o<=5;o++){ const v=dk[((i+o)%N+N)%N]; sg+=v; ab+=Math.abs(v); } ab/=11; const kap=ab/(segLen*S3); DS[i]=sg>0?1:-1; DM[i]=kap<1e-4?1e5:Math.max(5,.8/kap-EDGE); } }
   const amp=AMP[K]||12, YG=[new Float32Array((N+1)*TM),new Float32Array((N+1)*TM)], XG=[new Float32Array((N+1)*TM),new Float32Array((N+1)*TM)], ZG=[new Float32Array((N+1)*TM),new Float32Array((N+1)*TM)], CG=[new Float32Array((N+1)*TM*3),new Float32Array((N+1)*TM*3)], NG=[new Float32Array((N+1)*TM*3),new Float32Array((N+1)*TM*3)];
-  const tmpc=new THREE.Color();
-  for(let si=0;si<2;si++){ const sd=si?1:-1; for(let i=0;i<=N;i++)for(let j=0;j<TM;j++){ const d=sd>0?TD[j]:TD[TM-1-j], lat=sd*(EDGE+d), px_=X[i]+RX(i)*lat, pz_=Z[i]+RZ(i)*lat, k=i*TM+j;
-      const nz=Math.max(-.25,hN(px_,pz_)*.5+.15); let y=Y[i]-.07+sm01(d/150)*amp*nz; const fade=sm01((d-180)/140); y=y*(1-fade)+(-6)*fade; let sea=0; if(K==='coast'&&sd<0){ sea=sm01((d-30)/45); y=mixn(y,-3,sea); }
-      { const [dq,qy]=nearOther(px_,pz_,i), dO=EDGE+d; if(dq<dO+10){ const w=sm01((dO-dq+10)/30); y=mixn(y,qy-.35,w); } }
+  const NQ=[new Float32Array((N+1)*TM).fill(1e9),new Float32Array((N+1)*TM).fill(1e9)], tmpc=new THREE.Color();
+  for(let si=0;si<2;si++){ const sd=si?1:-1; for(let i=0;i<=N;i++)for(let j=0;j<TM;j++){ const d0=sd>0?TD[j]:TD[TM-1-j], inn=DS[i]===sd, d=inn?Math.min(d0,DM[i]):d0, lat=sd*(EDGE+d), px_=X[i]+RX(i)*lat, pz_=Z[i]+RZ(i)*lat, k=i*TM+j;
+      const nz=Math.max(-.25,hN(px_,pz_)*.5+.15); let y=Y[i]-.07+sm01(d/150)*amp*nz; const fade=Math.max(sm01((d-180)/140),inn&&DM[i]<340?sm01((d-DM[i]*.45)/(DM[i]*.55)):0); y=y*(1-fade)+(-6)*fade; let sea=0; if(K==='coast'&&sd<0){ sea=sm01((d-30)/45); y=mixn(y,-3,sea); }
+      { const [dq,qy]=nearOther(px_,pz_,i), dO=EDGE+d; NQ[si][i*TM+j]=dq; if(d>0&&dq<dO+70) y=Math.min(y,qy-.5,Y[i]-.5); }
       XG[si][k]=px_; ZG[si][k]=pz_; YG[si][k]=y; const n2=Math.sin(px_*.07)*Math.sin(pz_*.06)*.5+.5; tmpc.copy(cG[0]).lerp(cG[1],n2); tmpc.lerp(cHill[1],sm01((d-60)/200)*.7); if(sea>0){ tmpc.lerp(cSea,sea); tmpc.lerp(cSea2,sm01((d-80)/100)); } CG[si][k*3]=tmpc.r; CG[si][k*3+1]=tmpc.g; CG[si][k*3+2]=tmpc.b; }
     const nn=NG[si], v3=(k)=>[XG[si][k],YG[si][k],ZG[si][k]]; const addN=(k,n)=>{ nn[k*3]+=n[0]; nn[k*3+1]+=n[1]; nn[k*3+2]+=n[2]; };
     const tri=(a,b,c)=>{ const A_=v3(a),B_=v3(b),C_=v3(c), u=[B_[0]-A_[0],B_[1]-A_[1],B_[2]-A_[2]], v=[C_[0]-A_[0],C_[1]-A_[1],C_[2]-A_[2]], n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]; addN(a,n); addN(b,n); addN(c,n); };
@@ -509,12 +510,12 @@ function r3rebuild(ti){
     for(let k=0;k<(N+1)*TM;k++){ const l=Math.hypot(nn[k*3],nn[k*3+1],nn[k*3+2])||1; nn[k*3]/=l; nn[k*3+1]/=l; nn[k*3+2]/=l; }
     for(let s0=0;s0<N;s0+=CHK){ const s1=Math.min(N,s0+CHK), nv=(s1-s0+1)*TM, P=new Float32Array(nv*3), Cc=new Float32Array(nv*3), Nn=new Float32Array(nv*3), UVa=new Float32Array(nv*2), idx=[];
       for(let i=s0;i<=s1;i++)for(let j=0;j<TM;j++){ const k=i*TM+j, o=((i-s0)*TM+j)*3; P[o]=XG[si][k]; P[o+1]=YG[si][k]; P[o+2]=ZG[si][k]; Cc.set(CG[si].subarray(k*3,k*3+3),o); UVa[((i-s0)*TM+j)*2]=XG[si][k]/9; UVa[((i-s0)*TM+j)*2+1]=ZG[si][k]/9; Nn.set(NG[si].subarray(k*3,k*3+3),o); }
-      for(let i=0;i<s1-s0;i++)for(let j=0;j<TM-1;j++){ const p00=i*TM+j,p01=p00+1,p10=(i+1)*TM+j,p11=p10+1; idx.push(p00,p01,p10,p01,p11,p10); }
+      for(let i=0;i<s1-s0;i++)for(let j=0;j<TM-1;j++){ const p00=i*TM+j,p01=p00+1,p10=(i+1)*TM+j,p11=p10+1, w0=sd>0?TD[j+1]-TD[j]:TD[TM-1-j]-TD[TM-2-j], g0=(s0+i)*TM+j, mq=Math.min(NQ[si][g0],NQ[si][g0+1],NQ[si][g0+TM],NQ[si][g0+TM+1]); if(mq<EDGE+w0+4) continue; idx.push(p00,p01,p10,p01,p11,p10); }
       const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('color',new THREE.BufferAttribute(Cc,3)); g.setAttribute('normal',new THREE.BufferAttribute(Nn,3)); g.setAttribute('uv',new THREE.BufferAttribute(UVa,2)); g.setIndex(idx); g.computeBoundingSphere(); const me=new THREE.Mesh(g,M.terr); me.receiveShadow=true; r.world.add(me); } }
   const gh=(si,i,d)=>{ let k=0; while(k<TM-2&&d>TD[k+1])k++; const t=Math.max(0,Math.min(1,(d-TD[k])/(TD[k+1]-TD[k]))), ja=si?k:TM-1-k, jb=si?k+1:TM-2-k; return mixn(YG[si][i*TM+ja],YG[si][i*TM+jb],t); };
   /* 풍경/코인/콘 배치 */
   const by={}, seedR=i=>{ const s=Math.sin(i*127.1+311.7)*43758.5453; return s-Math.floor(s); };
-  for(let i=0;i<N;i++){ const s=segs[i]; for(const q of s.sprites){ const lat=q.off*RH, si=lat>0?1:0, d=Math.abs(lat)-EDGE, y=d<0?Y[i]:gh(si,i,d), px_=X[i]+RX(i)*lat, pz_=Z[i]+RZ(i)*lat; let t=q.t; if(t!=='coin'&&t!=='cone'&&nearOther(px_,pz_,i)[0]<EDGE+8) continue; if(t==='bld') t='bld'+Math.floor((q.seed||seedR(i))*3);
+  for(let i=0;i<N;i++){ const s=segs[i]; for(const q of s.sprites){ const lat=q.off*RH, si=lat>0?1:0, d=Math.abs(lat)-EDGE, y=d<0?Y[i]:gh(si,i,d), px_=X[i]+RX(i)*lat, pz_=Z[i]+RZ(i)*lat; let t=q.t; if(t!=='coin'&&t!=='cone'&&(nearOther(px_,pz_,i)[0]<EDGE+8||(DS[i]*lat>0&&d>DM[i]*.8))) continue; if(t==='bld') t='bld'+Math.floor((q.seed||seedR(i))*3);
       (by[t]=by[t]||[]).push({q,x:px_,y,z:pz_,a:A[i],i,sc:q.sc||1,r:seedR(i*7+(q.off*13|0))}); } }
   for(const t in by){ const L=by[t], geo=protoFor(t,K); if(!geo) continue; const isB=t.startsWith('bld'), mat=isB?M.bld:t==='lamp'?M.lamp:t==='coin'?M.coin:M.scen, im=new THREE.InstancedMesh(geo,mat,L.length); im.frustumCulled=false; im.castShadow=!isB&&t!=='coin'; im.receiveShadow=false;
     const palB=['#7a86c8','#a07ac0','#6aa0c8','#c07aa0','#8a90a8'];
@@ -560,8 +561,8 @@ function render3(){
   if(player&&state!=='menu'){
     const cz=pz+playerZ, P=r3pathAt(cz), lat=px*RH, cx=P.x+P.rx*lat, cy=P.y, czz=P.z+P.rz*lat, hp=r.holderP;
     const P2=r3pathAt(cz-(21+sp*3+(boosting?2.5:0))/S3), P3=r3pathAt(cz+4/S3), slope=Math.atan2(P3.y-P.y,4);
-    hp.position.set(cx,cy-.18+Math.abs(Math.sin(bounce*.7))*.04*sp,czz); hp.rotation.set(-steer*.07*sp,-P.a-Math.PI/2-steer*.16-slideV*.3,slope);
-    cp.set(P2.x+P2.rx*lat*.9,Math.max(P2.y,cy-1)+8.6+sp*.6,P2.z+P2.rz*lat*.9); tgt.set(cx+P.fx*9,cy+1.2,czz+P.fz*9); fov=60+sp*9+((boosting||padT>0)?7:0);
+    hp.position.set(cx,cy-.18+Math.abs(Math.sin(bounce*.7))*.04*sp,czz); hp.rotation.set(-steer*.07*sp,-P.a-Math.PI/2-steer*.07,slope);
+    cp.set(P2.x+P2.rx*lat*.85,Math.max(P2.y,cy-1)+8.6+sp*.6,P2.z+P2.rz*lat*.85); tgt.set(cx+P.fx*9,cy+1.2,czz+P.fz*9); fov=60+sp*9+((boosting||padT>0)?7:0);
     r.spinA-=Math.min(30,speed*S3/(.46*CS))*dt; r.spin.forEach(h=>{ h.rotation.z=r.spinA; });
     const fon=(boosting||padT>0)&&state==='race'; r.flames.forEach(f=>{ f.visible=fon; if(fon){ f.scale.set(1+Math.random()*.9,.8+Math.random()*.4,.8+Math.random()*.4); } });
     r.sun.position.set(cx+r.sunDir.x*80,cy+r.sunDir.y*80,czz+r.sunDir.z*80); r.sun.target.position.set(cx,cy,czz); r.head.position.set(cx-P.fx*3,cy+4,czz-P.fz*3); r.head.target.position.set(cx+P.fx*30,cy,czz+P.fz*30);
@@ -578,7 +579,7 @@ function render3(){
   /* 하늘/산/입자는 카메라 따라가기 */
   r.dome.position.copy(cp); r.ring.position.set(cp.x,0,cp.z); r.ground.position.x=cp.x; r.ground.position.z=cp.z; r.sunD.position.set(cp.x+r.sunDir.x*2200,r.sunDir.y*2200,cp.z+r.sunDir.z*2200); if(r.stars) r.stars.position.copy(cp);
   if(r.parts){ const a=r.parts.geometry.attributes.position, lv=r.parts.userData.lava; for(let i=0;i<a.count;i++){ let y=a.getY(i)+(lv?1:-1)*(lv?6:5+(i%4))*dt; if(y<0) y+=50; if(y>50) y-=50; a.setY(i,y); a.setX(i,a.getX(i)+Math.sin(tt+i)*dt*(lv?1.5:2)); } a.needsUpdate=true; r.parts.position.set(cp.x,cp.y-20,cp.z); }
-  const bs=player&&state!=='menu'?Math.max(0,Math.min(1,(sp-.4)/.7+((boosting||padT>0)?.35:0))):0;
+  const bs=0;
   if(bs>.03){ if(player){ const v=r.holderP.position.clone().project(cam); r.bm.uniforms.c.value.set(v.x*.5+.5,v.y*.5+.5+.03); } r.bm.uniforms.s.value=bs; r.ren.setRenderTarget(r.rt); r.ren.render(r.sc,cam); r.ren.setRenderTarget(null); r.ren.render(r.bsc,r.bcam); } else r.ren.render(r.sc,cam);
   hud();
 }
