@@ -146,7 +146,7 @@ const oAlt=o=>.3+.45*(.5+.5*Math.sin(o.z*.0007+o.w*7));
 function startRace(){
   build(cfg.track); const C0=CARS[cfg.car], U=getUp(cfg.car); upg=U; player=Object.assign({},C0,{col:cfg.dcol||C0.col,led:cfg.led?parseInt(cfg.led.slice(1),16):0,hd:C0.hd*(1+.06*eff(U.tire)),acc:C0.acc*(1+.09*eff(U.turbo))}); maxSp=7200*C0.top*(1+.03*eff(U.eng));
   padOn=false; curHz=null; slideV=0; pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*eff(U.tank)); lap=1; lapT=0; raceT=0; coins=0; alt=.5; altIn=0; ringHit=0; ringTot=0; rings.forEach(q=>{q.lap=0;q.ok=null}); shake=0; steer=0; finT=0; result=null; padT=0;
-  const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.96:1.1; bestLap=0;
+  const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.74:1.0; bestLap=0;
   opps=[]; for(let i=0;i<nOpp;i++){ const row=Math.floor((i+1)/2)+1; opps.push({z:row*1000+(i%2?0:0),off:(i%2?.5:-.5),base:maxSp*(k-.05+Math.random()*.12),burst:3+Math.random()*6,speed:0,col:OPP[i],lane:(i%2?.5:-.5),prog:0,laps:1,done:false,rank:0,w:.9+Math.random()*.2}); }
   opps.forEach(o=>{ o.prog=o.z; });
   state='count'; cdT=3.2; cdLast=-1; $('boost').classList.add('on'); $('sl').classList.add('on'); $('sr').classList.add('on'); $('au').classList.add('on'); $('ad').classList.add('on'); closeOv(); sndInit();
@@ -196,7 +196,7 @@ function update(dt){
     px=Math.max(-1.6,Math.min(1.6,px));
     skyOff+=seg.curve*sp*dt*.045; hillOff+=seg.curve*sp*dt*.09;
     const oz=pz; pz+=speed*dt;
-    { const zo=oz+playerZ, zn=pz+playerZ; for(const rg of rings){ const d0=wrapD(rg.z-zo), d1=wrapD(rg.z-zn); if(d0>0&&d1<=0&&rg.lap!==lap&&state==='race'){ rg.lap=lap; ringTot++; if(Math.abs(px-rg.off)<.3&&Math.abs(alt-rg.alt)<.18){ rg.ok=true; ringHit++; padT=Math.max(padT,.9); nitro=Math.min(1,nitro+.08); say('링 통과!'); beep(900+ringHit%6*70,.15,.09,'triangle'); } else { rg.ok=false; speed*=.82; say('아깝다!'); } } } }
+    { const zo=oz+playerZ, zn=pz+playerZ; for(const rg of rings){ const d0=wrapD(rg.z-zo), d1=wrapD(rg.z-zn); if(d0>0&&d1<=0&&rg.lap!==lap&&state==='race'){ rg.lap=lap; ringTot++; if(Math.abs(px-rg.off)<.45&&Math.abs(alt-rg.alt)<.28){ rg.ok=true; ringHit++; padT=Math.max(padT,.9); nitro=Math.min(1,nitro+.08); say('링 통과!'); beep(900+ringHit%6*70,.15,.09,'triangle'); } else { rg.ok=false; speed*=.82; say('아깝다!'); } } } }
     if(Math.floor(pz/trackLen)>Math.floor(oz/trackLen)){ if(state==='race'&&(!bestLap||lapT<bestLap)) bestLap=lapT; lap++; lapT=0; if(state==='race'){ if(lap>TRACKS[cfg.track].laps){ finish(); } else say(lap===TRACKS[cfg.track].laps?'마지막 바퀴!':lap+'바퀴째','Lap '+lap); beep(660,.18,.1); } }
     /* 아이템/충돌 */
     for(const off of[seg,segs[(seg.index+1)%segs.length]]){ for(const sp2 of off.sprites){ if(sp2.t==='coin'&&!sp2.got&&Math.abs(sp2.off-px)<.3&&Math.abs((sp2.alt==null?.5:sp2.alt)-alt)<.28){ sp2.got=true; coins++; nitro=Math.min(1,nitro+.07*(1+.25*eff(upg.tank))); beep(1200+coins%5*60,.09,.07,'triangle'); }
@@ -204,7 +204,7 @@ function update(dt){
       else if(false&&(sp2.t==='tree'||sp2.t==='rock'||sp2.t==='cactus'||sp2.t==='bld'||sp2.t==='lamp'||sp2.t==='pine'||sp2.t==='palm'||sp2.t==='spire'||sp2.t==='snowman')&&Math.abs(sp2.off-px)<.32&&!sp2.hit){ sp2.hit=true; speed*=.3; shake=.4; padOn=false; px+=Math.sign(px)*-.15; beep(110,.3,.12,'sawtooth'); } } }
     if(false&&seg.pad&&state==='race'&&Math.abs(px-seg.padOff)<.3){ if(!padOn){ padOn=true; nitro=Math.min(1,nitro+.06*(1+.25*eff(upg.tank))); say('가속!'); beep(520,.3,.09,'triangle'); setTimeout(()=>beep(780,.25,.08,'triangle'),90); } padT=1; }
     if(seg.index%53===1) segs.forEach(q=>{});
-    for(const o of opps){ const dz=wrapD(o.z-pz-playerZ); if(dz>-300&&dz<300&&Math.abs(o.off-px)<.3&&Math.abs(oAlt(o)-alt)<.2&&state==='race'){ if(speed>o.speed*.9){ padOn=false; speed=Math.min(speed,o.speed*.92); shake=Math.max(shake,.2); px+=(px>=o.off?1:-1)*.03; } if(dz>0) o.speed*=.995; } }
+    for(const o of opps){ const dz=wrapD(o.z-pz-playerZ); if(dz>-300&&dz<300&&Math.abs(o.off-px)<.3&&Math.abs(oAlt(o)-alt)<.12&&state==='race'){ if(speed>o.speed*.9){ padOn=false; speed=Math.min(speed,o.speed*.92); shake=Math.max(shake,.2); px+=(px>=o.off?1:-1)*.03; } if(dz>0) o.speed*=.995; } }
     if(state==='fin'){ finT+=dt; if(finT>1.6&&!$('ov').classList.contains('on')) resultCard(); }
   }
   /* 상대 차 */
@@ -212,8 +212,8 @@ function update(dt){
     const myProg=pz;
     for(const o of opps){
       const sg=segAt(o.z), tgt=state==='count'?0:o.base*(1-Math.min(.08,Math.abs(sg.curve)*.012)); let rub=0;
-      if(state!=='count'){ const diff=(myProg-o.prog); rub=Math.max(-.1,Math.min(.3,diff/trackLen*1.6)); o.burst-=dt; if(o.burst<-1.8) o.burst=4+Math.random()*7; }
-      const goal=tgt*(1+rub)*(o.burst<0&&o.burst>-1.8?1.18:1); o.speed+= (goal-o.speed)*Math.min(1,dt*1.6);
+      if(state!=='count'){ const diff=(myProg-o.prog); rub=Math.max(-.1,Math.min(.08,diff/trackLen*1.6)); o.burst-=dt; if(o.burst<-1.8) o.burst=4+Math.random()*7; }
+      const goal=tgt*(1+rub)*(o.burst<0&&o.burst>-1.8?1.08:1); o.speed+= (goal-o.speed)*Math.min(1,dt*1.6);
       const oz=o.z; o.z=(o.z+o.speed*dt); o.prog+=o.speed*dt; sg.cars=sg.cars.filter(c=>c!==o);
       o.z=((o.z%trackLen)+trackLen)%trackLen; segAt(o.z).cars.push(o);
       /* 차선 피하기 */
