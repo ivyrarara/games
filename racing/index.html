@@ -556,7 +556,7 @@ function render3(){
   { const ch=H*(W>H?.2:.15); placeBtns(ch,ch*.86); }
   const r=R3, T=TRACKS[cfg.track], K=T.kind; g.clearRect(0,0,W,H);
   const now=performance.now(), dt=Math.min(.05,(now-r.lastT)/1000); r.lastT=now; const cam=r.cam, sp=Math.min(1.4,speed/maxSp);
-  if(player&&G3&&G3.car&&G3.car.parent!==r.holderP) r3attach();
+  if(player&&state!=='menu'&&G3&&G3.car&&G3.car.parent!==r.holderP) r3attach();
   let tgt=new THREE.Vector3(), cp=new THREE.Vector3(), fov=60;
   if(player&&state!=='menu'){
     const cz=pz+playerZ, P=r3pathAt(cz), lat=px*RH, cx=P.x+P.rx*lat, cy=P.y, czz=P.z+P.rz*lat, hp=r.holderP;
