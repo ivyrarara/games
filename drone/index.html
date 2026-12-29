@@ -70,7 +70,7 @@ let W=0,H=0,dpr=1,R3=null;
 function resize(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); g.setTransform(dpr,0,0,dpr,0,0); if(R3&&R3.resize) R3.resize(); }
 /* ---------- 설정 ---------- */
 const CARS=[
- {n:'빨강 번개',no:7,col:'#e4162b',dk:'#8c0d1b',top:1.0,acc:1.0,hd:1.0,d:'균형 잡힌 차'},
+ {n:'빨강 번개',no:7,col:'#e4162b',dk:'#8c0d1b',top:1.0,acc:1.0,hd:1.0,d:'균형 잡힌 드론'},
  {n:'파랑 돌고래',no:3,col:'#2a6ae0',dk:'#163a8c',top:.96,acc:1.0,hd:1.25,d:'코너를 잘 돌아요'},
  {n:'노랑 치타',no:9,col:'#ffc400',dk:'#a37800',top:1.06,acc:.85,hd:.85,d:'제일 빨라요'},
  {n:'초록 개구리',no:5,col:'#2fb45a',dk:'#146b32',top:.95,acc:1.4,hd:1.0,d:'가속이 빨라요'},
@@ -144,7 +144,7 @@ const keys={}, ptr=new Map(); let boostDown=false, btnL=false, btnR=false, btnU=
 const altInput=()=>Math.max(-1,Math.min(1,((keys.ArrowUp||keys.w)?1:0)-((keys.ArrowDown||keys.s)?1:0)+(btnU?1:0)-(btnD?1:0)));
 const oAlt=o=>.3+.45*(.5+.5*Math.sin(o.z*.0007+o.w*7));
 function startRace(){
-  build(cfg.track); const C0=CARS[cfg.car], U=getUp(cfg.car); upg=U; player=Object.assign({},C0,{hd:C0.hd*(1+.06*eff(U.tire)),acc:C0.acc*(1+.09*eff(U.turbo))}); maxSp=7200*C0.top*(1+.03*eff(U.eng));
+  build(cfg.track); const C0=CARS[cfg.car], U=getUp(cfg.car); upg=U; player=Object.assign({},C0,{col:cfg.dcol||C0.col,led:cfg.led?parseInt(cfg.led.slice(1),16):0,hd:C0.hd*(1+.06*eff(U.tire)),acc:C0.acc*(1+.09*eff(U.turbo))}); maxSp=7200*C0.top*(1+.03*eff(U.eng));
   padOn=false; curHz=null; slideV=0; pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*eff(U.tank)); lap=1; lapT=0; raceT=0; coins=0; alt=.5; altIn=0; ringHit=0; ringTot=0; rings.forEach(q=>{q.lap=0;q.ok=null}); shake=0; steer=0; finT=0; result=null; padT=0;
   const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.96:1.1; bestLap=0;
   opps=[]; for(let i=0;i<nOpp;i++){ const row=Math.floor((i+1)/2)+1; opps.push({z:row*1000+(i%2?0:0),off:(i%2?.5:-.5),base:maxSp*(k-.05+Math.random()*.12),burst:3+Math.random()*6,speed:0,col:OPP[i],lane:(i%2?.5:-.5),prog:0,laps:1,done:false,rank:0,w:.9+Math.random()*.2}); }
@@ -196,7 +196,7 @@ function update(dt){
     px=Math.max(-1.6,Math.min(1.6,px));
     skyOff+=seg.curve*sp*dt*.045; hillOff+=seg.curve*sp*dt*.09;
     const oz=pz; pz+=speed*dt;
-    { const zo=oz+playerZ, zn=pz+playerZ; for(const rg of rings){ const d0=wrapD(rg.z-zo), d1=wrapD(rg.z-zn); if(d0>0&&d1<=0&&rg.lap!==lap&&state==='race'){ rg.lap=lap; ringTot++; if(Math.abs(px-rg.off)<.3&&Math.abs(alt-rg.alt)<.18){ rg.ok=true; ringHit++; padT=Math.max(padT,.9); nitro=Math.min(1,nitro+.08); say('링 통과!'); beep(900+ringHit%6*70,.15,.09,'triangle'); } else { rg.ok=false; speed*=.82; say('아깝다!'); beep(200,.2,.08,'sawtooth'); } } } }
+    { const zo=oz+playerZ, zn=pz+playerZ; for(const rg of rings){ const d0=wrapD(rg.z-zo), d1=wrapD(rg.z-zn); if(d0>0&&d1<=0&&rg.lap!==lap&&state==='race'){ rg.lap=lap; ringTot++; if(Math.abs(px-rg.off)<.3&&Math.abs(alt-rg.alt)<.18){ rg.ok=true; ringHit++; padT=Math.max(padT,.9); nitro=Math.min(1,nitro+.08); say('링 통과!'); beep(900+ringHit%6*70,.15,.09,'triangle'); } else { rg.ok=false; speed*=.82; say('아깝다!'); } } } }
     if(Math.floor(pz/trackLen)>Math.floor(oz/trackLen)){ if(state==='race'&&(!bestLap||lapT<bestLap)) bestLap=lapT; lap++; lapT=0; if(state==='race'){ if(lap>TRACKS[cfg.track].laps){ finish(); } else say(lap===TRACKS[cfg.track].laps?'마지막 바퀴!':lap+'바퀴째','Lap '+lap); beep(660,.18,.1); } }
     /* 아이템/충돌 */
     for(const off of[seg,segs[(seg.index+1)%segs.length]]){ for(const sp2 of off.sprites){ if(sp2.t==='coin'&&!sp2.got&&Math.abs(sp2.off-px)<.3&&Math.abs((sp2.alt==null?.5:sp2.alt)-alt)<.28){ sp2.got=true; coins++; nitro=Math.min(1,nitro+.07*(1+.25*eff(upg.tank))); beep(1200+coins%5*60,.09,.07,'triangle'); }
@@ -235,7 +235,7 @@ const fmt=t=>{ const m=Math.floor(t/60), s=t-m*60; return m+':'+(s<10?'0':'')+s.
 function resultCard(){
   const r=result, solo=!r.rank, medal=solo?'🏁':(['🥇','🥈','🥉'][r.rank-1]||'🏁'), msg=solo?(r.newBest?'새 기록이에요!':'다음엔 더 빨리 달려 봐요!'):r.rank===1?'우와, 1등이에요!':r.rank<=3?'멋져요, 시상대에 올랐어요!':'조금만 더 달려 봐요!';
   const best=LS.get(bestKey(),0);
-  $('ov').innerHTML=`<div class="card"><div class="medal">${medal}</div><h1>${solo?fmt(r.time):r.rank+'등 / '+(opps.length+1)+'대'}</h1><div class="res">${msg}<br>${solo?'':'기록 <b>'+fmt(r.time)+'</b>'}${r.newBest?' 🎉 최고 기록!':''}<br>가장 빠른 한 바퀴 ⏱️ ${bestLap?fmt(bestLap):'-'}<br>모은 코인 🪙 ${r.coins}개<br>${r.gain&&r.gain.length?`<div style="margin:6px 0;padding:8px;border-radius:14px;background:#fff1c2">🎁 받은 부품! ${r.gain.map(p=>`<span style="font-size:34px">${p.e}</span>`).join(' ')}<br><span style="font-size:15px">${r.gain.map(p=>p.n).join(', ')}</span></div>`:(solo?'':'<span style="font-size:15px;opacity:.7">3등 안에 들면 부품을 받아요</span><br>')}<span style="font-size:16px;opacity:.7">이 코스 최고 기록 ${fmt(best)}</span></div><button class="go" id="again">🔁 한 번 더</button><button class="go alt" id="togar" type="button">🔧 정비소 (부품 ${Object.values(inv).reduce((a,b)=>a+b,0)}개)</button><button class="go alt" id="tomenu" type="button">🏁 차·코스 바꾸기</button><a class="go alt" href="../">🏠 처음으로</a></div>`;
+  $('ov').innerHTML=`<div class="card"><div class="medal">${medal}</div><h1>${solo?fmt(r.time):r.rank+'등 / '+(opps.length+1)+'대'}</h1><div class="res">${msg}<br>${solo?'':'기록 <b>'+fmt(r.time)+'</b>'}${r.newBest?' 🎉 최고 기록!':''}<br>가장 빠른 한 바퀴 ⏱️ ${bestLap?fmt(bestLap):'-'}<br>모은 코인 🪙 ${r.coins}개<br>${r.gain&&r.gain.length?`<div style="margin:6px 0;padding:8px;border-radius:14px;background:#fff1c2">🎁 받은 부품! ${r.gain.map(p=>`<span style="font-size:34px">${p.e}</span>`).join(' ')}<br><span style="font-size:15px">${r.gain.map(p=>p.n).join(', ')}</span></div>`:(solo?'':'<span style="font-size:15px;opacity:.7">3등 안에 들면 부품을 받아요</span><br>')}<span style="font-size:16px;opacity:.7">이 코스 최고 기록 ${fmt(best)}</span></div><button class="go" id="again">🔁 한 번 더</button><button class="go alt" id="togar" type="button">🔧 정비소 (부품 ${Object.values(inv).reduce((a,b)=>a+b,0)}개)</button><button class="go alt" id="tomenu" type="button">🏁 드론·코스 바꾸기</button><a class="go alt" href="../">🏠 처음으로</a></div>`;
   $('ov').classList.add('on'); $('again').onclick=startRace; $('tomenu').onclick=menu; { const t=$('togar'); if(t) t.style.display='none'; } }
 /* ---------- 그리기 ---------- */
 function proj(p,cx,cy,cz,camX){ p.camera.x=(p.world.x||0)-cx; p.camera.y=(p.world.y||0)-cy; p.camera.z=p.world.z-cz; p.screen.scale=camDepth/p.camera.z; p.screen.x=Math.round(W/2+p.screen.scale*p.camera.x*W/2); p.screen.y=Math.round(H*.45-p.screen.scale*p.camera.y*W/2*1.0); p.screen.w=Math.round(p.screen.scale*roadW*W/2); }
@@ -551,19 +551,19 @@ function r3rebuild(ti){
   if(r.env) r.env.dispose(); r.env=mkEnv(r.ren,T.sky[0],T.sky[1],T.grass[0],T.sun,night?2.5:lava?5:7); r.sc.environment=r.env;
   r.built=ti; r.groundY=r.ground.position.y;
 }
-function mkDrone(col){
+function mkDrone(col,ledC){
   const g=new THREE.Group(), rotors=[];
   const paint=new THREE.MeshPhysicalMaterial({color:col,roughness:.35,metalness:.4,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:.9}), dark=new THREE.MeshStandardMaterial({color:0x22252e,roughness:.45,metalness:.6}), glass=new THREE.MeshPhysicalMaterial({color:0x0a1220,roughness:.05,metalness:.9,clearcoat:1,envMapIntensity:1.6}), white=new THREE.MeshStandardMaterial({color:0xaab2c4,roughness:.5,metalness:.3});
   const add=(geo,mat,x,y,z,sx,sy,sz,rx,ry,rz)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); if(sx!=null) m.scale.set(sx,sy,sz); m.rotation.set(rx||0,ry||0,rz||0); m.castShadow=true; g.add(m); return m; };
   add(new THREE.SphereGeometry(1,40,24),paint,0,0,0,1.7,.62,1.15); add(new THREE.SphereGeometry(1,32,20),glass,.5,.3,0,.9,.42,.75); add(new THREE.SphereGeometry(.4,24,16),dark,1.6,-.4,0); add(new THREE.SphereGeometry(.2,16,12),glass,1.95,-.4,0); 
   for(const sx of[-1,1])for(const sz of[-1,1]){ const x=sx*2.1, z=sz*2.1; add(new THREE.BoxGeometry(3.1,.2,.34),dark,x/2,.05,z/2,1,1,1,0,-Math.atan2(z,x),0); add(new THREE.CylinderGeometry(.42,.5,.5,24),dark,x,.25,z);
     const rg=new THREE.Group(); rg.position.set(x,.62,z); rg.userData.dir=sx*sz>0?1:-1; for(let k=0;k<2;k++){ const b=new THREE.Mesh(new THREE.BoxGeometry(3.7,.05,.3),white); b.rotation.y=k*Math.PI/2; rg.add(b); } const dc=new THREE.Mesh(new THREE.CircleGeometry(1.9,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide})); dc.rotation.x=-Math.PI/2; rg.add(dc); g.add(rg); rotors.push(rg);
-    const led=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshBasicMaterial({color:sx>0?0x8fe8ff:0xff3030})); led.position.set(x,.1,z); g.add(led); }
+    const led=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),new THREE.MeshBasicMaterial({color:ledC||(sx>0?0x8fe8ff:0xff3030)})); led.position.set(x,.1,z); g.add(led); }
   for(const z of[-.85,.85]){ add(new THREE.CylinderGeometry(.07,.07,3.2,10),dark,0,-1.05,z,1,1,1,0,0,Math.PI/2); for(const x of[-1,1]) add(new THREE.CylinderGeometry(.06,.06,.9,8),dark,x,-.62,z); }
   return {g,rotors,paint};
 }
 function r3attach(){ const r=R3; if(!r||!player) return false;
-  if(!r.drone){ r.drone=mkDrone(player.col); r.holderP.add(r.drone.g); r.holderP.scale.setScalar(.62); for(let i=0;i<6;i++){ const d=mkDrone('#ffffff'), h=new THREE.Group(); h.scale.setScalar(.62); h.rotation.order='YZX'; h.add(d.g); h.visible=false; r.sc.add(h); r.opp.push({h,pm:d.paint,sp:d.rotors}); } }
+  if(!r.drone){ r.drone=mkDrone(player.col,player.led); r.holderP.add(r.drone.g); r.holderP.scale.setScalar(.62); for(let i=0;i<6;i++){ const d=mkDrone('#ffffff'), h=new THREE.Group(); h.scale.setScalar(.62); h.rotation.order='YZX'; h.add(d.g); h.visible=false; r.sc.add(h); r.opp.push({h,pm:d.paint,sp:d.rotors}); } }
   r.drone.paint.color.set(player.col); r.spin=r.drone.rotors; r.attFor=player; return true; }
 function r3detach(){}
 let _bk3='', _bk4='';
@@ -745,7 +745,7 @@ function garage(sw){
   ${PARTS.map(p=>{ const lv=U[p.k], mx=maxOf(U,p.k), need=costOf(lv), atMax=lv>=mx, sn=starNeed(U,p.k), ok=!atMax&&inv[p.k]>=need, evo=atMax&&inv.star>=sn, T=U[p.k+'T']||0; return `<div class="up"><div class="ue">${p.e}</div><div class="ut"><b>${p.n}</b>${T?' <small style="color:#c28a00">✨진화 '+T+'</small>':''} <small>${p.d}</small><div class="pips" style="flex-wrap:wrap">${Array.from({length:mx},(_,i)=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div></div><button class="ub${(atMax?evo:ok)?'':' off'}" data-up="${p.k}"${atMax?' data-evo="1"':''}>${atMax?(evo?'✨ 진화 (⭐'+sn+'개)':'⭐ '+sn+'개 필요'):ok?'올리기 ('+need+'개)':p.e+' '+need+'개 필요'}</button></div>`; }).join('')}
   <div class="res" style="font-size:17px;margin:8px 0 4px">🪙 모은 동전 <b>${inv.coin}</b>개 — 부품 사기</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px">${PARTS.map(p=>`<button class="ub${inv.coin>=100?'':' off'}" data-buy="${p.k}" style="padding:8px 10px;font-size:15px">${p.e} 100🪙</button>`).join('')}<button class="ub${inv.coin>=500?'':' off'}" data-buy="star" style="padding:8px 10px;font-size:15px">⭐ 500🪙</button></div>
-  <div class="hint">경기에서 3등 안에 들면 부품을 받아요. 1등이면 더 많이! 가끔 ⭐진화석도 나와요.</div><button class="go" id="gpaint" style="min-height:46px;font-size:20px;background:#8a3ff0;margin-bottom:8px">🎨 내 차에 그림 그리기</button><button class="go" id="gback" style="min-height:46px;font-size:22px">⬅ 돌아가기</button>`;
+  <div class="hint">경기에서 3등 안에 들면 부품을 받아요. 1등이면 더 많이! 가끔 ⭐진화석도 나와요.</div><button class="go" id="gpaint" style="min-height:46px;font-size:20px;background:#8a3ff0;margin-bottom:8px">🎨 내 드론에 그림 그리기</button><button class="go" id="gback" style="min-height:46px;font-size:22px">⬅ 돌아가기</button>`;
   const gp=$('gp');
   gp.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{ cfg.car=+b.dataset.car; LS.set('drone.cfg',cfg); garage('car'); });
   gp.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ if(G3&&G3.anim) return; const k=b.dataset.up, lv=U[k], need=costOf(lv); if(lv>=maxOf(U,k)){ const sn=starNeed(U,k); if(inv.star<sn) return; inv.star-=sn; ups[ci]=Object.assign(U,{[k+'T']:(U[k+'T']||0)+1}); saveInv(); beep(700,.15,.09,'square'); setTimeout(()=>beep(1000,.15,.09,'triangle'),200); setTimeout(()=>beep(1500,.3,.09,'triangle'),420); garage(); return; } if(inv[k]<need) return; inv[k]-=need; ups[ci]=Object.assign(U,{[k]:lv+1}); saveInv(); beep(500,.1,.08,'square'); setTimeout(()=>beep(900,.12,.08,'triangle'),260); setTimeout(()=>beep(1300,.2,.08,'triangle'),480); garage(k); });
@@ -755,6 +755,52 @@ function garage(sw){
   const go=()=>{ if(!G3||!G3.sc) return; G3.size(); G3.setColor(C.col); G3.setNo(C.no||7); G3.setArt(ART[ci]||null); if(sw&&sw!=='car'){ G3.swap(sw,U[sw]); } else { G3.setAll(U); } if(!G3.run){ G3.run=true; G3.loop(); } };
   if(window.THREE){ if(!G3) try{ G3=g3init(); }catch(e){ G3=null; } go(); }
   else loadThree(ok=>{ if(ok&&$('gbay').style.display!=='none'){ try{ G3=g3init(); }catch(e){ G3=null; } go(); } });
+}
+
+/* ---------- 드론 정비소 ---------- */
+const DCOL=['#e4162b','#ff8a00','#ffc400','#2fb45a','#2fd6b0','#2a6ae0','#8a3ff0','#ff6ab8','#f2f4f8','#14141c','#8a5a2b','#9aa3b5'];
+const DLED=['#8fe8ff','#ff3030','#39ff6a','#ffe030','#ff5cf0','#ffffff'];
+let D3=null;
+function dgarage(){
+  state='menu'; closeOv(); let el=$('dgar');
+  if(!el){ el=document.createElement('div'); el.id='dgar'; el.style.cssText='position:fixed;inset:0;z-index:20;background:#120c1a;touch-action:none'; el.innerHTML='<canvas id="dcv" style="position:absolute;left:0;top:0;touch-action:none"></canvas><div id="dtip" style="position:absolute;left:14px;bottom:14px;background:rgba(0,0,0,.45);color:#fff;border-radius:12px;padding:6px 12px;font-size:15px;pointer-events:none">↔ 손가락으로 돌려 보세요</div><div class="gp" id="dgp" style="position:absolute;right:8px;top:8px;bottom:8px;width:min(40vw,340px)"></div>'; document.body.appendChild(el);
+    const st=document.createElement('style'); st.textContent='#dcv{width:calc(100% - min(40vw,340px) - 14px);height:100%}@media (max-aspect-ratio:21/20){#dcv{width:100%;height:50%}#dgp{left:8px!important;right:8px;top:calc(50% + 4px)!important;width:auto!important}#dtip{bottom:auto!important;top:calc(50% - 40px)}}.sw{width:46px;height:46px;border-radius:50%;border:5px solid #0003;margin:4px}.sw.on{border-color:#14141c;box-shadow:0 0 0 3px #fff,0 0 0 6px #14141c}'; document.head.appendChild(st); }
+  el.style.display='block';
+  const sw=(arr,cur,a)=>arr.map(c=>`<button class="sw${c===cur?' on':''}" data-${a}="${c}" style="background:${c}"></button>`).join('');
+  const cc=cfg.dcol||CARS[cfg.car].col, cl=cfg.led||'';
+  $('dgp').innerHTML=`<h1>🔧 드론 정비소</h1><div class="res" style="font-size:19px;margin:8px 0 2px"><b>몸체 색</b></div><div>${sw(DCOL,cc,'c')}</div><div class="res" style="font-size:19px;margin:8px 0 2px"><b>불빛 색</b></div><div><button class="sw${cl?'':' on'}" data-l="" style="background:linear-gradient(90deg,#8fe8ff 50%,#ff3030 50%)"></button>${sw(DLED,cl,'l')}</div><button class="go" id="dback" style="min-height:48px;font-size:22px;margin-top:12px">⬅ 돌아가기</button>`;
+  $('dgp').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ cfg.dcol=b.dataset.c; LS.set('drone.cfg',cfg); D3&&D3.set(cfg.dcol,cfg.led); dgarage(); });
+  $('dgp').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ cfg.led=b.dataset.l; LS.set('drone.cfg',cfg); D3&&D3.set(cfg.dcol||CARS[cfg.car].col,cfg.led); dgarage(); });
+  $('dback').onclick=()=>{ if(D3) D3.run=false; el.style.display='none'; menu(); };
+  const go=()=>{ if(!D3) try{ D3=d3init(); }catch(e){ D3=null; } if(D3){ D3.set(cfg.dcol||CARS[cfg.car].col,cfg.led); D3.size(); if(!D3.run){ D3.run=true; D3.loop(); } } };
+  if(window.THREE) go(); else loadThree(ok=>{ if(ok) go(); });
+}
+function d3init(){
+  const cv=$('dcv'), ren=new THREE.WebGLRenderer({canvas:cv,antialias:true}); ren.setPixelRatio(Math.min(devicePixelRatio||1,2)); ren.setClearColor(0x120c1a); ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
+  const sc=new THREE.Scene(); sc.environment=mkEnv(ren,'#3a4468','#8a90b0','#14101c','#ffffff',8); sc.fog=new THREE.Fog(0x120c1a,16,38); const cam=new THREE.PerspectiveCamera(36,1,.1,80);
+  sc.add(new THREE.HemisphereLight(0xcfd6ff,0x2a1a22,1.05));
+  const sp=new THREE.SpotLight(0xffffff,2.3,30,.75,.5); sp.position.set(2,9,5); sp.castShadow=true; sp.shadow.mapSize.set(1024,1024); sc.add(sp,sp.target);
+  const r1=new THREE.PointLight(0xff4a2a,1.3,22); r1.position.set(7,3,-4); const r2=new THREE.PointLight(0x4a6bff,1.1,22); r2.position.set(-7,3,-3); sc.add(r1,r2);
+  const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.25},o||{}));
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(16,48),M(0x1d1722,{roughness:.85})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; sc.add(fl);
+  const wl=new THREE.Mesh(new THREE.PlaneGeometry(40,12),M(0x262033,{roughness:.9})); wl.position.set(0,6,-9); sc.add(wl);
+  for(let i=0;i<5;i++){ const l=new THREE.Mesh(new THREE.BoxGeometry(40,.06,.05),new THREE.MeshBasicMaterial({color:0x3b3350})); l.position.set(0,1.5+i*2,-8.95); sc.add(l); }
+  /* 벽 선반: 부품 상자와 프로펠러 */
+  for(let i=-3;i<=3;i++){ const b=new THREE.Mesh(new THREE.BoxGeometry(1.1,.7,.9),M([0xe4162b,0xffc400,0x2a6ae0,0x2fb45a][(i+3)%4])); b.position.set(i*2.4,2.2+((i+3)%2)*2,-8.4); sc.add(b); }
+  const tb=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.6,1.2),M(0xc8202a)); tb.position.set(-6.2,.8,-5.2); tb.castShadow=true; sc.add(tb);
+  for(let i=0;i<3;i++){ const d=new THREE.Mesh(new THREE.BoxGeometry(2.2,.38,.05),M(0x8c1019)); d.position.set(-6.2,.35+i*.5,-4.58); sc.add(d); }
+  const tt=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.6,.16,44),M(0x2c2438,{roughness:.5,metalness:.4})); tt.position.y=.08; tt.receiveShadow=true; sc.add(tt);
+  [2.2,3.1].forEach((r,i)=>{ const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.05,48),new THREE.MeshBasicMaterial({color:i?0x4a4a70:0xffb020,transparent:true,opacity:.7})); m.rotation.x=-Math.PI/2; m.position.y=.17; sc.add(m); });
+  /* 정비 암 + 드론 받침대 */
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,1.5,16),M(0x8a8fa0,{metalness:.7,roughness:.35})); st.position.y=.9; st.castShadow=true; sc.add(st);
+  const hold=new THREE.Group(); hold.position.y=2.35; sc.add(hold);
+  const S={sc,cam,ren,hold,drone:null,ry:.6,vy:0,run:false,t:0,set(col,led){ if(S.drone) hold.remove(S.drone.g); S.drone=mkDrone(col,led?parseInt(led.slice(1),16):0); S.drone.g.scale.setScalar(.8); hold.add(S.drone.g); },
+    size(){ const w=cv.clientWidth||600,h=cv.clientHeight||400; ren.setSize(w,h,false); cam.aspect=w/h; const k=Math.max(1,1.25/cam.aspect*.9)*1.55; cam.position.set(0,5+k*.5,9.5*k); cam.lookAt(0,2.2,0); cam.updateProjectionMatrix(); },
+    loop(){ if(!S.run) return; requestAnimationFrame(S.loop); const dt=.016; S.t+=dt; if(!S.drag) { S.ry+=S.vy; S.vy*=.95; if(Math.abs(S.vy)<.004) S.ry+=.004; } hold.rotation.y=S.ry; hold.position.y=2.35+Math.sin(S.t*2)*.07; if(S.drone){ S.drone.rotors.forEach(h=>{ h.rotation.y+=dt*55*h.userData.dir; }); } ren.render(sc,cam); }};
+  S.loop=S.loop.bind(S);
+  let lx=0; cv.onpointerdown=e=>{ S.drag=true; lx=e.clientX; S.vy=0; cv.setPointerCapture(e.pointerId); }; cv.onpointermove=e=>{ if(!S.drag) return; const d=(e.clientX-lx)*.012; S.ry+=d; S.vy=d; lx=e.clientX; }; cv.onpointerup=cv.onpointercancel=()=>{ S.drag=false; };
+  addEventListener('resize',()=>{ if(S.run) S.size(); });
+  return S;
 }
 /* ---------- 메뉴 ---------- */
 function closeOv(){ $('ov').classList.remove('on'); }
@@ -767,7 +813,7 @@ function menu(){
   $('ov').querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{ cfg.track=+b.dataset.tr; LS.set('drone.cfg',cfg); menu(); });
   $('ov').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ cfg.mode=b.dataset.md; LS.set('drone.cfg',cfg); menu(); });
   $('ov').querySelectorAll('[data-ez]').forEach(b=>b.onclick=()=>{ cfg.easy=b.dataset.ez==='1'; LS.set('drone.cfg',cfg); menu(); });
-  $('go').onclick=startRace; { const gb=$('gar'); if(gb) gb.style.display='none'; }
+  $('go').onclick=startRace; { const gb=$('gar'); if(gb){ gb.textContent='🔧 드론 정비소'; gb.onclick=dgarage; } }
 }
 $('bMenu').onclick=menu;
 /* ---------- 루프 ---------- */
