@@ -22,8 +22,12 @@ cookiecutter:{n:'쿠키커터상어',tag:'동그랗게 베어 무는 작은 상�
  L:'📏 어른 팔뚝쯤이에요 (약 40cm)',K:'🍎 사과 한두 개 무게쯤이에요',S:'🌊 깊은 바다에서 천천히 오르내려요.',
  w:'입술로 큰 동물의 몸에 붙어서 쿠키 틀처럼 동그란 조각을 베어 물어요.',d:'몸이 작아서 큰 동물에게는 위험해요.',s:'배가 푸르게 빛나서 먹이를 유인한다고 추정돼요.',
  f:'깊은 바다에서 낮에는 깊이, 밤에는 위로 올라와요. 고래, 참치 같은 큰 동물의 몸에 동그란 자국을 남겨요.'}
+,swallower:{n:'검은삼킴이',tag:'자기보다 큰 먹이도 삼키는 물고기',art:'swallower',len:.25,kg:.2,kmh:null,
+ L:'📏 어른 손바닥보다 조금 길어요 (약 25cm)',K:'🍎 사과 한 개보다 가벼워요 (추정)',S:'🌊 깊은 바다에서 천천히 헤엄쳐요.',
+ w:'날카로운 이빨로 먹이를 붙잡고 자기보다 큰 물고기도 통째로 삼켜요.',d:'새까만 몸이라 어두운 깊은 바다에서 눈에 잘 안 띄어요.',s:'아주 어두운 깊은 바다에서도 먹이를 찾아요.',
+ f:'깊은 바다에 살아요. 늘어나는 배 덕분에 자기보다 큰 물고기를 삼킬 수 있어요. 가끔 너무 큰 먹이를 삼켜서 배가 부풀어 오른 채 발견돼요.'}
 });
-window.WW_WIKI=Object.assign(window.WW_WIKI||{},{frilled:'Frilled_shark',spinner:'Spinner_shark',dogfish:'Spiny_dogfish',bonnethead:'Bonnethead',cookiecutter:'Cookiecutter_shark'});
+window.WW_WIKI=Object.assign(window.WW_WIKI||{},{frilled:'Frilled_shark',spinner:'Spinner_shark',dogfish:'Spiny_dogfish',bonnethead:'Bonnethead',cookiecutter:'Cookiecutter_shark',swallower:'Chiasmodon_niger'});
 const m=(id,a,b,win,close,env,place,beats,why,note)=>M.push({id,a,b,win,close,env,place,beats,why,note:note||''});
 /* 프릴샤크 */
 m('frilled-squid','frilled','squid','b',true,'sea','깊은 바다',
@@ -117,5 +121,30 @@ m('cookie-orca','cookiecutter','orca','b',false,'sea','깊은 바다',
 m('cookie-mega','cookiecutter','megalodon','b',false,'sea','깊은 바다',
  ['쿠키커터상어가 메갈로돈 몸에 붙으려 해요.','메갈로돈이 몸을 흔들어요.','메갈로돈이 한입에 물어요.'],
  ['메갈로돈이 아주 커요.','이빨이 크고 힘이 세요.','쿠키커터상어는 너무 작아요.'],
+ '가상의 대결이에요.');
+/* 검은삼킴이 */
+m('swallower-cookie','swallower','cookiecutter','a',true,'sea','깊은 바다',
+ ['쿠키커터상어가 검은삼킴이에게 다가가요.','검은삼킴이가 입을 크게 벌려요.','검은삼킴이가 쿠키커터상어를 통째로 삼켜요.'],
+ ['쿠키커터상어가 조금 더 길어요.','검은삼킴이는 자기보다 큰 먹이도 삼킬 수 있어요.','쿠키커터상어가 먼저 물면 아슬아슬해요.'],
+ '가상의 대결이에요.');
+m('swallower-frilled','swallower','frilled','b',false,'sea','깊은 바다',
+ ['검은삼킴이가 어둠 속에서 헤엄쳐요.','프릴샤크가 몸을 휘어 다가가요.','프릴샤크가 한입에 물어요.'],
+ ['프릴샤크가 훨씬 크고 무거워요.','이빨이 아주 많아요.','검은삼킴이는 너무 큰 먹이는 삼킬 수 없어요.'],
+ '가상의 대결이에요.');
+m('swallower-dogfish','swallower','dogfish','b',false,'sea','차가운 바다',
+ ['검은삼킴이가 입을 벌려요.','가시돔발상어가 가시를 세워요.','가시돔발상어가 먼저 물어요.'],
+ ['가시돔발상어가 훨씬 크고 무거워요.','등의 가시가 따끔해요.','검은삼킴이가 삼키기엔 너무 커요.'],
+ '가상의 대결이에요.');
+m('swallower-bonnet','swallower','bonnethead','b',false,'sea','바다',
+ ['검은삼킴이가 입을 벌려요.','보닛헤드상어가 다가가요.','보닛헤드상어가 먼저 물어요.'],
+ ['보닛헤드상어가 훨씬 크고 무거워요.','턱이 튼튼해요.','검은삼킴이가 삼키기엔 너무 커요.'],
+ '가상의 대결이에요.');
+m('swallower-squid','swallower','squid','b',false,'sea','깊은 바다',
+ ['검은삼킴이가 어둠 속에서 입을 벌려요.','대왕오징어가 긴 다리를 뻗어요.','대왕오징어가 붙잡아요.'],
+ ['대왕오징어가 훨씬 크고 무거워요.','빨판 달린 긴 다리로 붙잡아요.','검은삼킴이는 작아서 불리해요.'],
+ '가상의 대결이에요.');
+m('swallower-orca','swallower','orca','b',false,'sea','바다',
+ ['검은삼킴이가 입을 벌려요.','범고래가 다가가요.','범고래가 한입에 삼켜요.'],
+ ['범고래가 훨씬 크고 무거워요.','이빨이 크고 힘이 세요.','검은삼킴이는 작아서 불리해요.'],
  '가상의 대결이에요.');
 })();
