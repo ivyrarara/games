@@ -16,7 +16,7 @@ balloon:mk('풍선상어','몸을 부풀리는 상어','balloon',.7,2,'📏 7살
 ghost:mk('유령상어','상어 사촌 물고기','ghost',1.2,5,'📏 7살 아이 키와 비슷해요 (약 1.2m)','🐈 고양이 한 마리 무게쯤이에요 (추정)','🌊 깊은 바다에서 큰 가슴지느러미를 펄럭여요.','단단한 판 모양 이빨로 조개나 게를 으깨 먹어요.','등지느러미 앞의 가시로 건드리는 상대를 찔러요.','큰 눈으로 어두운 바다에서도 볼 수 있어요.','깊은 바다에 살아요. 상어와 가까운 친척이지만 이빨이 판처럼 생겼어요.')
 });
 window.WW_WIKI=Object.assign(window.WW_WIKI||{},{lantern:'Dwarf_lanternshark',angel:'Angelshark',zebra:'Zebra_shark',catshark:'Catshark',wobblegong:'Wobbegong',blacknose:'Blacknose_shark',nurse:'Nurse_shark',croc:'Crocodile_shark',epaulette:'Epaulette_shark',balloon:'Balloon_shark',ghost:'Chimaera'});
-const jo=(n,a,b)=>{ const c=n.charCodeAt(n.length-1); return n+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b); };
+const jo=(n,a,b)=>{ const c=n.charCodeAt(n.length-1); return ((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b); };
 const gen=(a,b,win,close,place)=>{
   const X=A[a],Y=A[b], W=win==='a'?X:Y, L=win==='a'?Y:X;
   const r=W.kg/L.kg;
