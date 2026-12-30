@@ -188,8 +188,8 @@ function update(dt){
     const dx=dt*1.5*C.hd*Math.max(.35,Math.min(1,sp+.2));
     px+=steer*dx*(slip?.3:1); if(slip){ slideV+=steer*dt*.9; slideV*=1-dt*.25; } else slideV*=Math.max(0,1-dt*3); px+=slideV*dt; px-=dx*sp*seg.curve*.6*(state==='fin'?0:1);
     if(Math.abs(s)<.1&&sp>.08&&!slip) px-=px*dt*.3; /* 손을 떼면 조금씩 가운데로 */
-    if(Math.abs(px)>1&&s*Math.sign(px)<=0) px-=Math.sign(px)*dt*(.6+2.2*(Math.abs(px)-1)); /* 길 밖이면 부드럽게 돌아옴 */
-    px=Math.max(-1.5,Math.min(1.5,px));
+    if(Math.abs(px)>1&&s*Math.sign(px)<=0) px-=Math.sign(px)*dt*(1.2+3*(Math.abs(px)-1)); /* 길 밖이면 부드럽게 돌아옴 */
+    px=Math.max(-1.2,Math.min(1.2,px));
     skyOff+=seg.curve*sp*dt*.045; hillOff+=seg.curve*sp*dt*.09;
     const oz=pz; pz+=speed*dt;
     if(Math.floor(pz/trackLen)>Math.floor(oz/trackLen)){ if(state==='race'&&(!bestLap||lapT<bestLap)) bestLap=lapT; lap++; lapT=0; if(state==='race'){ if(lap>TRACKS[cfg.track].laps){ finish(); } else say(lap===TRACKS[cfg.track].laps?'마지막 바퀴!':lap+'바퀴째','Lap '+lap); beep(660,.18,.1); } }
