@@ -38,7 +38,7 @@ function sess(){ if(DAY===null){ DAY=LS.get('sess',false)||false; if(DAY&&DAY.un
 function setSess(min){ DAY={left:(min>0?min:20)*60}; LS.set('sess',DAY); }
 function timeLeft(){ const x=sess(); if(!x) return 0; if(x.left<=0){ if(!x.lk){ x.lk=Date.now(); LS.set('sess',x); } else if(Date.now()-x.lk>=10800000){ DAY={left:1200}; LS.set('sess',DAY); return 1200; } } return x.left; }
 function reopenTxt(){const x=sess();if(!x||!x.lk)return'';const tm=Math.ceil(Math.max(0,10800000-(Date.now()-x.lk))/60000),h=Math.floor(tm/60),m=tm%60;return (h?h+'시간 ':'')+m+'분';}
-function fmtLeft(){ const t=timeLeft(); return t<=0?'잠김 · '+reopenTxt()+' 뒤에 열려요':'남은 시간 '+Math.floor(Math.ceil(t)/60)+':'+String(Math.ceil(t)%60).padStart(2,'0'); }
+function fmtLeft(){ const t=timeLeft(); return t<=0?'잠김':'남은 시간 '+Math.floor(Math.ceil(t)/60)+':'+String(Math.ceil(t)%60).padStart(2,'0'); }
 function pinPad(title,sub){
   return new Promise(res=>{
     let v='';
@@ -69,7 +69,7 @@ async function confirmParent(){
   }
 }
 function limChips(cur){ return [20].map(v=>'<button class="chip'+(cur===v?' on':'')+'" data-gl="'+v+'">'+v+'분'+'</button>').join(''); }
-function showLock(){ flush(); const pre=opts.hub?'':'../'; open('<div class="big">🌙</div><h2>게임 시간이 끝났어요</h2><div class="sub">20분을 다 썼어요. 3시간 뒤에 다시 열려요.</div><button class="go alt" data-ga="parent">🙅🏻‍♀️ 부모님 확인</button><a class="go alt" href="'+pre+'music/" style="display:block;line-height:56px;text-decoration:none;text-align:center">🎹 뮤직 퀘스트</a><a class="go alt" href="'+pre+'multiply/" style="display:block;line-height:56px;text-decoration:none;text-align:center">✖️ 곱셈 몬스터</a>'+(opts.hub?'':'<a class="go alt" href="../" style="display:block;line-height:56px;text-decoration:none;text-align:center">🏠 처음으로</a>'),'lock'); }
+function showLock(){ flush(); const pre=opts.hub?'':'../'; open('<div class="big">🌙</div><h2>이번엔 여기까지!</h2><button class="go alt" data-ga="parent">🙅🏻‍♀️ 부모님 확인</button><a class="go alt" href="'+pre+'music/" style="display:block;line-height:56px;text-decoration:none;text-align:center">🎹 뮤직 퀘스트</a><a class="go alt" href="'+pre+'multiply/" style="display:block;line-height:56px;text-decoration:none;text-align:center">✖️ 곱셈 몬스터</a>'+(opts.hub?'':'<a class="go alt" href="../" style="display:block;line-height:56px;text-decoration:none;text-align:center">🏠 처음으로</a>'),'lock'); }
 function showParent(){
   const x=sess(), cur=(x&&x.unl)?0:20;
   let h='<h2>🙅🏻‍♀️ 부모님 설정</h2><div class="sub">'+(timeLeft()<=0?'다시 열어 줄까요?':'지금 '+fmtLeft()+' · 새로 고르면 다시 시작돼요')+'</div>';
@@ -153,7 +153,7 @@ window.Guard={
   parentFlow,
   left:()=>timeLeft(),
   lock:()=>showLock(),
-  label(sec){ return sec<=0?'🌙 '+reopenTxt()+' 뒤 열림':'⏱ 남은 시간 '+(()=>{const t=Math.max(0,Math.ceil(sec));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');})(); },
+  label(sec){ return sec<=0?'🌙 쉬는 중':'⏱ 남은 시간 '+(()=>{const t=Math.max(0,Math.ceil(sec));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');})(); },
   LS
 };
 })();
