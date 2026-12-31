@@ -21,15 +21,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .b.hl{animation:pl .7s infinite alternate;background:#ffd23f}
 @keyframes pl{from{box-shadow:0 6px 0 #9db8cc,0 0 0 0 #ff7a00}to{box-shadow:0 6px 0 #9db8cc,0 0 0 12px rgba(255,122,0,.55)}}
 #ov{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(20,33,61,.45);padding:14px}
-.card{background:#fff;border-radius:28px;padding:20px 24px;max-width:min(92vw,620px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 8px 0 #9db8cc}
+.card{background:#fff;border-radius:28px;padding:20px 24px;max-width:min(94vw,760px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 8px 0 #9db8cc}
 .card h2{margin:0 0 8px;font-size:clamp(24px,4.4vmin,34px)}
 .card p{margin:6px 0;font-size:clamp(16px,2.8vmin,22px);line-height:1.4;font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif}
 .btn{border:0;border-radius:20px;background:#ff7a00;color:#fff;font-family:inherit;font-size:clamp(20px,3.4vmin,28px);padding:12px 28px;margin:8px 6px 0;box-shadow:0 5px 0 #b45300;cursor:pointer}
 .btn.w{background:#e8eef5;color:#14213d;box-shadow:0 5px 0 #a8b6c6}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b45300}
-#menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px}
+#menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:10px}
 .les{border:0;border-radius:22px;background:#e8f3fb;padding:12px 8px;font-family:inherit;color:#14213d;font-size:18px;box-shadow:0 5px 0 #a8c4da;cursor:pointer}
-.les b{display:block;font-size:34px}.les .st{font-size:22px;letter-spacing:2px;color:#f5a400}
+.les b{display:block;font-size:34px}.les small{font-size:15px;opacity:.75}.les .st{font-size:22px;letter-spacing:2px;color:#f5a400}
 </style>
 </head>
 <body>
@@ -58,19 +58,19 @@ const gatesL2=[];for(let i=0;i<10;i++)gatesL2.push({z:55+i*42,x:i%2?9:-9});
 const c5=sinC(12,.03);
 const gatesL5=[];for(let i=0;i<8;i++){const z=80+i*58;gatesL5.push({z,x:c5(z)+(i%2?3:-3)})}
 const LESSONS=[
-{n:'A자 브레이크',ico:'🔺',len:260,grade:.62,hw:10,c:z=>0,stop:[185,225],
+{lv:'Beginner',n:'A자 브레이크',ico:'🔺',len:260,grade:.62,hw:10,c:z=>0,stop:[185,225],
  tips:['스키 앞쪽 끝은 모으고, 뒤쪽은 벌려요 (A자 모양).','무릎을 살짝 굽히고 눈은 앞을 봐요.','벌린 만큼 속도가 줄어요. 너무 일찍 하면 멈춰서 안 내려가요.'],
  goal:'주황색 구역 안에서 멈추기'},
-{n:'방향 바꾸기',ico:'↔️',len:450,grade:.5,hw:15,c:z=>0,gates:gatesL2,
+{lv:'Novice',n:'방향 바꾸기',ico:'↔️',len:450,grade:.5,hw:15,c:z=>0,gates:gatesL2,
  tips:['가고 싶은 곳을 먼저 눈으로 봐요.','몸무게를 바깥쪽 스키에 실으면 그쪽으로 돌아요.','너무 빠르면 못 돌아요. 속도를 먼저 줄여요.'],
  goal:'깃발 사이를 지나가기'},
-{n:'커브 속도 조절',ico:'🌀',len:440,grade:.55,hw:10,c:sinC(14,.035),signs:1,
+{lv:'Intermediate',n:'커브 속도 조절',ico:'🌀',len:440,grade:.55,hw:10,c:sinC(14,.035),signs:1,
  tips:['커브 앞에서 미리 속도를 줄여요.','커브 중간에 브레이크하면 불안해요. 들어가기 전에!','속도가 빠를수록 커브가 크게 돌아요.'],
  goal:'그물에 닿지 않고 내려가기'},
-{n:'웅크리기와 울퉁불퉁',ico:'🏂',len:420,grade:.5,hw:10,c:sinC(6,.03),bumps:[[90,140],[220,270],[330,370]],
+{lv:'Advanced',n:'웅크리기와 울퉁불퉁',ico:'🏂',len:420,grade:.5,hw:10,c:sinC(6,.03),bumps:[[90,140],[220,270],[330,370]],
  tips:['평평한 곳에서는 웅크리면 바람을 덜 맞아 빨라져요.','울퉁불퉁한 길(혹)에서는 일어서서 무릎을 쿠션처럼!','웅크린 채로 혹을 만나면 넘어져요.'],
  goal:'넘어지지 않고 빨리 내려가기'},
-{n:'졸업 코스',ico:'🎓',len:560,grade:.55,hw:11,c:c5,gates:gatesL5,signs:1,bumps:[[200,250],[400,440]],
+{lv:'Pro',n:'종합 코스',ico:'🎓',len:560,grade:.55,hw:11,c:c5,gates:gatesL5,signs:1,bumps:[[200,250],[400,440]],
  tips:['지금까지 배운 걸 다 써요.','커브 앞 브레이크, 혹에서는 일어서기, 깃발은 눈으로 보고!','평평한 곳에서는 웅크려도 좋아요.'],
  goal:'깃발·그물·혹 모두 조심하기'}];
 const inBump=(L,z)=>L.bumps&&L.bumps.some(b=>z>=b[0]&&z<=b[1]);
@@ -139,10 +139,10 @@ function show(h){card.innerHTML=h;ov.style.display='flex';}
 function hide(){ov.style.display='none';}
 function setPlay(on){['#ctl','#hint','#hud'].forEach(q=>$(q).style.display=on?(q==='#ctl'?'flex':'block'):'none');}
 function menu(){mode='menu';setPlay(false);const pr=LS.get('prog',{});
- show('<h2>⛷️ 스키 교실</h2><p>진짜 스키 타는 요령을 하나씩 배워요</p><div id="menu">'+LESSONS.map((l,i)=>`<button class="les" data-i="${i}"><b>${l.ico}</b>${i+1}. ${l.n}<div class="st">${'★'.repeat(pr[i]||0)+'☆'.repeat(3-(pr[i]||0))}</div></button>`).join('')+'</div>');
+ show('<h2>⛷️ 스키 교실</h2><p>Beginner에서 Pro까지, 진짜 스키 요령을 하나씩!</p><div id="menu">'+LESSONS.map((l,i)=>`<button class="les" data-i="${i}"><b>${l.ico}</b>${l.lv}<br><small>${l.n}</small><div class="st">${'★'.repeat(pr[i]||0)+'☆'.repeat(3-(pr[i]||0))}</div></button>`).join('')+'</div>');
  card.querySelectorAll('.les').forEach(b=>b.onclick=()=>intro(+b.dataset.i));}
 function intro(i){LI=i;attempts=0;const l=LESSONS[i];mode='intro';
- show(`<h2>${l.ico} ${i+1}. ${l.n}</h2><p>🎯 ${l.goal}</p>`+l.tips.map(t=>`<p>• ${t}</p>`).join('')+'<button class="btn" id="go">시작!</button><button class="btn w" id="bk">목록</button>');
+ show(`<h2>${l.ico} ${l.lv}</h2><p><b>${l.n}</b></p><p>🎯 ${l.goal}</p>`+l.tips.map(t=>`<p>• ${t}</p>`).join('')+'<button class="btn" id="go">시작!</button><button class="btn w" id="bk">목록</button>');
  $('#go').onclick=()=>begin();$('#bk').onclick=menu;}
 function begin(){hide();attempts++;newRun(LI);mode='run';setPlay(true);}
 function end(ok){mode='end';const s=S;let st=ok?stars():0;
