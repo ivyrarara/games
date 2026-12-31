@@ -51,7 +51,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#cv{pointer-e
 <div id="msg"></div>
 <div id="ctl">
   <div class="g"><button class="b" id="bT1"><i>↺</i>뒤로 기울</button><button class="b" id="bT2"><i>↻</i>앞으로 기울</button></div>
-  <div class="g"><button class="b" id="brk"><i>🛑</i>브레이크</button><button class="b" id="atk"><i>💥</i>돌진</button><button class="b" id="gas"><i>⛽</i>가속</button></div>
+  <div class="g"><button class="b" id="brk"><i>🛑</i>브레이크</button><button class="b" id="slm"><i>🔨</i>내려찍기</button><button class="b" id="atk"><i>💥</i>돌진</button><button class="b" id="gas"><i>⛽</i>가속</button></div>
 </div>
 <div id="ov"><div class="card" id="card"></div></div>
 <script src="../algakki/guard.js"></script>
@@ -84,7 +84,7 @@ const TCOL=[['검정','#1b1b1f'],['보라','#7b4fd1'],['회색','#5b6068']];
 const BODY=[['pickup','픽업'],['jeep','지프'],['beast','괴물']],DECO=[['none','없음'],['flame','🔥 불꽃'],['bolt','⚡ 번개'],['star','⭐ 별']];
 let CFG=Object.assign({body:'pickup',col:'#e8372c',rim:'#ffd23f',tire:'#1b1b1f',deco:'flame'},LS.get('cfg',{}));
 let S=null,mode='menu',SI=0,K={gas:0,brk:0,t1:0,t2:0},parts=[],shake=0;
-function mkCar(st,x,o){return Object.assign({x,y:0,vx:0,vy:0,ang:0,air:false,hp:100,R:.5,wb:1.3,ko:0,wr:0,col:'#3a86ff',cd:0,stun:0,fin:0,dash:0,atkcd:0},o);}
+function mkCar(st,x,o){return Object.assign({x,y:0,vx:0,vy:0,ang:0,air:false,hp:100,R:.5,wb:1.3,ko:0,wr:0,col:'#3a86ff',cd:0,stun:0,fin:0,dash:0,atkcd:0,slcd:0,slam:0,arm:0},o);}
 function newRun(i){clearMeshes();const st=STAGES[i];S={st,t:0,time:0,hit:0,ko:0,flips:0,done:0,rank:0,fin:[],msg:'',msgT:0,cars:[]};
  const P=mkCar(st,0,{R:1.25,wb:2.1,hp:100,col:CFG.col,me:1});P.y=H_(st,0)+P.R;S.p=P;
  const cols=['#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ff7aa8'];
@@ -97,7 +97,7 @@ function dust(c){if(Math.random()<.5)parts.push({x:c.x-c.wb,y:c.y-c.R,vx:-c.vx*.
 const angd=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 function drive(c,dt,ai){
  const st=S.st;if(c.dead){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy-=G*dt;c.ang+=6*dt;if(c.ko>0)c.ko-=dt;return;}
- if(c.stun>0){c.stun-=dt;c.vx*=.9;}if(c.dash>0)c.dash-=dt;if(c.atkcd>0)c.atkcd-=dt;
+ if(c.stun>0){c.stun-=dt;c.vx*=.9;}if(c.dash>0)c.dash-=dt;if(c.atkcd>0)c.atkcd-=dt;if(c.slcd>0)c.slcd-=dt;
  const g0=gnd(c);
  // 가속
  let a=0;
@@ -115,9 +115,13 @@ function drive(c,dt,ai){
   else{const ny=ty;c.vy=(ny-c.y)/dt;c.y=ny;c.ang+=angd(g.ang,c.ang)*Math.min(1,12*dt);if(!ai&&Math.abs(c.vx)>3)dust(c);}
  }else{
   c.y+=c.vy*dt-.5*G*dt*dt;c.vy-=G*dt;
+  if(!ai&&c.arm&&c.vy<=0){c.arm=0;c.slam=1;c.vy=-26;c.vx*=.6;}
+  if(c.slam)c.ang+=angd(g.ang,c.ang)*Math.min(1,8*dt);
   if(!ai){const rot=(K.t2?-1:0)+(K.t1?1:0);c.ang+=rot*3.2*dt;}else c.ang+=angd(g.ang,c.ang)*2*dt;
   if(c.y<=ty){ // 착지
    const d=Math.abs(angd(c.ang,g.ang));c.air=false;const imp=-c.vy;c.y=ty;
+   if(c.slam){c.slam=0;shake=14;boom(c.x,c.y-c.R,30,'#ffd23f');boom(c.x,c.y,18,'rgba(150,110,70,.9)');say('쿵!! 내려찍기 💥',1.2);c.stun=0;c.cd=.3;
+    for(const o of S.cars){if(o.dead)continue;const dd=Math.abs(o.x-c.x);if(dd<8&&Math.abs(o.y-c.y)<5){o.hp-=dd<3.5?70:45;o.vx=Math.max(o.vx,0)+3;o.vy=Math.max(o.vy,5);o.cd=.5;if(o.hp<=0)knock(o,c);}}c.ang=g.ang;}
    if(!ai){boom(c.x,c.y-c.R,8,'rgba(150,110,70,.8)');shake=Math.min(8,imp*.4);
     if(d>1.05){c.stun=1.2;c.vx*=.2;c.hp-=8;S.flips++;say('뒤집힐 뻔! 바퀴로 착지해요 🌀',1.6);c.ang=g.ang;}
     else{if(imp>9)say('쿵! 멋진 착지 👍',1);c.vx*=.96;}}
@@ -186,11 +190,14 @@ function end(ok,why){mode='end';const s=S;let st=ok?stars():0;
   $('#again').onclick=begin;if($('#nx'))$('#nx').onclick=()=>intro(SI+1);$('#ls').onclick=menu;},900);}
 function bind(id,k){const b=$(id);const dn=e=>{e.preventDefault();K[k]=1;b.classList.add('on');};const up=e=>{e.preventDefault();K[k]=0;b.classList.remove('on');};
  b.addEventListener('pointerdown',dn);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,up));b.addEventListener('contextmenu',e=>e.preventDefault());}
+function slamGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.slam||P.arm||P.stun>0||P.slcd>0)return;P.slcd=3.5;
+ if(P.air){P.arm=0;P.slam=1;P.vy=-26;P.vx*=.6;}else{P.air=true;P.vy=11;P.y+=.05;P.arm=1;}say('내려찍기! 🔨',.8);}
+$('#slm').addEventListener('pointerdown',e=>{e.preventDefault();slamGo();});
 function dashGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.atkcd>0||P.stun>0)return;P.dash=.8;P.atkcd=3;say('돌진! 💥',.8);}
 $('#atk').addEventListener('pointerdown',e=>{e.preventDefault();dashGo();});
-setInterval(()=>{const P=S&&S.p;if(!P)return;const a=$('#atk');a.style.opacity=P.atkcd>0?.45:1;},100);
+setInterval(()=>{const P=S&&S.p;if(!P)return;const a=$('#atk');a.style.opacity=P.atkcd>0?.45:1;$('#slm').style.opacity=P.slcd>0?.45:1;},100);
 bind('#gas','gas');bind('#brk','brk');bind('#bT1','t1');bind('#bT2','t2');
-const KM={ArrowRight:'gas',d:'gas',ArrowLeft:'brk',a:'brk',ArrowUp:'t1',w:'t1',ArrowDown:'t2',s:'t2'};addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')dashGo();});
+const KM={ArrowRight:'gas',d:'gas',ArrowLeft:'brk',a:'brk',ArrowUp:'t1',w:'t1',ArrowDown:'t2',s:'t2'};addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')dashGo();if(e.key==='f'||e.key==='F')slamGo();});
 addEventListener('keydown',e=>{const k=KM[e.key];if(k){K[k]=1;e.preventDefault();}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k){K[k]=0;e.preventDefault();}});
 /* ---------- 3D (high poly) ---------- */
@@ -302,7 +309,7 @@ function buildTruck(cf){const g=new THREE.Group(),wheels=[],R=1.25,wb=2.1;const 
  }
  return{g,wheels};}
 function mkMesh(c){const g=new THREE.Group();const car=c.me;c.wheels=[];
- if(car){const t=buildTruck(CFG);t.g.children.forEach(ch=>g.add(ch));c.wheels=t.wheels;}
+ if(car){const t=buildTruck(CFG);g.add(t.g);c.wheels=t.wheels;}
  else{g.add(box(4.2,.9,1.9,c.col,0,.6,0));g.add(box(2.1,.8,1.7,c.col,-.1,1.4,0));g.add(box(1.5,.55,1.75,0xd9efff,-.1,1.42,0));g.add(box(.2,.25,.4,0xfff6a8,2.1,.75,.6));g.add(box(.2,.25,.4,0xfff6a8,2.1,.75,-.6));g.add(box(.2,.25,.4,0xe8372c,-2.1,.75,.6));g.add(box(.2,.25,.4,0xe8372c,-2.1,.75,-.6));
   for(const sx of[-1,1])for(const sz of[-1,1]){const w=wheel3(.5,.4,true);w.position.set(sx*c.wb,0,sz*.95);g.add(w);c.wheels.push(w);}}
  const sh=new THREE.Mesh(new THREE.CircleGeometry(car?3.6:2.4,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(1,1,car?.6:.5);g.userData.sh=sh;sc3.add(sh);c.sh=sh;
