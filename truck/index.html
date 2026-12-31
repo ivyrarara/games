@@ -82,7 +82,10 @@ const BCOL=['#e8372c','#ff7a00','#ffd23f','#7ed957','#06d6a0','#00b4d8','#3a86ff
 const RCOL=['#ffd23f','#c9ccd1','#06d6a0','#ff7a00','#e8372c','#3a86ff','#ff4fa3','#7ed957'];
 const TCOL=[['검정','#1b1b1f'],['보라','#7b4fd1'],['회색','#5b6068']];
 const BODY=[['pickup','픽업'],['jeep','지프'],['beast','괴물']],DECO=[['none','없음'],['flame','🔥 불꽃'],['bolt','⚡ 번개'],['star','⭐ 별']];
-let CFG=Object.assign({body:'pickup',col:'#e8372c',rim:'#ffd23f',tire:'#1b1b1f',deco:'flame'},LS.get('cfg',{}));
+const PAD=document.createElement('canvas');PAD.width=480;PAD.height=160;PAD.style.cssText='position:static;inset:auto;display:block;margin:0 auto;height:auto;width:100%;max-width:340px;touch-action:none;border-radius:12px;background:repeating-conic-gradient(#e8ecf2 0% 25%,#fff 0% 50%) 0 0/20px 20px;box-shadow:0 0 0 3px #14213d';
+let PADTEX=null;try{PADTEX=new THREE.CanvasTexture(PAD);}catch(e){}
+{const im=new Image();im.onload=()=>{PAD.getContext('2d').drawImage(im,0,0);if(PADTEX)PADTEX.needsUpdate=true;};try{const d=LS.get('paint',null);if(d)im.src=d;}catch(e){}}
+let CFG=Object.assign({dcol:'#ffd23f',body:'pickup',col:'#e8372c',rim:'#ffd23f',tire:'#1b1b1f',deco:'flame'},LS.get('cfg',{}));
 let S=null,mode='menu',SI=0,K={gas:0,brk:0,t1:0,t2:0},parts=[],shake=0;
 function mkCar(st,x,o){return Object.assign({x,y:0,vx:0,vy:0,ang:0,air:false,hp:100,R:.5,wb:1.3,ko:0,wr:0,col:'#3a86ff',cd:0,stun:0,fin:0,dash:0,atkcd:0,jcd:0,slcd:0,slam:0,arm:0},o);}
 function newRun(i){clearMeshes();const st=STAGES[i];S={st,t:0,time:0,hit:0,ko:0,flips:0,done:0,rank:0,fin:[],msg:'',msgT:0,cars:[]};
@@ -308,11 +311,12 @@ function buildTruck(cf){const g=new THREE.Group(),wheels=[],R=1.25,wb=2.1;const 
   for(const sz of[-.8,.8]){const e=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),new THREE.MeshLambertMaterial({color:0xffd23f}));e.position.set(3.3,3.75,sz);body.add(e);}
   for(let k=0;k<3;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.3,.9-k*.15,4),new THREE.MeshLambertMaterial({color:0x2b9d6b}));f.position.set(1.2-k*1.1,4.75,0);body.add(f);}}
  // 스티커
- const dz=1.53;
+ const dz=1.53,dc=new THREE.Color(cf.dcol||'#ffd23f'),dc2=dc.clone().offsetHSL(.04,0,.14);
+ if(PADTEX)for(const sd of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(6,2),new THREE.MeshBasicMaterial({map:PADTEX,transparent:true,depthWrite:false}));m.position.set(0,3.05,sd*1.58);if(sd<0)m.rotation.y=Math.PI;body.add(m);}
  for(const sd of[-1,1]){const z=sd*dz;
-  if(cf.deco==='flame'){body.add(shp([[0,0],[1.6,.15],[1.2,.5],[2.2,.65],[1.5,.9],[2.6,1.05],[0,.95]],0xffd23f,-2.7,2.2,z,1));body.add(shp([[0,0],[1.2,.1],[.9,.35],[1.6,.45],[0,.6]],0xff7a00,-2.7,2.25,z,1));}
-  else if(cf.deco==='bolt')body.add(shp([[.5,1],[-.1,.45],[.25,.45],[-.2,0],[.6,.6],[.25,.6]],0xffd23f,-1.2,2.1,z,1.4));
-  else if(cf.deco==='star')body.add(shp(STAR,0xffffff,-1.4,2.6,z,.6));
+  if(cf.deco==='flame'){body.add(shp([[0,0],[1.6,.15],[1.2,.5],[2.2,.65],[1.5,.9],[2.6,1.05],[0,.95]],dc,-2.7,2.2,z,1));body.add(shp([[0,0],[1.2,.1],[.9,.35],[1.6,.45],[0,.6]],dc2,-2.7,2.25,z,1));}
+  else if(cf.deco==='bolt')body.add(shp([[.5,1],[-.1,.45],[.25,.45],[-.2,0],[.6,.6],[.25,.6]],dc,-1.2,2.1,z,1.4));
+  else if(cf.deco==='star')body.add(shp(STAR,dc,-1.4,2.6,z,.6));
  }
  return{g,wheels};}
 function mkMesh(c){const g=new THREE.Group();const car=c.me;c.wheels=[];
@@ -348,10 +352,25 @@ function renderGarage(dt){if(!R3||!gsc)return;gang+=dt*.6;const a=innerWidth/inn
 function garage(){mode='garage';setPlay(false);if(!gsc)gBuild();else gBuild();ov.classList.add('gar');
  const sw=(arr,key)=>'<div class="sw">'+arr.map(c=>`<button data-k="${key}" data-v="${c}" style="background:${c}" class="${CFG[key]===c?'on':''}"></button>`).join('')+'</div>';
  const tx=(arr,key)=>'<div class="sw">'+arr.map(c=>`<button class="tx ${CFG[key]===c[0]?'on':''}" data-k="${key}" data-v="${c[0]}">${c[1]}</button>`).join('')+'</div>';
- show('<h2>🔧 정비소</h2><div class="gh">차체</div>'+tx(BODY,'body')+'<div class="gh">색</div>'+sw(BCOL,'col')+'<div class="gh">바퀴 안쪽 색</div>'+sw(BCOL,'rim')+'<div class="gh">타이어</div>'+sw(TCOL.map(t=>t[1]),'tire')+'<div class="gh">스티커</div>'+tx(DECO,'deco')+'<button class="btn" id="gdone">✅ 완료</button>');
+ show('<h2>🔧 정비소</h2><div class="gh">차체</div>'+tx(BODY,'body')+'<div class="gh">색</div>'+sw(BCOL,'col')+'<div class="gh">바퀴 안쪽 색</div>'+sw(BCOL,'rim')+'<div class="gh">타이어</div>'+sw(TCOL.map(t=>t[1]),'tire')+'<div class="gh">스티커</div>'+tx(DECO,'deco')+'<div class="gh">스티커 색</div>'+sw(BCOL,'dcol')+'<button class="btn w" id="gpaint">🎨 차체에 그림 그리기</button><button class="btn" id="gdone">✅ 완료</button>');
  card.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{CFG[b.dataset.k]=b.dataset.v;LS.set('cfg',CFG);gBuild();
   card.querySelectorAll(`[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle('on',x===b));});
+ $('#gpaint').onclick=paintUI;
  $('#gdone').onclick=()=>{ov.classList.remove('gar');clearMeshes();menu();};}
+let pcol='#e8372c',psz=10,perase=false;
+function paintUI(){const cols=BCOL.concat(['#000000']);
+ show('<h2>🎨 그림 그리기</h2><div id="pw"></div><div class="sw" id="pc" style="margin-top:8px">'+cols.map(c=>`<button data-c="${c}" style="background:${c}" class="${c===pcol&&!perase?'on':''}"></button>`).join('')+'</div><div class="sw" style="margin-top:8px"><button class="tx" id="pe">🧽 지우개</button><button class="tx" data-z="5">가는 붓</button><button class="tx" data-z="12">보통</button><button class="tx" data-z="26">굵은 붓</button><button class="tx" id="pclr">모두 지우기</button></div><button class="btn" id="pdone">✅ 다 그렸어요</button>');
+ $('#pw').appendChild(PAD);const g=PAD.getContext('2d');g.lineCap='round';g.lineJoin='round';
+ card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pcol=b.dataset.c;perase=false;card.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b));$('#pe').classList.remove('on');});
+ card.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{psz=+b.dataset.z;});
+ $('#pe').onclick=()=>{perase=!perase;$('#pe').classList.toggle('on',perase);};
+ $('#pclr').onclick=()=>{g.clearRect(0,0,PAD.width,PAD.height);if(PADTEX)PADTEX.needsUpdate=true;};
+ let last=null;const pt=e=>{const r=PAD.getBoundingClientRect();return[(e.clientX-r.left)/r.width*PAD.width,(e.clientY-r.top)/r.height*PAD.height];};
+ const draw=(a,b)=>{g.globalCompositeOperation=perase?'destination-out':'source-over';g.strokeStyle=pcol;g.lineWidth=perase?psz*1.8:psz;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();if(PADTEX)PADTEX.needsUpdate=true;};
+ PAD.onpointerdown=e=>{e.preventDefault();PAD.setPointerCapture(e.pointerId);last=pt(e);draw(last,[last[0]+.01,last[1]]);};
+ PAD.onpointermove=e=>{if(!last)return;e.preventDefault();const q=pt(e);draw(last,q);last=q;};
+ PAD.onpointerup=PAD.onpointercancel=()=>{last=null;};
+ $('#pdone').onclick=()=>{try{LS.set('paint',PAD.toDataURL('image/png'));}catch(e){}garage();};}
 function SI_stage(){return (S&&S.st)?STAGES.indexOf(S.st):SI;}
 const pv=new THREE.Vector3();
 function proj(x,y,z){pv.set(x,y,z||0).project(cam3);return[(pv.x+1)/2*W,(1-pv.y)/2*H];}
