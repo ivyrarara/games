@@ -259,7 +259,7 @@ function skier(s){
  cx.translate(0,-(s.airH||0)*75*u);
  skScr={x:x,y:y};
  if(s.air>0)cx.scale(Math.cos(s.spin||0)||.05,1);
- if(s.fall>0){cx.fillStyle='#ff6a1a';cx.beginPath();cx.ellipse(0,-10*u,22*u,12*u,0,0,7);cx.fill();cx.fillStyle='#ffd7b0';cx.beginPath();cx.arc(22*u,-12*u,8*u,0,7);cx.fill();cx.strokeStyle='#14213d';cx.lineWidth=4*u;cx.beginPath();cx.moveTo(-34*u,-6*u);cx.lineTo(18*u,-30*u);cx.moveTo(-26*u,-20*u);cx.lineTo(26*u,0);cx.stroke();
+ if(s.fall>0){cx.fillStyle='#222428';cx.beginPath();cx.ellipse(0,-10*u,22*u,12*u,0,0,7);cx.fill();cx.fillStyle='#c8e61e';cx.beginPath();cx.ellipse(8*u,-12*u,14*u,10*u,0,0,7);cx.fill();cx.fillStyle='#16161a';cx.beginPath();cx.arc(2*u,-24*u,5*u,0,7);cx.fill();cx.fillStyle='#c6f20a';cx.beginPath();cx.arc(24*u,-12*u,9*u,0,7);cx.fill();cx.fillStyle='#2a2d33';cx.fillRect(22*u,-16*u,4*u,8*u);cx.strokeStyle='#14213d';cx.lineWidth=4*u;cx.beginPath();cx.moveTo(-34*u,-6*u);cx.lineTo(18*u,-30*u);cx.moveTo(-26*u,-20*u);cx.lineTo(26*u,0);cx.stroke();
   cx.font=`${20*u}px sans-serif`;cx.textAlign='center';cx.fillText('💫',0,-44*u);cx.restore();return;}
  const ks=th*48*u;
  // 스키 (뒤에서 본 모습: 아래쪽이 뒤꿈치, 위쪽이 앞끝)
