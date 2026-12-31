@@ -399,7 +399,7 @@ ov.addEventListener('click',e=>{
 });
 $('gridBtn').addEventListener('click',()=>{ sfx.tap(); showGrid(); });
 $('bMenu').addEventListener('click',()=>{ sfx.tap(); showMenu(); });
-Guard.start({free:true,noLimit:true,onReset:()=>{}});
+(function(){ const p=document.createElement('div'); p.id='timeBox'; p.style.cssText='position:fixed;right:10px;top:8px;z-index:8;background:rgba(0,0,0,.4);color:#fff;border-radius:12px;padding:5px 10px;font-size:15px;pointer-events:none'; document.body.appendChild(p); Guard.start({onTick:s=>{ p.textContent=Guard.label(s); p.style.display=s===Infinity?'none':''; },onReset:()=>{}}); })();
 function fit(){ document.documentElement.style.setProperty('--vh',(window.innerHeight/100)+'px'); }
 window.addEventListener('resize',fit); fit();
 

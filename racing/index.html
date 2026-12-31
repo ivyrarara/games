@@ -756,18 +756,9 @@ let last=0, acc=0;
 function frame(t){ if(LOCKED){ last=t; requestAnimationFrame(frame); return; } const dt=Math.min(.05,(t-last)/1000||0); last=t; update(dt); render(); requestAnimationFrame(frame); }
 addEventListener('resize',()=>{ resize(); drawDist=W/H>1.2?150:120; }); resize(); drawDist=W/H>1.2?150:120;
 build(cfg.track); menu();
-/* ===== 플레이 시간 제한: 3시간마다 20분 ===== */
-const PLAY_MAX=20*60, WIN_LEN=3*3600; let sess=LS.get('race.sess',{ws:0,used:0}), tickT=Date.now(), LOCKED=false;
-const fmtM=sec=>{ const m=Math.max(0,Math.ceil(sec/60)); return m>=60?(Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'')):m+'분'; };
-(function(){ const lk=document.createElement('div'); lk.id='lk'; lk.innerHTML='<div><h2>이번엔 여기까지!</h2><p>20분 동안 열심히 했어요 👏</p><p class="sm">눈도 쉬고 몸도 움직여 봐요 🙆</p><a href="../">🏠 처음으로</a></div>'; document.body.appendChild(lk);
- const st=document.createElement('style'); st.textContent='#lk{position:fixed;inset:0;z-index:99;background:rgba(8,4,12,.97);display:none;align-items:center;justify-content:center;text-align:center;font-size:4.2vmin;padding:4vmin;color:#fff}#lk.on{display:flex}#lk h2{font-size:7vmin;margin:0 0 2vmin;color:#ffd54a}#lk p{margin:1vmin 0}#lk .sm{font-size:3vmin;opacity:.8}#lk a{display:inline-block;margin-top:3vmin;border-radius:3vmin;background:#35b7ff;color:#fff;text-decoration:none;padding:1.6vmin 6vmin;box-shadow:0 .7vmin 0 #1757a8}#timeBox.w{color:#ffd54a}#timeBox.d{color:#ff6a5a}'; document.head.appendChild(st); })();
-function sessTick(){ const now=Date.now(); let dt=Math.min(2,(now-tickT)/1000); tickT=now; if(document.hidden) dt=0;
- if(!sess.ws||now>=sess.ws+WIN_LEN*1000) sess={ws:now,used:0};
- sess.used+=dt; const left=PLAY_MAX-sess.used, tb=$('timeBox');
- if(left<=0){ if(!LOCKED){ LOCKED=true; $('lk').classList.add('on'); if(engG) engG.gain.value=0; } tb.style.display='none'; }
- else{ if(LOCKED){ LOCKED=false; $('lk').classList.remove('on'); } tb.style.display=''; tb.textContent='⏱ 남은 시간 '+fmtM(left); tb.className='pill lim'+(left<=60?' d':left<=300?' w':''); }
- LS.set('race.sess',sess); }
-sessTick(); setInterval(sessTick,1000);
+/* ===== 플레이 시간 제한: games 묶음 공용 30분 (algakki/guard.js) ===== */
+let LOCKED=false;
+Guard.start({onTick:s=>{ const tb=$('timeBox'); LOCKED=s<=0; tb.textContent=Guard.label(s); tb.className='pill'+(s===Infinity?'':' lim'); if(LOCKED&&typeof engG!=='undefined'&&engG) engG.gain.value=0; }});
 requestAnimationFrame(frame);
 loadThree(ok=>{ if(!ok) return; try{ mkBay(); if(!G3) G3=g3init(); R3=null; }catch(e){ console.error('3D init',e); R3=null; } });
 window.__race={setPx(v){px=v;},get px(){return px;},get R3(){return R3;},get G3(){return G3;},get state(){return state;},get pz(){return pz;},get lap(){return lap;},get result(){return result;},get opps(){return opps;},cfg,startRace,update,menu,get segs(){return segs;},TRACKS,get speed(){return speed;}};

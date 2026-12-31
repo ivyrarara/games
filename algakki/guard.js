@@ -68,9 +68,9 @@ async function confirmParent(){
   }
 }
 function limChips(cur){ return [15,30,45,60,0].map(v=>'<button class="chip'+(cur===v?' on':'')+'" data-gl="'+v+'">'+(v?v+'분':'제한 없음')+'</button>').join(''); }
-function showLock(){ flush(); const pre=opts.hub?'':'../'; open('<div class="big">🌙</div><h2>게임 시간이 끝났어요</h2><div class="sub">부모님이 확인하면 새로 시간을 정할 수 있어요.</div><button class="go alt" data-ga="parent">🙅🏻‍♀️ 부모님 확인</button><a class="go alt" href="'+pre+'multiply/" style="display:block;line-height:56px;text-decoration:none;text-align:center">✖️ 곱셈 몬스터</a>'+(opts.hub?'':'<a class="go alt" href="../" style="display:block;line-height:56px;text-decoration:none;text-align:center">🏠 처음으로</a>'),'lock'); }
+function showLock(){ flush(); const pre=opts.hub?'':'../'; open('<div class="big">🌙</div><h2>게임 시간이 끝났어요</h2><div class="sub">부모님이 확인하면 새로 시간을 정할 수 있어요.</div><button class="go alt" data-ga="parent">🙅🏻‍♀️ 부모님 확인</button><a class="go alt" href="'+pre+'music/" style="display:block;line-height:56px;text-decoration:none;text-align:center">🎹 뮤직 퀘스트</a><a class="go alt" href="'+pre+'multiply/" style="display:block;line-height:56px;text-decoration:none;text-align:center">✖️ 곱셈 몬스터</a>'+(opts.hub?'':'<a class="go alt" href="../" style="display:block;line-height:56px;text-decoration:none;text-align:center">🏠 처음으로</a>'),'lock'); }
 function showParent(){
-  const x=sess(), cur=!x?-1:(x.unl?0:-1);
+  const x=sess(), cur=(x&&x.unl)?0:30;
   let h='<h2>🙅🏻‍♀️ 부모님 설정</h2><div class="sub">'+(timeLeft()<=0?'이번엔 몇 분 놀까요?':'지금 '+fmtLeft()+' · 새로 고르면 다시 시작돼요')+'</div>';
   h+='<div class="row"><b>이번 놀이 시간</b><div class="chips">'+limChips(cur)+'</div></div>'
     +'<div class="row">'+(resetAsk?'<b>모든 게임 전적을 지울까요?</b><div class="chips"><button class="chip" data-ga="score-yes">지우기</button><button class="chip" data-ga="score-no">취소</button></div>':'<button class="chip" data-ga="score">전적 초기화</button>')+'</div>'
@@ -141,7 +141,7 @@ window.Guard={
     opts=o||{};
     if(opts.hub){ started=false;
       if(!LS.get('parent',null)){ open('<div class="big">⏱️</div><h2>부모님이 시간을 먼저 설정해주세요</h2><div class="sub">시간 제한과 확인 방법(지문/PIN)을 정하면 게임을 할 수 있어요.</div><a class="go" href="chess/" style="display:block;line-height:64px;text-decoration:none;text-align:center">부모님 설정하러 가기</a><a class="go alt" href="multiply/" style="display:block;line-height:56px;text-decoration:none;text-align:center">✖️ 곱셈 몬스터</a>','setup'); return; }
-      if(timeLeft()<=0) showLock(); return; }
+      if(timeLeft()<=0&&!opts.noLock) showLock(); return; }
     if(opts.free){ started=false; tick(true); return; }
     if(!LS.get('parent',null)){ location.replace('../'); return; }
     started=true; tickLast=Date.now();
@@ -149,6 +149,8 @@ window.Guard={
     tick(true);
   },
   parentFlow,
+  left:()=>timeLeft(),
+  lock:()=>showLock(),
   label(sec){ return sec===Infinity?'⏱ 시간 제한 없음':'⏱ 남은 시간 '+(()=>{const t=Math.max(0,Math.ceil(sec));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');})(); },
   LS
 };

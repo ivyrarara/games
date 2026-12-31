@@ -1192,7 +1192,7 @@ R.col=()=>{
 window.__mq={get S(){return S;},get ac(){return ac;},Synth,go,R,barSVG,glyphSVG,staffSVG,validPattern,genPattern,genBar,toPattern,diat,nname,DUR,DUR_,PARENT,cur:null};
 function DUR_(){return DUR;}
 hud(); go('home');
-if(window.Guard) Guard.start({onTick:s=>{ const b=$('#timeBox'); b.textContent=Guard.label(s); b.className=s===Infinity?'':'lim'; },onReset:()=>{}});
+if(window.Guard){ Guard.start({free:true,noLimit:true,onReset:()=>{}}); const tb=$('#timeBox'); if(tb) tb.style.display='none'; }
 if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('../sw.js').catch(()=>{});
 })();
 </script>
