@@ -237,8 +237,8 @@ function skier(s){
  const ks=th*48*u;
  // 스키 (뒤에서 본 모습: 아래쪽이 뒤꿈치, 위쪽이 앞끝)
  const sp=plow?20:9,tp=plow?4:9;
- cx.fillStyle='#e8372c';
- for(const sg of[-1,1]){cx.beginPath();cx.moveTo(sg*sp*u-4*u,0);cx.lineTo(sg*sp*u+4*u,0);cx.lineTo(sg*tp*u+3*u+ks,-52*u);cx.lineTo(sg*tp*u-3*u+ks,-52*u);cx.closePath();cx.fill();}
+ for(const sg of[-1,1]){cx.beginPath();cx.moveTo(sg*sp*u-4*u,0);cx.lineTo(sg*sp*u+4*u,0);cx.lineTo(sg*tp*u+3*u+ks,-52*u);cx.lineTo(sg*tp*u-3*u+ks,-52*u);cx.closePath();cx.fillStyle='#f4f1e6';cx.fill();cx.strokeStyle='#d8302a';cx.lineWidth=1.6*u;cx.stroke();
+  cx.fillStyle='#d8302a';cx.beginPath();cx.moveTo(sg*sp*u-4*u,0);cx.lineTo(sg*sp*u+4*u,0);cx.lineTo(sg*(sp*.8+tp*.2)*u+4*u+ks*.2,-12*u);cx.lineTo(sg*(sp*.8+tp*.2)*u-4*u+ks*.2,-12*u);cx.closePath();cx.fill();}
  const bh=tuck?30:50,lean=th*14*u;
  // 다리
  cx.strokeStyle='#1b1b20';cx.lineWidth=9*u;cx.lineCap='round';
