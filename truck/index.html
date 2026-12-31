@@ -102,7 +102,7 @@ function drive(c,dt,ai){
  // 가속
  let a=0;
  if(c.stun<=0){
-  if(ai){a=Math.max(-3,Math.min(4,(c.tv-c.vx)*1.5));}
+  if(ai){a=Math.max(-3,Math.min(4,(c.tv-c.vx)*1.5));if(c.dash>0)a=14;}
   else{a=K.gas?7.5-.5*c.vx:-.35*c.vx;if(K.brk)a-=c.vx>0?9:5;if(c.dash>0)a=32;if(K.brk&&!K.gas&&c.vx<=0)a=-5-.5*c.vx*.2;}
  }
  if(!c.air){a-=9.8*Math.sin(g0.ang)*.7;c.vx+=a*dt;}else c.vx*=1-.05*dt;
@@ -143,7 +143,7 @@ function collide(P,c){
   P.vx=(m1*v1+m2*v2-m2*e*(v1-v2))/(m1+m2);c.vx=(m1*v1+m2*v2+m1*e*(v1-v2))/(m1+m2);
   const f=Math.abs(rel);
   if(dx>0){const dm=P.dash>0?2.2:1;if(dm>1){P.dash=0;boom(c.x,c.y+1,20,'#ff4fa3');shake=9;}c.hp-=dm>1?Math.min(32,8+f*1.2):f*3.6;P.hp-=f*.5;say(f>6?'쾅! 강하게 박았다! 💥':'콩!',.9);}
-  else{P.hp-=f*1.4;c.hp-=f*1.2;say('뒤에서 부딪혔어요!',.9);}
+  else{const dm=c.dash>0;P.hp-=dm?Math.min(16,6+f):f*1.4;c.hp-=f*1.2;if(dm){c.dash=0;P.vx+=2;shake=9;say('뒤에서 받혔어요! 💢',1.2);}else say('뒤에서 부딪혔어요!',.9);}
   c.cd=.45;P.cd=.45;boom((P.x+c.x)/2,(P.y+c.y)/2,Math.min(14,4+f),'#ffd23f');shake=Math.min(8,f);
   if(c.hp<=0)knock(c,P);
  }
@@ -156,6 +156,10 @@ function step(dt){
  for(const c of s.cars){
   // 고무줄: 너무 앞서면 약간 느리게, 너무 뒤처지면 빠르게
   if(!c.dead&&!c.fin){const d=c.x-P.x;c.tv=s.st.tv[s.cars.indexOf(c)]+(d>40?-1.2:d<-25?1.5:0);}
+  if(!c.dead&&!c.fin){const bd=P.x-c.x;c.atk=(c.atk||0)-dt;
+   if(bd>2&&bd<30&&!P.air){c.tv=Math.max(c.tv,P.vx+2.5); // 뒤쫓아 와서
+    if(bd<13&&c.atk<=0&&c.stun<=0&&!(c.dash>0)){c.dash=.7;c.atk=4+Math.random()*3;if(!s.warn||s.t-s.warn>3){s.warn=s.t;say('뒤에서 차가 쫓아와요! ⚠️',1.2);}}}
+   else if(c.atk<=0)c.atk=1;}
   c.cd=Math.max(0,c.cd-dt);drive(c,dt,true);collide(P,c);
   if(!c.dead&&!c.fin&&c.x>=s.st.L){c.fin=1;s.fin.push(c);c.tv=0;}
   if(c.fin)c.vx*=.96;
