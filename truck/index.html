@@ -109,7 +109,7 @@ function drive(c,dt,ai){
   else{a=K.gas?7.5-.5*c.vx:-.35*c.vx;if(K.brk)a-=c.vx>0?9:5;if(c.dash>0)a=32;if(K.brk&&!K.gas&&c.vx<=0)a=-5-.5*c.vx*.2;}
  }
  if(!c.air){a-=9.8*Math.sin(g0.ang)*.7;c.vx+=a*dt;}else c.vx*=1-.05*dt;
- if(!ai){c.vx=Math.max(-4,Math.min(c.dash>0?26:19,c.vx));}
+ if(!ai){c.vx=Math.max(-4,Math.min(c.dash>0?26:(c.arm||c.slam)?30:19,c.vx));}
  c.x+=c.vx*dt;c.wr+=c.vx*dt/c.R;
  const g=gnd(c),ty=g.y+c.R;
  if(!c.air){
@@ -118,7 +118,8 @@ function drive(c,dt,ai){
   else{const ny=ty;c.vy=(ny-c.y)/dt;c.y=ny;c.ang+=angd(g.ang,c.ang)*Math.min(1,12*dt);if(!ai&&Math.abs(c.vx)>3)dust(c);}
  }else{
   c.y+=c.vy*dt-.5*G*dt*dt;c.vy-=G*dt;
-  if(!ai&&c.arm&&c.vy<=0){c.arm=0;c.slam=1;c.vy=-26;c.vx*=.6;}
+  if(!ai&&(c.arm||c.slam)){const T=c.tgt;if(T&&!T.dead){const tx=T.x+T.vx*(c.slam?.15:.5);c.vx=Math.max(c.vx*.9,Math.min(30,(tx-c.x)*(c.slam?4:2.2)));}else if(c.arm)c.vx=Math.max(c.vx,11);}
+  if(!ai&&c.arm&&c.vy<=0){c.arm=0;c.slam=1;c.vy=-26;}
   if(c.slam)c.ang+=angd(g.ang,c.ang)*Math.min(1,8*dt);
   if(!ai){const rot=(K.t2?-1:0)+(K.t1?1:0);c.ang+=rot*3.2*dt;}else c.ang+=angd(g.ang,c.ang)*2*dt;
   if(c.y<=ty){ // 착지
@@ -138,7 +139,7 @@ function collide(P,c){
  // 밟기(크러시): 트럭이 위에서 떨어지거나 바퀴가 차 지붕 위
  const topC=c.y+c.R+1.2,botP=P.y-P.R;
  if(botP>topC-.7&&P.vy<-1.5&&Math.abs(dx)<3.8){c.hp-=70;P.vy=8;P.air=true;boom(c.x,c.y+1,14,'#ffd23f');say('쾅! 밟았다! 💥',1.2);shake=7;c.cd=.5;if(c.hp<=0)knock(c,P);return;}
- if(botP>topC-.7&&!P.air)return; // 지붕 위를 타고 넘는 중
+ if(botP>topC-1.3)return; // 차 위로 넘어가는 중(점프로 통과)
  if(c.cd>0)return;
  const rel=P.vx-c.vx;
  if(dx>0&&rel>0.3||dx<0&&rel<-.3){ // 부딪힘
@@ -198,10 +199,11 @@ function end(ok,why){mode='end';const s=S;let st=ok?stars():0;
   $('#again').onclick=begin;if($('#nx'))$('#nx').onclick=()=>intro(SI+1);$('#ls').onclick=menu;},900);}
 function bind(id,k){const b=$(id);const dn=e=>{e.preventDefault();K[k]=1;b.classList.add('on');};const up=e=>{e.preventDefault();K[k]=0;b.classList.remove('on');};
  b.addEventListener('pointerdown',dn);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,up));b.addEventListener('contextmenu',e=>e.preventDefault());}
-function jumpGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.air||P.stun>0||P.jcd>0)return;P.jcd=1;P.air=true;P.vy=11.5;P.y+=.05;}
+function jumpGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.air||P.stun>0||P.jcd>0)return;P.jcd=1;P.air=true;P.vy=13.5;P.y+=.05;}
 $('#jmp').addEventListener('pointerdown',e=>{e.preventDefault();jumpGo();});
 function slamGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.slam||P.arm||P.stun>0||P.slcd>0)return;P.slcd=3.5;
- if(P.air){P.arm=0;P.slam=1;P.vy=-26;P.vx*=.6;}else{P.air=true;P.vy=11;P.y+=.05;P.arm=1;}say('내려찍기! 🔨',.8);}
+ let T=null;for(const o of S.cars){if(o.dead)continue;const d=o.x-P.x;if(d>-2&&d<45&&(!T||d<T.x-P.x))T=o;}P.tgt=T;
+ if(P.air){P.arm=0;P.slam=1;P.vy=-26;}else{P.air=true;P.vy=12;P.y+=.05;P.arm=1;}say('내려찍기! 🔨',.8);}
 $('#slm').addEventListener('pointerdown',e=>{e.preventDefault();slamGo();});
 function dashGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.atkcd>0||P.stun>0)return;P.dash=.8;P.atkcd=4;say('돌진! 💥',.8);}
 $('#atk').addEventListener('pointerdown',e=>{e.preventDefault();dashGo();});
