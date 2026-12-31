@@ -122,8 +122,8 @@ function wob(el){_i++;const sg=_i%2?1:-1;
 F.forEach(f=>{const d=document.createElement('div');d.className='fl';d.style.cssText=`--lx:${f.lx};--ly:${f.ly};--ls:${f.ls};--px:${f.px};--py:${f.py};--ps:${f.ps};--r:${f.r}deg;--z:${f.z}`;d.innerHTML=shape(f.k,f.c1,f.c2,f.n);wob(d);box.appendChild(d);});
 /* 시간 제한 없는 게임(루트)과 30분 공유 제한 게임(games 폴더) */
 const GROUP=['chess/','algakki/','uno/','memory/','whowins/','bowling/','robot/','racing/','drone/','ski/','golf/','truck/'];
-const ROOT={'multiply/':{lx:'14%',ly:'30%',ls:'40vmin',px:'25%',py:'80%',ps:'40vmin'},'music/':{lx:'86%',ly:'72%',ls:'40vmin',px:'76%',py:'86%',ps:'40vmin'},'daily/':{lx:'86%',ly:'22%',ls:'30vmin',px:'80%',py:'12%',ps:'30vmin'}};
-const FOLDER={d:()=>T(80,86,-10,1.2,stk('<rect x="-17" y="-9.5" width="34" height="19" rx="9.5"/>','#fff',NV,3)+`<g fill="${NV}"><rect x="-11.6" y="-1.3" width="8" height="2.6" rx="1"/><rect x="-8.9" y="-4" width="2.6" height="8" rx="1"/><circle cx="6" cy="-2.6" r="1.9"/><circle cx="10.4" cy="1.4" r="1.9"/></g>`),h:'#games',t:'Games',k:'star',c1:C.orange,c2:C.yellow,tc:NV,fs:.2,r:-4,tr:-6,lx:'50%',ly:'50%',ls:'62vmin',px:'50%',py:'40%',ps:'72vmin',z:5};
+const ROOT={'multiply/':{lx:'17%',ly:'31%',ls:'54vmin',px:'30%',py:'33%',ps:'60vmin'},'music/':{lx:'83%',ly:'78%',ls:'52vmin',px:'34%',py:'86%',ps:'56vmin'},'daily/':{lx:'83%',ly:'24%',ls:'46vmin',px:'68%',py:'13%',ps:'54vmin'}};
+const FOLDER={d:()=>T(80,86,-10,1.2,stk('<rect x="-17" y="-9.5" width="34" height="19" rx="9.5"/>','#fff',NV,3)+`<g fill="${NV}"><rect x="-11.6" y="-1.3" width="8" height="2.6" rx="1"/><rect x="-8.9" y="-4" width="2.6" height="8" rx="1"/><circle cx="6" cy="-2.6" r="1.9"/><circle cx="10.4" cy="1.4" r="1.9"/></g>`),h:'#games',t:'Games',k:'star',c1:C.orange,c2:C.yellow,tc:NV,fs:.2,r:-4,tr:-6,lx:'50%',ly:'54%',ls:'66vmin',px:'62%',py:'58%',ps:'76vmin',z:5};
 const tiles=[];
 function addTile(g,pos){const a=document.createElement('a');a.className='st';a.href=g.h;
   const q=Object.assign({},g,pos||{});
