@@ -161,7 +161,7 @@ function render(){
   cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(SX(bx),SY(by),Math.max(3,.9*cam.s),Math.max(2,.6*cam.s),0,0,7);cx.fill();}
  const rr=Math.max(3.5,.9*cam.s);
  cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(bx),SY(by)-hgt*cam.s*.8,rr*(1+hgt*.02),0,7);cx.fill();cx.stroke();
- golfer(bx,by,hgt);
+ golfer(anim?anim.r.from.x:B.x,anim?anim.r.from.y:B.y,hgt);
  // 바람 화살표 + 미터
  meter();}
 function golfer(bx,by,hgt){
