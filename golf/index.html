@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>골프</title>
+<meta name="theme-color" content="#3f9b4b">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#2f7d3a;color:#14213d;font-family:"Jua","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#home{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:6;background:#fff;border-radius:14px;padding:8px 14px;font-size:20px;text-decoration:none;color:#14213d;box-shadow:0 3px 0 #9db8cc}
+#info{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:5;background:#fff;border-radius:16px;padding:8px 16px;font-size:clamp(15px,2.4vmin,22px);text-align:center;box-shadow:0 4px 0 #9db8cc;white-space:nowrap}
+#msg{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 54px);transform:translateX(-50%);z-index:5;max-width:80vw;background:rgba(20,33,61,.85);color:#fff;border-radius:14px;padding:8px 16px;font-size:clamp(15px,2.6vmin,22px);text-align:center;display:none}
+@media (max-aspect-ratio:1/1){#info{top:64px;font-size:14px;padding:6px 12px}#msg{top:112px}}
+#timeBox{position:fixed;right:10px;top:8px;z-index:8;background:rgba(0,0,0,.4);color:#fff;border-radius:12px;padding:5px 10px;font-size:15px;pointer-events:none;display:none}
+#ctl{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;justify-content:center;align-items:flex-end;gap:clamp(10px,3vmin,28px);padding:0 10px max(14px,env(safe-area-inset-bottom))}
+#clubs{display:flex;gap:10px}
+.b{min-width:clamp(64px,13vmin,100px);height:clamp(64px,13vmin,100px);border:0;border-radius:22px;background:#fff;color:#14213d;font-family:inherit;font-size:clamp(13px,2.3vmin,18px);box-shadow:0 6px 0 #9db8cc;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:0 8px;touch-action:manipulation}
+.b i{font-style:normal;font-size:clamp(22px,4.6vmin,34px)}
+.b small{opacity:.65;font-size:.8em}
+.b.sel{background:#ffe9a6;box-shadow:0 6px 0 #d9b24a,0 0 0 4px #ff7a00}
+.b.hl:not(.sel){animation:pl .7s infinite alternate}
+@keyframes pl{from{box-shadow:0 6px 0 #9db8cc,0 0 0 0 #ff7a00}to{box-shadow:0 6px 0 #9db8cc,0 0 0 10px rgba(255,122,0,.55)}}
+#sw{min-width:clamp(110px,24vmin,180px);height:clamp(72px,15vmin,112px);background:#ff7a00;color:#fff;box-shadow:0 6px 0 #b45300;font-size:clamp(20px,3.8vmin,30px)}
+#sw.go{background:#e8372c;box-shadow:0 6px 0 #9c2018}
+#ov{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(20,33,61,.45);padding:14px}
+.card{background:#fff;border-radius:28px;padding:20px 24px;max-width:min(94vw,640px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 8px 0 #9db8cc}
+.card h2{margin:0 0 8px;font-size:clamp(24px,4.4vmin,34px)}
+.card p{margin:6px 0;font-size:clamp(16px,2.8vmin,22px);line-height:1.4;font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif}
+.btn{border:0;border-radius:20px;background:#ff7a00;color:#fff;font-family:inherit;font-size:clamp(20px,3.4vmin,28px);padding:12px 28px;margin:8px 6px 0;box-shadow:0 5px 0 #b45300;cursor:pointer}
+.btn.w{background:#e8eef5;color:#14213d;box-shadow:0 5px 0 #a8b6c6}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<a id="home" href="../">🏠</a>
+<div id="info"></div>
+<div id="msg"></div>
+<div id="ctl">
+  <div id="clubs"></div>
+  <button class="b" id="sw">⛳ 스윙!</button>
+</div>
+<div id="ov"><div class="card" id="card"></div></div>
+<script src="../algakki/guard.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),cx=cv.getContext('2d');
+let W=0,H=0;
+function fit(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);}
+addEventListener('resize',fit);fit();
+const LS={get(k,d){try{const v=localStorage.getItem('golf.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('golf.'+k,JSON.stringify(v))}catch(e){}}};
+const hash=k=>((k*2654435761)>>>0)%1000/1000;
+/* ---------- 코스 ---------- */
+// hz: 해저드 {t:'s'모래|'w'물, f:홀 길이 비율, dx:중심선에서 좌우(m), rx, ry}
+const HOLES=[
+ {L:120,par:3,bend:0,w:40,wind:0,hz:[{t:'s',f:.9,dx:-12,rx:6,ry:4}]},
+ {L:220,par:4,bend:8,w:38,wind:0,hz:[{t:'s',f:.62,dx:14,rx:6,ry:7},{t:'s',f:.97,dx:10,rx:6,ry:4}]},
+ {L:150,par:3,bend:0,w:36,wind:1,hz:[{t:'w',f:.8,dx:0,rx:18,ry:6},{t:'s',f:.98,dx:-13,rx:5,ry:5}]},
+ {L:280,par:4,bend:-14,w:34,wind:-2,hz:[{t:'s',f:.55,dx:-2,rx:7,ry:6},{t:'s',f:.95,dx:12,rx:6,ry:5}]},
+ {L:190,par:3,bend:6,w:32,wind:3,hz:[{t:'w',f:.55,dx:-14,rx:9,ry:12},{t:'s',f:.97,dx:12,rx:5,ry:5}]},
+ {L:330,par:5,bend:12,w:34,wind:2,hz:[{t:'w',f:.62,dx:-17,rx:7,ry:20},{t:'w',f:.62,dx:17,rx:7,ry:20},{t:'s',f:.93,dx:-10,rx:6,ry:6}]},
+ {L:250,par:4,bend:-8,w:30,wind:-4,hz:[{t:'s',f:.7,dx:10,rx:6,ry:8},{t:'s',f:.97,dx:-11,rx:5,ry:5},{t:'s',f:.97,dx:11,rx:5,ry:5}]},
+ {L:170,par:3,bend:0,w:28,wind:4,hz:[{t:'w',f:.5,dx:-12,rx:10,ry:25},{t:'w',f:.9,dx:12,rx:8,ry:8},{t:'s',f:.97,dx:-8,rx:4,ry:4}]},
+ {L:360,par:5,bend:-16,w:30,wind:-3,hz:[{t:'w',f:.84,dx:0,rx:20,ry:7},{t:'s',f:.5,dx:8,rx:6,ry:7},{t:'s',f:.97,dx:12,rx:6,ry:5}]}];
+const cxl=(h,y)=>h.bend*Math.sin(Math.PI*Math.max(0,Math.min(1,y/h.L)));
+const GR=14; // 그린 반지름
+const CLUBS=[{k:'dr',n:'드라이버',ico:'🏌️',max:210,roll:.1,dev:14,hi:.18},{k:'ir',n:'아이언',ico:'⛳',max:130,roll:.07,dev:11,hi:.3},{k:'wd',n:'웨지',ico:'🪃',max:65,roll:.02,dev:8,hi:.5},{k:'pt',n:'퍼터',ico:'🟢',max:30,roll:0,dev:5,hi:0}];
+let hole,hi=0,B,strokes,total=[],club=0,aim=0,phase='aim',pw=0,ac=0,tm=0,anim=null,flash='',LOCKED=false,pen=0;
+function lieAt(x,y){const h=hole;
+ if(Math.abs(x)>48||y<-25||y>h.L+40)return'ob';
+ for(const z of h.hz){const hx=cxl(h,h.L*z.f)+z.dx,hy=h.L*z.f;if(((x-hx)/z.rx)**2+((y-hy)/z.ry)**2<=1)return z.t==='w'?'water':'sand';}
+ const gx=cxl(h,h.L),dd=Math.hypot(x-gx,y-h.L);
+ if(dd<=GR)return'green';
+ if(y<10&&Math.abs(x)<8&&y>-6)return'tee';
+ if(Math.abs(x-cxl(h,y))<h.w/2&&y>-8&&y<h.L+GR)return'fair';
+ return'rough';}
+const cupPos=()=>({x:cxl(hole,hole.L),y:hole.L});
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function newHole(i){hi=i;hole=HOLES[i];B={x:0,y:2,lie:'tee'};strokes=0;pen=0;phase='aim';pw=0;ac=0;anim=null;
+ club=0;pickClub();aimCup();showInfo();flash='';}
+function aimCup(){const c=cupPos();aim=Math.atan2(c.x-B.x,c.y-B.y);}
+function pickClub(){const c=cupPos(),d=dist(B,c);
+ let k=B.lie==='green'?3:d>150?0:d>75?1:2;if(B.lie==='sand'&&k<2&&d>0)k=d>100?1:2;
+ club=k;}
+function suggest(){const c=cupPos(),d=dist(B,c);if(B.lie==='green')return 3;if(B.lie==='sand')return d>100?1:2;return d>150?0:d>75?1:2;}
+/* ---------- 샷 ---------- */
+function windVec(){return hole.wind;}
+function shot(power,dev,aimA,cl){ // 결과 계산: {path, end, lie, holed, msg}
+ const C=CLUBS[cl];let lieK={tee:1,fair:1,green:1,rough:.75,sand:.45}[B.lie]||1;
+ let D,ang=aimA+dev*C.dev*Math.PI/180,res={from:{x:B.x,y:B.y},C,power,dev};
+ if(C.k==='pt'){D=power*C.max*(B.lie==='green'?1:.3);}
+ else D=power*C.max*lieK;
+ let dx=Math.sin(ang),dy=Math.cos(ang);
+ let wind=C.k==='pt'?0:windVec()*D*.008; // 옆바람: m 이동
+ let lx=B.x+dx*D+dy*wind,ly=B.y+dy*D-dx*wind; // 바람은 진행 방향의 오른쪽으로 밀기
+ res.carry={x:lx,y:ly};res.D=D;res.wind=wind;
+ if(C.k==='pt'){ // 굴러가는 퍼팅: 컵 통과 검사
+  const c=cupPos(),ex=B.x+dx*D,ey=B.y+dy*D;
+  const t=((c.x-B.x)*dx+(c.y-B.y)*dy);const cl2=Math.max(0,Math.min(D,t));
+  const px=B.x+dx*cl2,py=B.y+dy*cl2,miss=Math.hypot(c.x-px,c.y-py);
+  const after=D-t;
+  if(miss<.9&&t>0&&after<3.2){res.holed=true;res.end={x:c.x,y:c.y};}
+  else{res.end={x:ex,y:ey};if(Math.hypot(ex-c.x,ey-c.y)<1.1){res.holed=true;res.end={x:c.x,y:c.y};}}
+  res.lie=lieAt(res.end.x,res.end.y);res.roll=true;return res;}
+ let ll=lieAt(lx,ly);
+ let ex=lx,ey=ly;
+ if(ll!=='water'&&ll!=='ob'&&ll!=='sand'){const R=D*C.roll;ex=lx+dx*R;ey=ly+dy*R;}
+ res.end={x:ex,y:ey};res.lie=lieAt(ex,ey);
+ if(res.lie==='green'){const c=cupPos();if(Math.hypot(ex-c.x,ey-c.y)<.9){res.holed=true;res.end=c;}}
+ return res;}
+function applyShot(r){strokes++;
+ if(r.lie==='water'||r.lie==='ob'){strokes++;pen++;r.msg=r.lie==='water'?'💦 물에 빠졌어요! 벌타 +1, 처음 자리에서 다시':'🚫 밖으로 나갔어요! 벌타 +1, 다시';r.penalty=1;}
+ else{B={x:r.end.x,y:r.end.y,lie:r.lie};}
+ return r;}
+/* ---------- 그리기 ---------- */
+let cam={x:0,y:60,s:1};
+function camTarget(){const h=hole,c=cupPos();
+ let tx,ty,s;
+ const d=dist(B,c);
+ if(B.lie==='green'||d<45){const my=(B.y+c.y)/2,mx=(B.x+c.x)/2;const span=Math.max(32,d*1.7);s=Math.min(H*.58/span,W*.8/Math.max(40,d*1.3+20));tx=mx;ty=my;}
+ else{const top=h.L+25,bot=-12;s=Math.min(H*.66/(top-bot),W*.9/110);tx=h.bend*.4;ty=(top+bot)/2;}
+ return{x:tx,y:ty,s};}
+const SX=x=>W/2+(x-cam.x)*cam.s,SY=y=>H*.42-(y-cam.y)*cam.s;
+function ell(x,y,rx,ry,col){cx.fillStyle=col;cx.beginPath();cx.ellipse(SX(x),SY(y),rx*cam.s,ry*cam.s,0,0,7);cx.fill();}
+function render(){
+ const t=camTarget();cam.x+=(t.x-cam.x)*.12;cam.y+=(t.y-cam.y)*.12;cam.s+=(t.s-cam.s)*.12;
+ const h=hole;
+ cx.fillStyle='#3f8a3f';cx.fillRect(0,0,W,H);
+ // 러프 무늬
+ cx.fillStyle='#378137';for(let i=-12;i<14;i++){const yy=i*20;cx.fillRect(0,SY(yy+10),W,20*cam.s);i++;}
+ // OB 바깥
+ cx.fillStyle='#2b5f31';cx.fillRect(0,0,SX(-48),H);cx.fillRect(SX(48),0,W,H);
+ // 페어웨이
+ for(let y=-8;y<h.L+GR;y+=10){const y2=Math.min(y+10,h.L+GR);const a=cxl(h,y),b=cxl(h,y2),w=h.w/2;
+  cx.fillStyle=((y/10)|0)%2?'#68b857':'#5fae4f';cx.beginPath();cx.moveTo(SX(a-w),SY(y));cx.lineTo(SX(a+w),SY(y));cx.lineTo(SX(b+w),SY(y2));cx.lineTo(SX(b-w),SY(y2));cx.fill();}
+ // 티박스
+ cx.fillStyle='#7fcf6a';cx.fillRect(SX(-8),SY(10),16*cam.s,16*cam.s);
+ // 그린
+ const g=cupPos();ell(g.x,g.y,GR+2,GR+2,'#74c660');ell(g.x,g.y,GR,GR,'#8fe07a');
+ // 해저드
+ for(const z of h.hz){const hx=cxl(h,h.L*z.f)+z.dx,hy=h.L*z.f;if(z.t==='w'){ell(hx,hy,z.rx+1,z.ry+1,'#7fc2e8');ell(hx,hy,z.rx,z.ry,'#3b9be0');}else{ell(hx,hy,z.rx+.8,z.ry+.8,'#e8d9a0');ell(hx,hy,z.rx,z.ry,'#f4e7b4');}}
+ // 나무
+ for(let y=0;y<h.L+30;y+=14){for(const sd of[-1,1]){const k=y*sd+99,x=cxl(h,y)+sd*(h.w/2+5+hash(k)*8);if(Math.abs(x)<44){cx.fillStyle='#1f5d2c';cx.beginPath();cx.arc(SX(x),SY(y),4*cam.s,0,7);cx.fill();cx.fillStyle='#2f8a3e';cx.beginPath();cx.arc(SX(x)-cam.s,SY(y)-cam.s,3*cam.s,0,7);cx.fill();}}}
+ // 컵 + 깃발
+ cx.fillStyle='#222';cx.beginPath();cx.arc(SX(g.x),SY(g.y),Math.max(3,.55*cam.s),0,7);cx.fill();
+ cx.strokeStyle='#fff';cx.lineWidth=Math.max(1.5,.12*cam.s);cx.beginPath();cx.moveTo(SX(g.x),SY(g.y));cx.lineTo(SX(g.x),SY(g.y)-9*cam.s);cx.stroke();
+ cx.fillStyle='#e8372c';cx.beginPath();cx.moveTo(SX(g.x),SY(g.y)-9*cam.s);cx.lineTo(SX(g.x)+4.5*cam.s,SY(g.y)-7.5*cam.s);cx.lineTo(SX(g.x),SY(g.y)-6*cam.s);cx.fill();
+ // 조준선
+ if(phase!=='fly'&&phase!=='end'){const C=CLUBS[club],len=C.k==='pt'?C.max:C.max*({rough:.75,sand:.45}[B.lie]||1);
+  const ex=B.x+Math.sin(aim)*len,ey=B.y+Math.cos(aim)*len;
+  cx.setLineDash([8,8]);cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=3;cx.beginPath();cx.moveTo(SX(B.x),SY(B.y));cx.lineTo(SX(ex),SY(ey));cx.stroke();cx.setLineDash([]);
+  cx.strokeStyle='#ff7a00';cx.lineWidth=3;cx.beginPath();cx.arc(SX(ex),SY(ey),Math.max(6,1.6*cam.s),0,7);cx.stroke();}
+ // 공
+ let bx=B.x,by=B.y,hgt=0;
+ if(anim){const a=anim,f=Math.min(1,a.t/a.dur);const e=a.roll?1-(1-f)*(1-f):f;bx=a.r.from.x+(a.to.x-a.r.from.x)*e;by=a.r.from.y+(a.to.y-a.r.from.y)*e;hgt=a.roll?0:Math.sin(Math.PI*f)*a.hmax;
+  cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(SX(bx),SY(by),Math.max(3,.9*cam.s),Math.max(2,.6*cam.s),0,0,7);cx.fill();}
+ const rr=Math.max(3.5,.9*cam.s);
+ cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(bx),SY(by)-hgt*cam.s*.8,rr*(1+hgt*.02),0,7);cx.fill();cx.stroke();
+ // 바람 화살표 + 미터
+ meter();}
+function meter(){
+ if(phase!=='power'&&phase!=='acc')return;
+ const w=Math.min(W*.6,420),x=W/2-w/2,y=H-Math.max(150,H*.3)+0,hgt=22;
+ cx.fillStyle='rgba(0,0,0,.45)';cx.beginPath();cx.roundRect(x-6,y-6,w+12,hgt+12,14);cx.fill();
+ cx.fillStyle='#fff';cx.beginPath();cx.roundRect(x,y,w,hgt,10);cx.fill();
+ if(phase==='power'){cx.fillStyle='#ff7a00';cx.beginPath();cx.roundRect(x,y,Math.max(8,w*pw),hgt,10);cx.fill();cx.fillStyle='#14213d';cx.font='16px sans-serif';cx.textAlign='center';cx.fillText('파워: 원하는 만큼 차면 한 번 더 눌러요',W/2,y-12);}
+ else{const zw=w*(.06+.04*(8-hi)/8);cx.fillStyle='#69d36a';cx.fillRect(W/2-zw,y,zw*2,hgt);cx.fillStyle='#14213d';cx.fillRect(x+w*ac-3,y-4,6,hgt+8);cx.font='16px sans-serif';cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('초록 가운데에서 눌러요 (중앙 = 똑바로)',W/2,y-12);}
+}
+/* ---------- UI ---------- */
+function showInfo(){const c=cupPos(),d=dist(B,c);const wnd=hole.wind?`💨 ${hole.wind>0?'→':'←'}${Math.abs(hole.wind)}`:'💨 없음';
+ $('#info').innerHTML=`⛳ ${hi+1}/9 · Par ${hole.par} · 타수 ${strokes} · 깃발까지 ${Math.round(d)}m · ${wnd}`;
+ const sg=suggest();document.querySelectorAll('#clubs .b').forEach((b,i)=>{b.classList.toggle('sel',i===club);b.classList.toggle('hl',i===sg&&phase==='aim');});
+ $('#sw').textContent=phase==='aim'?'⛳ 스윙!':phase==='power'?'🔥 파워!':phase==='acc'?'🎯 정확히!':'…';
+ $('#sw').classList.toggle('go',phase==='power'||phase==='acc');}
+function say(m,ms){const e=$('#msg');if(!m){e.style.display='none';return;}e.textContent=m;e.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>e.style.display='none',ms||2600);}
+const ov=$('#ov'),card=$('#card');
+const show=h=>{card.innerHTML=h;ov.style.display='flex';},hide=()=>{ov.style.display='none';};
+function build(){const cl=$('#clubs');cl.innerHTML='';CLUBS.forEach((c,i)=>{const b=document.createElement('button');b.className='b';b.innerHTML=`<i>${c.ico}</i>${c.n}<small>${c.max}m</small>`;b.onclick=()=>{if(phase!=='aim')return;club=i;showInfo();};cl.appendChild(b);});}
+function intro(){total=[];$('#ctl').style.display='none';
+ const best=LS.get('best',null);
+ show(`<h2>⛳ 골프 교실</h2><p>9홀을 돌아요. 타수가 적을수록 좋아요!</p><p>• 화면을 눌러서 <b>공이 갈 방향</b>을 정해요</p><p>• 멀면 <b>드라이버</b>, 중간은 <b>아이언</b>, 가까우면 <b>웨지</b>, 그린에서는 <b>퍼터</b></p><p>• 모래(벙커)에서는 공이 많이 안 가요. 물에 빠지면 벌타 +1</p><p>• 스윙은 천천히, 같은 리듬으로 두 번 눌러요 (파워 → 방향)</p>${best?`<p>🏆 최고 기록: ${best>0?'+':''}${best}</p>`:''}<button class="btn" id="go">시작!</button>`);
+ $('#go').onclick=()=>{hide();start(0);};}
+function start(i){newHole(i);$('#ctl').style.display='flex';mode='play';showInfo();say(`Par ${hole.par}! 이 홀은 ${hole.L}m`);}
+let mode='intro';
+function holeEnd(r){mode='end';phase='end';$('#ctl').style.display='none';
+ const diff=strokes-hole.par;total[hi]=strokes;
+ const nm=strokes===1?'홀인원!!! 🎉':diff<=-2?'이글! 🦅':diff===-1?'버디! 🐦':diff===0?'파! 👍':diff===1?'보기':diff===2?'더블 보기':'수고했어요';
+ setTimeout(()=>{show(`<h2>${nm}</h2><p>${hi+1}번 홀 · ${strokes}타 (Par ${hole.par})</p>`+(hi<8?'<button class="btn" id="nx">다음 홀 ▶</button>':'<button class="btn" id="nx">결과 보기</button>'));
+  $('#nx').onclick=()=>{hide();if(hi<8)start(hi+1);else finish();};},900);}
+function finish(){const tot=total.reduce((a,b)=>a+b,0),par=HOLES.reduce((a,h)=>a+h.par,0),d=tot-par;
+ const best=LS.get('best',null);if(best===null||d<best)LS.set('best',d);const st=d<=0?3:d<=9?2:1;
+ show(`<h2>🏁 끝!</h2><div style="font-size:44px;color:#f5a400">${'★'.repeat(st)+'☆'.repeat(3-st)}</div><p>합계 ${tot}타 (Par ${par}) · ${d>0?'+':''}${d}</p><button class="btn" id="again">다시</button><button class="btn w" onclick="location.href='../'">🏠 처음</button>`);
+ $('#again').onclick=()=>{hide();intro();};}
+/* ---------- 입력 ---------- */
+cv.addEventListener('pointerdown',e=>{if(phase!=='aim'||mode!=='play')return;const x=cam.x+(e.clientX-W/2)/cam.s,y=cam.y-(e.clientY-H*.42)/cam.s;aim=Math.atan2(x-B.x,y-B.y);});
+$('#sw').addEventListener('pointerdown',e=>{e.preventDefault();swing();});
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();swing();}if(e.key==='ArrowLeft')aim-=.03;if(e.key==='ArrowRight')aim+=.03;});
+function swing(){if(mode!=='play'||LOCKED)return;
+ if(phase==='aim'){phase='power';pw=0;tm=0;}
+ else if(phase==='power'){phase='acc';ac=0;tm=0;}
+ else if(phase==='acc'){const dev=Math.abs(ac-.5)<(.06+.04*(8-hi)/8)/1?0:(ac-.5)*2;fire(Math.max(.05,pw),dev);}
+ showInfo();}
+function fire(power,dev){const r=shot(power,dev,aim,club);phase='fly';
+ const f=Math.abs(dev);const tag=f<.01?'🎯 똑바로!':dev>0?(f>.5?'↪️ 크게 오른쪽으로 휘었어요 (슬라이스)':'↪️ 살짝 오른쪽'):(f>.5?'↩️ 크게 왼쪽으로 휘었어요 (훅)':'↩️ 살짝 왼쪽');
+ say(tag,1500);
+ const to=r.roll?r.end:r.end,dur=r.roll?.4+r.D*.03:.8+r.D*.004;
+ anim={r,to:r.carry&&!r.roll?r.end:r.end,dur,t:0,roll:!!r.roll,hmax:r.roll?0:Math.min(40,r.D*CLUBS[club].hi+3)};
+ if(!r.roll)anim.to=r.end;
+ anim.after=()=>{const res=applyShot(r);anim=null;
+  if(res.holed){B.x=cupPos().x;B.y=cupPos().y;say('🎉 쏙!',1500);holeEnd(res);return;}
+  if(strokes>=10){say('10타! 여기까지!',1500);holeEnd(res);return;}
+  if(res.msg)say(res.msg,2800);else say(({sand:'벙커예요! 웨지를 써요',rough:'러프예요. 조금 덜 나가요',green:'그린 위! 퍼터를 써요',fair:'페어웨이'}[res.lie])||'',1800);
+  if(res.penalty){}
+  phase='aim';aimCup();pickClub();showInfo();};
+ }
+/* ---------- 루프 ---------- */
+let last=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ if(mode==='play'&&!LOCKED){
+  if(phase==='power'){tm+=dt;pw=Math.min(1,tm/1.25);if(pw>=1){phase='acc';ac=0;tm=0;showInfo();}}
+  else if(phase==='acc'){tm+=dt;const sp=1.5-.08*hi;const u=(tm/sp)%2;ac=u<1?u:2-u;}
+  if(anim){anim.t+=dt;if(anim.t>=anim.dur){const a=anim.after;a();}}}
+ if(hole)render();else{cx.fillStyle='#3f8a3f';cx.fillRect(0,0,W,H);}}
+Guard.start({onTick:s=>{const tb=$('#timeBox');if(!tb)return;LOCKED=s<=0;tb.textContent=Guard.label(s);tb.style.display=s===Infinity?'none':'';}});
+const tbx=document.createElement('div');tbx.id='timeBox';document.body.appendChild(tbx);
+build();hole=HOLES[0];B={x:0,y:2,lie:'tee'};strokes=0;intro();requestAnimationFrame(loop);
+window.__golf={shot,applyShot,newHole,get B(){return B},set B(v){B=v},get hole(){return hole},get strokes(){return strokes},set strokes(v){strokes=v},cupPos,suggest,CLUBS,HOLES,lieAt,set aim(v){aim=v},get aim(){return aim},dist};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
