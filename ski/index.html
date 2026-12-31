@@ -58,27 +58,27 @@ const gatesL2=[];for(let i=0;i<10;i++)gatesL2.push({z:55+i*42,x:i%2?9:-9});
 const c5=sinC(12,.03);
 const gatesL5=[];for(let i=0;i<8;i++){const z=80+i*58;gatesL5.push({z,x:c5(z)+(i%2?3:-3)})}
 const LESSONS=[
-{lv:'Beginner',n:'A자 브레이크',ico:'🔺',len:260,grade:.62,hw:10,c:z=>0,stop:[185,225],
+{lv:'Beginner',n:'A자 브레이크',ico:'🔺',len:260,grade:.45,hw:10,c:z=>0,stop:[185,225],
  tips:['스키 앞쪽 끝은 모으고, 뒤쪽은 벌려요 (A자 모양).','무릎을 살짝 굽히고 눈은 앞을 봐요.','벌린 만큼 속도가 줄어요. 너무 일찍 하면 멈춰서 안 내려가요.'],
  goal:'주황색 구역 안에서 멈추기'},
 {lv:'Novice',n:'방향 바꾸기',ico:'↔️',len:450,grade:.5,hw:15,c:z=>0,gates:gatesL2,
  tips:['가고 싶은 곳을 먼저 눈으로 봐요.','몸무게를 바깥쪽 스키에 실으면 그쪽으로 돌아요.','너무 빠르면 못 돌아요. 속도를 먼저 줄여요.'],
  goal:'깃발 사이를 지나가기'},
-{lv:'Intermediate',n:'커브 속도 조절',ico:'🌀',len:440,grade:.55,hw:10,c:sinC(14,.035),signs:1,
+{lv:'Intermediate',n:'커브 속도 조절',ico:'🌀',len:440,grade:.58,hw:10,c:sinC(14,.035),signs:1,
  tips:['커브 앞에서 미리 속도를 줄여요.','커브 중간에 브레이크하면 불안해요. 들어가기 전에!','속도가 빠를수록 커브가 크게 돌아요.'],
  goal:'그물에 닿지 않고 내려가기'},
-{lv:'Advanced',n:'웅크리기와 울퉁불퉁',ico:'🏂',len:420,grade:.5,hw:10,c:sinC(6,.03),bumps:[[90,140],[220,270],[330,370]],
- tips:['평평한 곳에서는 웅크리면 바람을 덜 맞아 빨라져요.','울퉁불퉁한 길(혹)에서는 일어서서 무릎을 쿠션처럼!','웅크린 채로 혹을 만나면 넘어져요.'],
+{lv:'Advanced',n:'웅크리기와 울퉁불퉁',ico:'🏂',len:420,grade:.66,hw:10,c:sinC(6,.03),bumps:[[90,140],[220,270],[330,370]],jumps:[175,300],
+ tips:['평평한 곳에서는 웅크리면 바람을 덜 맞아 빨라져요.','울퉁불퉁한 길(혹)에서는 일어서서 무릎을 쿠션처럼!','웅크린 채로 혹을 만나면 넘어져요.','점프대는 가운데로! 공중에서 웅크려(무릎 굽혀) 착지해요.'],
  goal:'넘어지지 않고 빨리 내려가기'},
-{lv:'Pro',n:'종합 코스',ico:'🎓',len:560,grade:.55,hw:11,c:c5,gates:gatesL5,signs:1,bumps:[[200,250],[400,440]],
- tips:['지금까지 배운 걸 다 써요.','커브 앞 브레이크, 혹에서는 일어서기, 깃발은 눈으로 보고!','평평한 곳에서는 웅크려도 좋아요.'],
+{lv:'Pro',n:'종합 코스',ico:'🎓',len:560,grade:.7,hw:11,c:c5,gates:gatesL5,signs:1,bumps:[[200,250],[400,440]],jumps:[110,330,500],
+ tips:['지금까지 배운 걸 다 써요.','커브 앞 브레이크, 혹에서는 일어서기, 점프는 공중에서 웅크리기!','평평한 곳에서는 웅크려도 좋아요.'],
  goal:'깃발·그물·혹 모두 조심하기'}];
 const inBump=(L,z)=>L.bumps&&L.bumps.some(b=>z>=b[0]&&z<=b[1]);
 const nextBump=(L,z)=>L.bumps&&L.bumps.find(b=>b[1]>z);
 /* ---------- 상태 ---------- */
 const K={l:0,r:0,tuck:0,plow:0};
 let S=null,mode='menu',LI=0,attempts=0,fx=[];
-function newRun(i){const L=LESSONS[i];S={L,z:0,x:0,th:0,v:1.5,t:0,fall:0,nets:0,falls:0,miss:0,onNet:0,gi:0,done:0,msg:'',msgT:0,pz:0,bob:0,over:0};}
+function newRun(i){const L=LESSONS[i];S={L,z:0,x:0,th:0,v:1.5,t:0,fall:0,nets:0,falls:0,miss:0,hard:0,air:0,aT:1,airH:0,onNet:0,gi:0,done:0,msg:'',msgT:0,pz:0,bob:0,over:0};}
 const kk=.0042;
 /* 힌트: 한 번에 하나만 */
 function hint(){
@@ -89,6 +89,9 @@ function hint(){
    if(s.v>.8){ if(rem<=bd||s.brk){s.brk=1;return{m:'지금! 🔺 A자 브레이크 꾹!',b:'plow'};} return{m:rem<bd+30?'조금만 더… 곧 🔺 누를 때예요':'주황 구역을 보고 있어요',b:null}; }
    if(z>=L.stop[0])return{m:'잘했어요! 멈췄어요',b:null};
    return{m:'너무 일찍 멈췄어요. 🔺 떼고 더 내려가요',b:null};}
+ if(s.air>0)return{m:'공중이에요! 웅크려서 착지 준비 🏂',b:'tuck'};
+ const nj=L.jumps&&L.jumps.find(j=>j>z);
+ if(nj&&nj-z<38){const dx=L.c(nj)-s.x;if(Math.abs(dx)>2)return{m:'점프대는 가운데로! '+(dx>0?'오른쪽':'왼쪽'),b:dx>0?'r':'l'};return{m:'점프대 앞! 그대로 가운데로',b:null};}
  const bm=nextBump(L,z);
  if(bm){ if(inBump(L,z)){ if(s.tuckNow)return{m:'일어서요! 웅크리기 버튼 떼기',b:'tuck'}; return{m:'무릎을 쿠션처럼 🙆',b:null};}
    if(bm[0]-z<45&&bm[0]-z>0){ if(s.tuckNow)return{m:'혹이 나와요! 웅크리기 버튼 떼기',b:'tuck'}; if(s.v>9)return{m:'혹 앞이에요. 서서 준비!',b:null}; } }
@@ -110,16 +113,19 @@ function step(dt){
  s.t+=dt;s.tuckNow=!!K.tuck;
  if(s.msgT>0)s.msgT-=dt;
  if(s.fall>0){s.fall-=dt;s.v=0;if(s.fall<=0){s.v=2;s.th=0;}return;}
- const tuck=K.tuck?1:0,plow=K.plow?1:0,bump=inBump(L,s.z);
+ if(s.air>0){s.air-=dt;if(s.air<=0){s.air=0;if(K.tuck){s.msg='착지 성공!';}else{s.hard++;s.v*=.65;s.msg='쿵! 무릎을 굽혀요';}s.msgT=1.2;}}
+ const air=s.air>0;s.airH=air?Math.sin(Math.PI*(1-s.air/s.aT)):0;
+ const tuck=K.tuck?1:0,plow=air?0:(K.plow?1:0),bump=!air&&inBump(L,s.z);
  let a=2.2*L.grade*Math.cos(s.th)-.35-kk*s.v*s.v*(1-.52*tuck)-plow*3.4-(bump&&!tuck?.5:0);
  s.v=Math.max(0,s.v+a*dt);
  if(bump&&tuck&&s.v>9&&!s.fallOK){s.fall=1.6;s.falls++;s.v=0;fx.push(['넘어졌다!',s.t]);return;}
- const tgt=(K.r?.6:0)-(K.l?.6:0),inp=(K.l||K.r)?1:0;
+ const tgt=air?s.th:(K.r?.6:0)-(K.l?.6:0),inp=(K.l||K.r)?1:0;
  const R=Math.min(2.6*(1-.4*tuck),7*(1+.35*plow)/Math.max(s.v,4));
  const d=tgt-s.th;s.th+=Math.sign(d)*Math.min(Math.abs(d),R*dt*(inp?1:1.4));
  const pz=s.z;
  s.z+=s.v*Math.cos(s.th)*dt;s.x+=s.v*Math.sin(s.th)*dt;
  s.bob=bump&&s.v>2?Math.sin(s.t*18)*(tuck?3:1.6):0;
+ if(!air&&L.jumps)for(const j of L.jumps)if(pz<j&&s.z>=j&&Math.abs(s.x-L.c(j))<4.5){s.aT=.5+Math.min(s.v,14)*.05;s.air=s.aT;s.msg='점프!';s.msgT=1;}
  const c=L.c(s.z);
  if(Math.abs(s.x-c)>=L.hw-.01){s.x=c+Math.sign(s.x-c)*L.hw;s.th*=.3;if(!s.onNet){s.onNet=1;s.nets++;s.v*=.4;s.msg='그물!';s.msgT=1;}}else if(Math.abs(s.x-c)<L.hw-1)s.onNet=0;
  if(L.gates)while(s.gi<L.gates.length&&s.z>=L.gates[s.gi].z){const g=L.gates[s.gi++];const ok=Math.abs(s.x-g.x)<3;if(!ok){s.miss++;s.msg='깃발 놓침!';}else s.msg='통과!';s.msgT=.9;}
@@ -131,8 +137,8 @@ function step(dt){
 function stars(){const s=S;if(LI===0)return attempts<=1?3:attempts===2?2:1;
  if(LI===1)return s.miss===0?3:s.miss<=2?2:1;
  if(LI===2)return s.nets===0?3:s.nets<=2?2:1;
- if(LI===3)return s.falls===0?3:s.falls===1?2:1;
- const p=s.nets+s.falls+s.miss;return p===0?3:p<=3?2:1;}
+ if(LI===3){const q=s.falls+s.hard;return q===0?3:q<=1?2:1;}
+ const p=s.nets+s.falls+s.miss+s.hard;return p===0?3:p<=3?2:1;}
 /* ---------- 화면 전환 ---------- */
 const ov=$('#ov'),card=$('#card');
 function show(h){card.innerHTML=h;ov.style.display='flex';}
@@ -142,13 +148,13 @@ function menu(){mode='menu';setPlay(false);const pr=LS.get('prog',{});
  show('<h2>⛷️ 스키 교실</h2><p>Beginner에서 Pro까지, 진짜 스키 요령을 하나씩!</p><div id="menu">'+LESSONS.map((l,i)=>`<button class="les" data-i="${i}"><b>${l.ico}</b>${l.lv}<br><small>${l.n}</small><div class="st">${'★'.repeat(pr[i]||0)+'☆'.repeat(3-(pr[i]||0))}</div></button>`).join('')+'</div>');
  card.querySelectorAll('.les').forEach(b=>b.onclick=()=>intro(+b.dataset.i));}
 function intro(i){LI=i;attempts=0;const l=LESSONS[i];mode='intro';
- show(`<h2>${l.ico} ${l.lv}</h2><p><b>${l.n}</b></p><p>🎯 ${l.goal}</p>`+l.tips.map(t=>`<p>• ${t}</p>`).join('')+'<button class="btn" id="go">시작!</button><button class="btn w" id="bk">목록</button>');
+ show(`<h2>${l.ico} ${l.lv}</h2><p><b>${l.n}</b></p><p>🎯 ${l.goal}</p><p>⛰️ 경사 ${Math.round(l.grade*60)}%</p>`+l.tips.map(t=>`<p>• ${t}</p>`).join('')+'<button class="btn" id="go">시작!</button><button class="btn w" id="bk">목록</button>');
  $('#go').onclick=()=>begin();$('#bk').onclick=menu;}
 function begin(){hide();attempts++;newRun(LI);mode='run';setPlay(true);}
 function end(ok){mode='end';const s=S;let st=ok?stars():0;
  if(ok){const pr=LS.get('prog',{});pr[LI]=Math.max(pr[LI]||0,st);LS.set('prog',pr);}
  setTimeout(()=>{
-  const sum=ok?`<p>시간 ${s.t.toFixed(1)}초`+(LI>=1?` · 그물 ${s.nets}`:'')+(LI===1||LI===4?` · 놓친 깃발 ${s.miss}`:'')+(LI>=3?` · 넘어짐 ${s.falls}`:'')+'</p>':'<p>멈추는 구역을 지나쳤어요. 🔺 버튼을 더 일찍 눌러봐요!</p>';
+  const sum=ok?`<p>시간 ${s.t.toFixed(1)}초`+(LI>=1?` · 그물 ${s.nets}`:'')+(LI===1||LI===4?` · 놓친 깃발 ${s.miss}`:'')+(LI>=3?` · 넘어짐 ${s.falls}`:'')+(LI>=3?` · 착지 실수 ${s.hard}`:'')+'</p>':'<p>멈추는 구역을 지나쳤어요. 🔺 버튼을 더 일찍 눌러봐요!</p>';
   show(`<h2>${ok?'잘했어요! 🎉':'아쉬워요'}</h2>${ok?`<div style="font-size:44px;color:#f5a400">${'★'.repeat(st)+'☆'.repeat(3-st)}</div>`:''}${sum}<button class="btn" id="again">${ok?'다시':'다시 도전'}</button>${ok&&LI<4?'<button class="btn" id="nx">다음 ▶</button>':''}<button class="btn w" id="ls">목록</button>`);
   $('#again').onclick=begin;if($('#nx'))$('#nx').onclick=()=>intro(LI+1);$('#ls').onclick=menu;setPlay(false);},700);}
 /* ---------- 입력 ---------- */
@@ -192,6 +198,7 @@ function render(){
  if(L.gates)L.gates.forEach(g=>{if(g.z>camz+3&&g.z<zE)items.push({z:g.z,t:'gate',x:g.x,i:L.gates.indexOf(g)});});
  if(L.bumps)L.bumps.forEach((b,bi)=>{for(let z=Math.max(b[0],Math.ceil(camz/4)*4+4);z<=b[1]&&z<zE;z+=4){const r1=hash(z*3+bi),r2=hash(z*5+1);items.push({z,t:'bump',x:L.c(z)+(r1-.5)*2*(L.hw-1.5)});if(r2>.4)items.push({z:z+2,t:'bump',x:L.c(z)+(r2-.5)*2*(L.hw-1)});}});
  if(L.signs)for(let z=60;z<L.len;z+=70){const cur=Math.abs(L.c(z+40)-L.c(z+5))/35;if(cur>.25&&z>camz+4&&z<zE)items.push({z,t:'sign',x:L.c(z)+L.hw+1.6});}
+ if(L.jumps)L.jumps.forEach(j=>{if(j>camz+3&&j<zE)items.push({z:j,t:'jump'});});
  if(L.stop)items.push({z:L.stop[1],t:'stopbox'});
  else items.push({z:L.len,t:'finish'});
  items.sort((a,b)=>b.z-a.z);
@@ -208,6 +215,10 @@ function render(){
    const[xa,ya,sa]=P(it.x-3,it.z,0),[xb]=P(it.x+3,it.z,0);cx.strokeStyle=done?'rgba(150,150,160,.5)':'rgba(255,255,255,.9)';cx.setLineDash([sa*.3,sa*.3]);cx.lineWidth=Math.max(1,sa*.08);cx.beginPath();cx.moveTo(xa,ya-.1*sa);cx.lineTo(xb,ya-.1*sa);cx.stroke();cx.setLineDash([]);}
   else if(it.t==='bump'){const[x,y,sc]=P(it.x,it.z,0);cx.fillStyle='#c9deee';cx.beginPath();cx.ellipse(x,y-.1*sc,1.6*sc,.55*sc,0,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.ellipse(x-.2*sc,y-.35*sc,1.1*sc,.35*sc,0,0,7);cx.fill();}
   else if(it.t==='sign'){const[x,y,sc]=P(it.x,it.z,0);cx.fillStyle='#555';cx.fillRect(x-.06*sc,y-1.8*sc,.12*sc,1.8*sc);cx.fillStyle='#ffd23f';cx.fillRect(x-.7*sc,y-2.8*sc,1.4*sc,1.1*sc);cx.fillStyle='#14213d';cx.font=`${Math.max(8,.55*sc)}px sans-serif`;cx.textAlign='center';cx.fillText('🐢',x,y-1.95*sc);}
+  else if(it.t==='jump'){const c=L.c(it.z),w=4.5,q=(x,z,h)=>P(x,z,h);
+   poly([q(c-w,it.z-5,0),q(c+w,it.z-5,0),q(c+w,it.z,1.3),q(c-w,it.z,1.3)],'#dcebf7');
+   poly([q(c-w,it.z,1.3),q(c+w,it.z,1.3),q(c+w,it.z,0),q(c-w,it.z,0)],'#9fbbd2');
+   cx.strokeStyle='#ff7a00';cx.lineWidth=Math.max(2,P(c,it.z,0)[2]*.12);cx.beginPath();const a=q(c-w,it.z,1.3),b=q(c+w,it.z,1.3);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();}
   else if(it.t==='stopbox'){const z1=L.stop[0],z2=L.stop[1],q=(z,x)=>P(x,z,0);poly([q(z1,-L.hw),q(z1,L.hw),q(z2,L.hw),q(z2,-L.hw)],'rgba(255,140,0,.55)');
    cx.strokeStyle='#ff7a00';cx.lineWidth=3;cx.beginPath();[[z1,-L.hw],[z1,L.hw]].forEach((p,i)=>{const a=q(p[0],p[1]);i?cx.lineTo(a[0],a[1]):cx.moveTo(a[0],a[1]);});cx.stroke();
    const m=q((z1+z2)/2,0);cx.fillStyle='#fff';cx.font=`${Math.max(12,1.6*m[2])}px sans-serif`;cx.textAlign='center';cx.fillText('STOP',m[0],m[1]);}
@@ -219,7 +230,8 @@ function skier(s){
  const[x,y0,sc]=P(s.x,s.z,0);const u=Math.min(H/420,W/520),y=y0+(s.bob||0)*u;
  const th=s.th,tuck=K.tuck&&s.fall<=0,plow=K.plow&&s.fall<=0;
  cx.save();cx.translate(x,y);
- cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(0,2*u,30*u,7*u,0,0,7);cx.fill();
+ cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(0,2*u,30*u*(1-.3*(s.airH||0)),7*u,0,0,7);cx.fill();
+ cx.translate(0,-(s.airH||0)*75*u);
  if(s.fall>0){cx.fillStyle='#ff6a1a';cx.beginPath();cx.ellipse(0,-10*u,22*u,12*u,0,0,7);cx.fill();cx.fillStyle='#ffd7b0';cx.beginPath();cx.arc(22*u,-12*u,8*u,0,7);cx.fill();cx.strokeStyle='#14213d';cx.lineWidth=4*u;cx.beginPath();cx.moveTo(-34*u,-6*u);cx.lineTo(18*u,-30*u);cx.moveTo(-26*u,-20*u);cx.lineTo(26*u,0);cx.stroke();
   cx.font=`${20*u}px sans-serif`;cx.textAlign='center';cx.fillText('💫',0,-44*u);cx.restore();return;}
  const ks=th*48*u;
