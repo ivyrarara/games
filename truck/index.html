@@ -51,7 +51,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#cv{pointer-e
 <div id="msg"></div>
 <div id="ctl">
   <div class="g"><button class="b" id="bT1"><i>↺</i>뒤로 기울</button><button class="b" id="bT2"><i>↻</i>앞으로 기울</button></div>
-  <div class="g"><button class="b" id="brk"><i>🛑</i>브레이크</button><button class="b" id="gas"><i>⛽</i>가속</button></div>
+  <div class="g"><button class="b" id="brk"><i>🛑</i>브레이크</button><button class="b" id="atk"><i>💥</i>돌진</button><button class="b" id="gas"><i>⛽</i>가속</button></div>
 </div>
 <div id="ov"><div class="card" id="card"></div></div>
 <script src="../algakki/guard.js"></script>
@@ -84,7 +84,7 @@ const TCOL=[['검정','#1b1b1f'],['보라','#7b4fd1'],['회색','#5b6068']];
 const BODY=[['pickup','픽업'],['jeep','지프'],['beast','괴물']],DECO=[['none','없음'],['flame','🔥 불꽃'],['bolt','⚡ 번개'],['star','⭐ 별']];
 let CFG=Object.assign({body:'pickup',col:'#e8372c',rim:'#ffd23f',tire:'#1b1b1f',deco:'flame'},LS.get('cfg',{}));
 let S=null,mode='menu',SI=0,K={gas:0,brk:0,t1:0,t2:0},parts=[],shake=0;
-function mkCar(st,x,o){return Object.assign({x,y:0,vx:0,vy:0,ang:0,air:false,hp:100,R:.5,wb:1.3,ko:0,wr:0,col:'#3a86ff',cd:0,stun:0,fin:0},o);}
+function mkCar(st,x,o){return Object.assign({x,y:0,vx:0,vy:0,ang:0,air:false,hp:100,R:.5,wb:1.3,ko:0,wr:0,col:'#3a86ff',cd:0,stun:0,fin:0,dash:0,atkcd:0},o);}
 function newRun(i){clearMeshes();const st=STAGES[i];S={st,t:0,time:0,hit:0,ko:0,flips:0,done:0,rank:0,fin:[],msg:'',msgT:0,cars:[]};
  const P=mkCar(st,0,{R:1.25,wb:2.1,hp:100,col:CFG.col,me:1});P.y=H_(st,0)+P.R;S.p=P;
  const cols=['#3a86ff','#ffbe0b','#8338ec','#06d6a0','#ff7aa8'];
@@ -97,16 +97,16 @@ function dust(c){if(Math.random()<.5)parts.push({x:c.x-c.wb,y:c.y-c.R,vx:-c.vx*.
 const angd=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 function drive(c,dt,ai){
  const st=S.st;if(c.dead){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy-=G*dt;c.ang+=6*dt;if(c.ko>0)c.ko-=dt;return;}
- if(c.stun>0){c.stun-=dt;c.vx*=.9;}
+ if(c.stun>0){c.stun-=dt;c.vx*=.9;}if(c.dash>0)c.dash-=dt;if(c.atkcd>0)c.atkcd-=dt;
  const g0=gnd(c);
  // 가속
  let a=0;
  if(c.stun<=0){
   if(ai){a=Math.max(-3,Math.min(4,(c.tv-c.vx)*1.5));}
-  else{a=K.gas?7.5-.5*c.vx:-.35*c.vx;if(K.brk)a-=c.vx>0?9:5;if(K.brk&&!K.gas&&c.vx<=0)a=-5-.5*c.vx*.2;}
+  else{a=K.gas?7.5-.5*c.vx:-.35*c.vx;if(K.brk)a-=c.vx>0?9:5;if(c.dash>0)a=32;if(K.brk&&!K.gas&&c.vx<=0)a=-5-.5*c.vx*.2;}
  }
  if(!c.air){a-=9.8*Math.sin(g0.ang)*.7;c.vx+=a*dt;}else c.vx*=1-.05*dt;
- if(!ai){c.vx=Math.max(-4,Math.min(19,c.vx));}
+ if(!ai){c.vx=Math.max(-4,Math.min(c.dash>0?26:19,c.vx));}
  c.x+=c.vx*dt;c.wr+=c.vx*dt/c.R;
  const g=gnd(c),ty=g.y+c.R;
  if(!c.air){
@@ -138,7 +138,7 @@ function collide(P,c){
   const m1=1.6,m2=1,e=.5,v1=P.vx,v2=c.vx;
   P.vx=(m1*v1+m2*v2-m2*e*(v1-v2))/(m1+m2);c.vx=(m1*v1+m2*v2+m1*e*(v1-v2))/(m1+m2);
   const f=Math.abs(rel);
-  if(dx>0){c.hp-=f*3.6;P.hp-=f*.5;say(f>6?'쾅! 강하게 박았다! 💥':'콩!',.9);}
+  if(dx>0){const dm=P.dash>0?2.2:1;if(dm>1){P.dash=0;boom(c.x,c.y+1,20,'#ff4fa3');shake=9;}c.hp-=f*3.6*dm;P.hp-=f*.5;say(f>6?'쾅! 강하게 박았다! 💥':'콩!',.9);}
   else{P.hp-=f*1.4;c.hp-=f*1.2;say('뒤에서 부딪혔어요!',.9);}
   c.cd=.45;P.cd=.45;boom((P.x+c.x)/2,(P.y+c.y)/2,Math.min(14,4+f),'#ffd23f');shake=Math.min(8,f);
   if(c.hp<=0)knock(c,P);
@@ -186,8 +186,11 @@ function end(ok,why){mode='end';const s=S;let st=ok?stars():0;
   $('#again').onclick=begin;if($('#nx'))$('#nx').onclick=()=>intro(SI+1);$('#ls').onclick=menu;},900);}
 function bind(id,k){const b=$(id);const dn=e=>{e.preventDefault();K[k]=1;b.classList.add('on');};const up=e=>{e.preventDefault();K[k]=0;b.classList.remove('on');};
  b.addEventListener('pointerdown',dn);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,up));b.addEventListener('contextmenu',e=>e.preventDefault());}
+function dashGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.atkcd>0||P.stun>0)return;P.dash=.8;P.atkcd=3;say('돌진! 💥',.8);}
+$('#atk').addEventListener('pointerdown',e=>{e.preventDefault();dashGo();});
+setInterval(()=>{const P=S&&S.p;if(!P)return;const a=$('#atk');a.style.opacity=P.atkcd>0?.45:1;},100);
 bind('#gas','gas');bind('#brk','brk');bind('#bT1','t1');bind('#bT2','t2');
-const KM={ArrowRight:'gas',d:'gas',ArrowLeft:'brk',a:'brk',ArrowUp:'t1',w:'t1',ArrowDown:'t2',s:'t2'};
+const KM={ArrowRight:'gas',d:'gas',ArrowLeft:'brk',a:'brk',ArrowUp:'t1',w:'t1',ArrowDown:'t2',s:'t2'};addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')dashGo();});
 addEventListener('keydown',e=>{const k=KM[e.key];if(k){K[k]=1;e.preventDefault();}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k){K[k]=0;e.preventDefault();}});
 /* ---------- 3D (high poly) ---------- */
