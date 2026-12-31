@@ -121,7 +121,7 @@ function drive(c,dt,ai){
   if(c.y<=ty){ // 착지
    const d=Math.abs(angd(c.ang,g.ang));c.air=false;const imp=-c.vy;c.y=ty;
    if(c.slam){c.slam=0;shake=14;boom(c.x,c.y-c.R,30,'#ffd23f');boom(c.x,c.y,18,'rgba(150,110,70,.9)');say('쿵!! 내려찍기 💥',1.2);c.stun=0;c.cd=.3;
-    for(const o of S.cars){if(o.dead)continue;const dd=Math.abs(o.x-c.x);if(dd<8&&Math.abs(o.y-c.y)<5){o.hp-=dd<3.5?70:45;o.vx=Math.max(o.vx,0)+3;o.vy=Math.max(o.vy,5);o.cd=.5;if(o.hp<=0)knock(o,c);}}c.ang=g.ang;}
+    for(const o of S.cars){if(o.dead)continue;const dd=Math.abs(o.x-c.x);if(dd<8&&Math.abs(o.y-c.y)<5){o.hp-=dd<3.5?45:28;o.vx=Math.max(o.vx,0)+3;o.vy=Math.max(o.vy,5);o.cd=.5;if(o.hp<=0)knock(o,c);}}c.ang=g.ang;}
    if(!ai){boom(c.x,c.y-c.R,8,'rgba(150,110,70,.8)');shake=Math.min(8,imp*.4);
     if(d>1.05){c.stun=1.2;c.vx*=.2;c.hp-=8;S.flips++;say('뒤집힐 뻔! 바퀴로 착지해요 🌀',1.6);c.ang=g.ang;}
     else{if(imp>9)say('쿵! 멋진 착지 👍',1);c.vx*=.96;}}
@@ -142,7 +142,7 @@ function collide(P,c){
   const m1=1.6,m2=1,e=.5,v1=P.vx,v2=c.vx;
   P.vx=(m1*v1+m2*v2-m2*e*(v1-v2))/(m1+m2);c.vx=(m1*v1+m2*v2+m1*e*(v1-v2))/(m1+m2);
   const f=Math.abs(rel);
-  if(dx>0){const dm=P.dash>0?2.2:1;if(dm>1){P.dash=0;boom(c.x,c.y+1,20,'#ff4fa3');shake=9;}c.hp-=f*3.6*dm;P.hp-=f*.5;say(f>6?'쾅! 강하게 박았다! 💥':'콩!',.9);}
+  if(dx>0){const dm=P.dash>0?2.2:1;if(dm>1){P.dash=0;boom(c.x,c.y+1,20,'#ff4fa3');shake=9;}c.hp-=dm>1?Math.min(32,8+f*1.2):f*3.6;P.hp-=f*.5;say(f>6?'쾅! 강하게 박았다! 💥':'콩!',.9);}
   else{P.hp-=f*1.4;c.hp-=f*1.2;say('뒤에서 부딪혔어요!',.9);}
   c.cd=.45;P.cd=.45;boom((P.x+c.x)/2,(P.y+c.y)/2,Math.min(14,4+f),'#ffd23f');shake=Math.min(8,f);
   if(c.hp<=0)knock(c,P);
@@ -193,7 +193,7 @@ function bind(id,k){const b=$(id);const dn=e=>{e.preventDefault();K[k]=1;b.class
 function slamGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.slam||P.arm||P.stun>0||P.slcd>0)return;P.slcd=3.5;
  if(P.air){P.arm=0;P.slam=1;P.vy=-26;P.vx*=.6;}else{P.air=true;P.vy=11;P.y+=.05;P.arm=1;}say('내려찍기! 🔨',.8);}
 $('#slm').addEventListener('pointerdown',e=>{e.preventDefault();slamGo();});
-function dashGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.atkcd>0||P.stun>0)return;P.dash=.8;P.atkcd=3;say('돌진! 💥',.8);}
+function dashGo(){if(mode!=='run'||!S)return;const P=S.p;if(P.atkcd>0||P.stun>0)return;P.dash=.8;P.atkcd=4;say('돌진! 💥',.8);}
 $('#atk').addEventListener('pointerdown',e=>{e.preventDefault();dashGo();});
 setInterval(()=>{const P=S&&S.p;if(!P)return;const a=$('#atk');a.style.opacity=P.atkcd>0?.45:1;$('#slm').style.opacity=P.slcd>0?.45:1;},100);
 bind('#gas','gas');bind('#brk','brk');bind('#bT1','t1');bind('#bT2','t2');
