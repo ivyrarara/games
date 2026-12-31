@@ -109,14 +109,14 @@ function hint(){
  if(bm){ if(inBump(L,z)){ if(s.tuckNow)return{m:'일어서요! 웅크리기 버튼 떼기',b:'tuck'}; return{m:'무릎을 쿠션처럼 🙆',b:null};}
    if(bm[0]-z<45&&bm[0]-z>0){ if(s.tuckNow)return{m:'혹이 나와요! 웅크리기 버튼 떼기',b:'tuck'}; if(s.v>9)return{m:'혹 앞이에요. 서서 준비!',b:null}; } }
  const la=L.c(z+30),cur=Math.abs(L.c(z+45)-L.c(z+10))/35;
- if(L.signs&&s.v>10.5&&cur>.22&&!inBump(L,z))return{m:'커브 앞! 🔺 A자로 속도 줄여요',b:'plow'};
+ if(L.signs&&s.v>12.5&&cur>.22&&!inBump(L,z))return{m:'커브 앞! 🔺 A자로 속도 줄여요',b:'plow'};
  let tx=L.c(z+16);
  if(L.gates){const g=L.gates.find(g=>g.z>z-2);if(g&&(L.id===1||g.z-z<30)){tx=g.x;} }
- if(L.gates&&s.v>12.5&&L.id!==4&&L.gates.length>5)return{m:'너무 빨라요. 🔺 속도를 줄여요',b:'plow'};
+ if(L.gates&&s.v>14.5&&L.id!==4&&L.gates.length>5)return{m:'너무 빨라요. 🔺 속도를 줄여요',b:'plow'};
  const dx=tx-s.x;
  if(Math.abs(dx)>(L.gates?1.2:1.6)){return{m:L.gates?'다음 깃발을 보고 '+(dx>0?'오른쪽':'왼쪽')+'으로!':(dx>0?'오른쪽으로 기울여요':'왼쪽으로 기울여요'),b:dx>0?'r':'l'};}
- if(L.bumps&&!bm&&s.v<13&&!s.tuckNow&&z>20)return{m:'평평해요! 🏂 웅크려서 빨라져요',b:'tuck'};
- if(L.bumps&&bm&&bm[0]-z>45&&!s.tuckNow&&s.v<13)return{m:'평평해요! 🏂 웅크려서 빨라져요',b:'tuck'};
+ if(L.bumps&&!bm&&s.v<15&&!s.tuckNow&&z>20)return{m:'평평해요! 🏂 웅크려서 빨라져요',b:'tuck'};
+ if(L.bumps&&bm&&bm[0]-z>45&&!s.tuckNow&&s.v<15)return{m:'평평해요! 🏂 웅크려서 빨라져요',b:'tuck'};
  return{m:'좋아요! 이대로',b:null};
 }
 LESSONS.forEach((l,i)=>l.id=i);
@@ -130,7 +130,7 @@ function step(dt){
   if(K.tuck&&rem<1.2){s.msg=n>0?`트릭 성공! ${n*360}° +${n*10}🪙`:'착지 성공!';if(n>0){s.coins+=n*10;s.tricks+=n;}spray(22);}else{s.hard++;s.v*=.65;s.msg=K.tuck?'돌다가 흔들! 🌀':'쿵! 무릎을 굽혀요';spray(10);}s.spin=0;s.msgT=1.4;}}
  const air=s.air>0;s.airH=air?Math.sin(Math.PI*(1-s.air/s.aT)):0;
  const tuck=K.tuck?1:0,plow=air?0:(K.plow?1:0),bump=!air&&inBump(L,s.z);
- let a=2.2*L.grade*Math.cos(s.th)-.35-kk*s.v*s.v*(1-.52*tuck)-plow*3.4-(bump&&!tuck?.5:0);
+ let a=2.7*L.grade*Math.cos(s.th)-.35-kk*s.v*s.v*(1-.52*tuck)-plow*3.4-(bump&&!tuck?.5:0);
  s.v=Math.max(0,s.v+a*dt);
  if(bump&&tuck&&s.v>9&&!s.fallOK){s.fall=1.6;s.falls++;s.v=0;fx.push(['넘어졌다!',s.t]);return;}
  const tgt=air?s.th:(K.r?.6:0)-(K.l?.6:0),inp=(K.l||K.r)?1:0;
