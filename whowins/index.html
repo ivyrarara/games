@@ -377,6 +377,8 @@ function blobArt(name){ const h=hash(name),hue=h%360,ear=h>>3&1,horn=h>>4&1,tail
    +'<circle cx="82" cy="54" r="8" fill="#fff"/><circle cx="118" cy="54" r="8" fill="#fff"/><circle cx="84" cy="55" r="4" fill="#222"/><circle cx="120" cy="55" r="4" fill="#222"/>'
    +'<path d="M86 72 q14 12 28 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/><rect x="74" y="88" width="14" height="10" rx="4" fill="hsl('+hue+',55%,45%)"/><rect x="112" y="88" width="14" height="10" rx="4" fill="hsl('+hue+',55%,45%)"/></g>'; }
 function emojiArt(e){ return '<text x="100" y="78" font-size="78" text-anchor="middle">'+e+'</text>'; }
+const BAD=['사타구니','찌찌','엉덩이','궁둥이','엉뚱이','고추','꼬추','자지','보지','잠지','불알','성기','음경','음순','젖꼭지','젖가슴','유두','똥꼬','똥','방귀','오줌','쉬야','응가','섹스','성관계','야동','씨발','시발','병신','개새','좆','엉덩','penis','vagina','butt','sex','porn','fuck','shit','dick','boob','🍆','🍑','💩'];
+const isBad=t=>{const n=norm(t).replace(/[^\p{L}\p{N}\p{Extended_Pictographic}]/gu,'');return BAD.some(w=>n.includes(w))};
 function findAnimal(t){ const n=norm(t); return Object.keys(AN).find(k=>norm(AN[k].n)===n); }
 function mkSlot(t,idx){ t=t.trim(); const k=findAnimal(t); if(k) return {k,real:true};
   const em=(t.match(EMO)||[])[1]; const name=t.replace(EMO,'').trim()||t;
@@ -398,15 +400,17 @@ function showMy(pre){
   pre=pre||['',''];
   open('<button class="qx" data-a="close">✕</button><h1 style="font-size:24px">⚔️ 나만의 대결</h1><p class="sub2" style="margin:0">빈칸을 눌러 동물 이름을 써요. 상상 속 동물도 좋아요! (🐉 같은 이모지도 돼요)</p>'
    +'<div class="cv"><div class="slot"><input id="in0" placeholder="빈칸" autocomplete="off" maxlength="12"></div><div class="x">VS</div><div class="slot"><input id="in1" placeholder="빈칸" autocomplete="off" maxlength="12"></div></div>'
-   +'<div class="chips" id="chips"></div><button class="go" id="myGo" data-a="mygo" style="opacity:.4">⚔️ 대결!</button><button class="go" data-a="surp" style="background:#fff;color:#2a2a33;box-shadow:0 5px 0 #dccfae;font-size:20px;min-height:52px;line-height:52px">🎁 Surprise me!</button>');
+   +'<div class="chips" id="chips"></div><div id="badmsg" style="min-height:20px;color:#c62828;font-size:15px;text-align:center"></div><button class="go" id="myGo" data-a="mygo" style="opacity:.4">⚔️ 대결!</button><button class="go" data-a="surp" style="background:#fff;color:#2a2a33;box-shadow:0 5px 0 #dccfae;font-size:20px;min-height:52px;line-height:52px">🎁 Surprise me!</button>');
   const ins=[$('in0'),$('in1')]; let cur=0;
   const upd=()=>{ const t=ins[cur].value.trim(), n=norm(t), ch=$('chips');
     const sug=n?Object.keys(AN).filter(k=>norm(AN[k].n).includes(n)&&norm(AN[k].n)!==n).slice(0,6):[];
     ch.innerHTML=sug.map(k=>'<button data-sug="'+k+'">'+AN[k].n+'</button>').join('');
-    $('myGo').style.opacity=(ins[0].value.trim()&&ins[1].value.trim())?1:.4; };
+    const bad=ins.some(i=>isBad(i.value)); $('badmsg').textContent=bad?'앗, 그 말은 쓸 수 없어요 🙅 다른 동물 이름을 써 봐요':'';
+    ins.forEach(i=>{ i.style.borderColor=isBad(i.value)?'#e5484d':''; });
+    $('myGo').style.opacity=(!bad&&ins[0].value.trim()&&ins[1].value.trim())?1:.4; };
   ins.forEach((inp,i)=>{ inp.value=pre[i]; inp.addEventListener('focus',()=>{cur=i;upd()}); inp.addEventListener('input',upd); inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(i===0) ins[1].focus(); else go_(); } }); });
   $('chips').addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(!b) return; ins[cur].value=AN[b.dataset.sug].n; upd(); if(cur===0) ins[1].focus(); });
-  const go_=()=>{ const a=ins[0].value.trim(),b=ins[1].value.trim(); if(!a||!b) return; const r=myMatch(a,b); if(r.ex){ start(r.ex.id); return; } sfx.tap(); S.m=r.m; if(r.m.full){ getPhoto(r.m.a); getPhoto(r.m.b); } S.page=0; S.pick=null; S.fs=0; close(); render(); };
+  const go_=()=>{ const a=ins[0].value.trim(),b=ins[1].value.trim(); if(!a||!b||isBad(a)||isBad(b)) return; const r=myMatch(a,b); if(r.ex){ start(r.ex.id); return; } sfx.tap(); S.m=r.m; if(r.m.full){ getPhoto(r.m.a); getPhoto(r.m.b); } S.page=0; S.pick=null; S.fs=0; close(); render(); };
   ov._sur=()=>{ const P=(window.WW_RARE||[]).slice(), f0=!!ins[0].value.trim(), f1=!!ins[1].value.trim(), pick=()=>P.splice(Math.floor(Math.random()*P.length),1)[0];
     const keep=f0!==f1?(f0?ins[0].value.trim():ins[1].value.trim()):null; if(keep){ const k=findAnimal(keep); const i=P.indexOf(k); if(i>=0)P.splice(i,1); }
     if(keep){ (f0?ins[1]:ins[0]).value=AN[pick()].n; } else { ins[0].value=AN[pick()].n; ins[1].value=AN[pick()].n; } sfx.tap(); upd(); };
