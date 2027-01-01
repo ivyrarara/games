@@ -186,7 +186,7 @@ button,a{font-family:inherit;color:inherit}
 <script src="art2.js"></script><script src="art3.js"></script><script src="art4.js"></script><script src="art5.js"></script><script src="art6.js"></script><script src="art7.js"></script><script src="art8.js"></script><script src="art9.js"></script><script src="art10.js"></script><script src="art11.js"></script><script src="art12.js"></script><script src="art13.js"></script>
 <script src="art14.js"></script><script src="art15.js"></script><script src="art16.js"></script>
 <script src="size.js"></script>
-<script src="data.js"></script><script src="data2.js"></script><script src="data3.js"></script><script src="data4.js"></script><script src="data5.js"></script><script src="data6.js"></script><script src="data7.js"></script><script src="data8.js"></script><script src="data9.js"></script><script src="data10.js"></script><script src="data11.js"></script>
+<script src="data.js"></script><script src="data2.js"></script><script src="data3.js"></script><script src="data4.js"></script><script src="data5.js"></script><script src="data6.js"></script><script src="data7.js"></script><script src="data8.js"></script><script src="data9.js"></script><script src="data10.js"></script><script src="data11.js"></script><script src="rare.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -212,6 +212,7 @@ const fmtKm=v=>v+'km/h';
 /* 저장 */
 const saveCur=()=>{};
 const WIKI={shark:'Great_white_shark',orca:'Killer_whale',trex:'Tyrannosaurus',trike:'Triceratops',tiger:'Tiger',bear:'Brown_bear',croc:'Nile_crocodile',hippo:'Hippopotamus',elephant:'African_bush_elephant',rhino:'White_rhinoceros',anaconda:'Green_anaconda',jaguar:'Jaguar',wolf:'Wolf',lion:'Lion',leopard:'Leopard',cheetah:'Cheetah',hyena:'Spotted_hyena',gorilla:'Gorilla',buffalo:'African_buffalo',polarbear:'Polar_bear',wolverine:'Wolverine',tasdevil:'Tasmanian_devil',mongoose:'Mongoose',bullshark:'Bull_shark',hammerhead:'Great_hammerhead',spermwhale:'Sperm_whale',squid:'Giant_squid',seacroc:'Saltwater_crocodile',alligator:'American_alligator',python:'Reticulated_python',kingcobra:'King_cobra',komodo:'Komodo_dragon',mamba:'Black_mamba',spino:'Spinosaurus',raptor:'Velociraptor',proto:'Protoceratops',allo:'Allosaurus',stego:'Stegosaurus',ankylo:'Ankylosaurus',eagle:'Bald_eagle',owl:'Great_horned_owl',ostrich:'Common_ostrich',cassowary:'Southern_cassowary',harpy:'Harpy_eagle',fireant:'Red_imported_fire_ant',bulletant:'Paraponera_clavata',tarantula:'Tarantula',scorpion:'Emperor_scorpion',hornet:'Asian_giant_hornet',mantis:'Mantis',centipede:'Scolopendra',beetle:'Trypoxylus_dichotomus',stagbeetle:'Stag_beetle',blackwidow:'Southern_black_widow',recluse:'Brown_recluse'};Object.assign(WIKI,window.WW_WIKI||{});
+Object.assign(WIKI,window.WW_WIKI_RARE||{});
 const photoMem={};
 function getPhoto(k){
   if(photoMem[k]!==undefined) return Promise.resolve(photoMem[k]);
@@ -240,7 +241,7 @@ function profile(k,side){
   return '<div class="pg prof"><div><div class="art">'+svgOf(a.art)+'</div><div class="nrow"><div><h2 class="'+side+'">'+a.n+'</h2><p class="tagline" style="margin-top:2px">'+a.tag+'</p></div><button class="qz" data-quiz="'+k+'">퀴즈</button></div></div>'
    +'<div>'+statRows(a)
    +'<div class="ln"><i>⚔️</i><span><b>무기</b> '+a.w+'</span></div><div class="ln"><i>🛡️</i><span><b>방어</b> '+a.d+'</span></div><div class="ln"><i>👃</i><span><b>감각</b> '+a.s+'</span></div>'
-   +'<div class="fun">💡 알고 있었어요? '+a.f+'</div></div></div>';
+   +(a.rare?'<div class="fun" style="background:#fff3c4;color:#3a2e00">⭐ <b>희귀 동물</b> · '+a.rare+'</div>':'')+'<div class="fun">💡 알고 있었어요? '+a.f+'</div></div></div>';
 }
 /* 크기 비교 */
 function refsFor(mx){
@@ -323,10 +324,10 @@ function nextLabel(){ return S.m&&S.m.custom?'⚔️ 새 대결 ▶':'다음 대
 function updInfo(){}
 function go(p){ S.page=p; render(); }
 function start(id){ S.m=MS.find(x=>x.id===id); getPhoto(S.m.a); getPhoto(S.m.b); if(!seen.includes(id)){ seen.push(id); LS.set('ww.seen',seen); } S.page=0; S.pick=null; S.fs=0; close(); render(); }
-$('nPrev').addEventListener('click',()=>{ sfx.tap(); if(S.page>0&&S.page<5) go(S.m.custom&&S.page===4?0:({1:0,2:0,3:0,4:3})[S.page]); });
+$('nPrev').addEventListener('click',()=>{ sfx.tap(); if(S.page>0&&S.page<5) go(S.m.custom&&!S.m.full&&S.page===4?0:({1:0,2:0,3:0,4:3})[S.page]); });
 $('nNext').addEventListener('click',()=>{
   sfx.tap();
-  if(S.page<4){ go(S.m.custom&&S.page===0?4:({0:3,1:0,2:0,3:4})[S.page]); return; }
+  if(S.page<4){ go(S.m.custom&&!S.m.full&&S.page===0?4:({0:3,1:0,2:0,3:4})[S.page]); return; }
   if(S.page===4){ if(!S.pick) return; S.fs=0; go(5); return; }
   if(S.page===5){ if(S.fs<3){ step(); } else { finish(); } return; }
   if(S.page===6){ if(S.m.custom) showMy(); else start(randMatch(S.m).id); }
@@ -341,7 +342,7 @@ function step(){
 }
 function finish(){ S.page=6; render(); }
 $('page').addEventListener('click',e=>{
-  const pf=e.target.closest('[data-prof]'); if(pf&&S.page===0&&!S.m.custom){ sfx.tap(); go(+pf.dataset.prof); return; }
+  const pf=e.target.closest('[data-prof]'); if(pf&&S.page===0&&(!S.m.custom||S.m.full)){ sfx.tap(); go(+pf.dataset.prof); return; }
   const qb=e.target.closest('[data-quiz]'); if(qb){ sfx.tap(); Q=makeQuiz(qb.dataset.quiz); showQuiz(); return; }
   const b=e.target.closest('[data-pick]'); if(!b||S.page!==4) return;
   S.pick=b.dataset.pick; sfx.tap(); render();
@@ -390,14 +391,14 @@ function myMatch(ta,tb){
     const w=win==='a'?a:b,l=win==='a'?b:a; why=[]; if(w.kg>l.kg)why.push(w.n+josa(w.n,'이','가')+' 더 무거워요 (약 '+fmtKg(w.kg)+' vs '+fmtKg(l.kg)+')'); if(w.kmh&&l.kmh&&w.kmh>l.kmh)why.push(w.n+josa(w.n,'이','가')+' 더 빨라요 (약 '+fmtKm(w.kmh)+' vs '+fmtKm(l.kmh)+')'); why.push('이 결과는 무게와 속도만 비교한 거라, 싸우는 곳에 따라 달라질 수 있어요'); }
   else { { const na=norm(ta),nb=norm(tb),so=[na,nb].sort(),wn=so[hash(so.join('|'))&1]; win=wn===na?'a':'b'; } why=['상상 속 동물 대결이라 정해진 정답이 없어요','그래서 이번에는 이름에서 나온 숫자로 승자를 정했어요 🎲','내 생각은 다를 수 있어요. 이유를 상상해 봐요!']; }
   const W=win==='a'?a:b; const A1=a.n,B1=b.n;
-  return {m:{id:'custom',custom:1,a:A.k,b:B.k,win,env:'land',place:'나만의 경기장',close,
+  return {m:{id:'custom',custom:1,full:!!(a.w&&b.w),a:A.k,b:B.k,win,env:'land',place:'나만의 경기장',close,
     beats:[A1+' 대 '+B1+', 마주 섰어요!',A1+josa(A1,'이','가')+' 달려들고 '+B1+josa(B1,'이','가')+' 맞받아쳐요!',W.n+josa(W.n,'이','가')+' 마지막 한 방을 날려요!'],why}};
 }
 function showMy(pre){
   pre=pre||['',''];
   open('<button class="qx" data-a="close">✕</button><h1 style="font-size:24px">⚔️ 나만의 대결</h1><p class="sub2" style="margin:0">빈칸을 눌러 동물 이름을 써요. 상상 속 동물도 좋아요! (🐉 같은 이모지도 돼요)</p>'
    +'<div class="cv"><div class="slot"><input id="in0" placeholder="빈칸" autocomplete="off" maxlength="12"></div><div class="x">VS</div><div class="slot"><input id="in1" placeholder="빈칸" autocomplete="off" maxlength="12"></div></div>'
-   +'<div class="chips" id="chips"></div><button class="go" id="myGo" data-a="mygo" style="opacity:.4">⚔️ 대결!</button>');
+   +'<div class="chips" id="chips"></div><button class="go" id="myGo" data-a="mygo" style="opacity:.4">⚔️ 대결!</button><button class="go" data-a="surp" style="background:#fff;color:#2a2a33;box-shadow:0 5px 0 #dccfae;font-size:20px;min-height:52px;line-height:52px">🎁 Surprise me!</button>');
   const ins=[$('in0'),$('in1')]; let cur=0;
   const upd=()=>{ const t=ins[cur].value.trim(), n=norm(t), ch=$('chips');
     const sug=n?Object.keys(AN).filter(k=>norm(AN[k].n).includes(n)&&norm(AN[k].n)!==n).slice(0,6):[];
@@ -405,7 +406,10 @@ function showMy(pre){
     $('myGo').style.opacity=(ins[0].value.trim()&&ins[1].value.trim())?1:.4; };
   ins.forEach((inp,i)=>{ inp.value=pre[i]; inp.addEventListener('focus',()=>{cur=i;upd()}); inp.addEventListener('input',upd); inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(i===0) ins[1].focus(); else go_(); } }); });
   $('chips').addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(!b) return; ins[cur].value=AN[b.dataset.sug].n; upd(); if(cur===0) ins[1].focus(); });
-  const go_=()=>{ const a=ins[0].value.trim(),b=ins[1].value.trim(); if(!a||!b) return; const r=myMatch(a,b); if(r.ex){ start(r.ex.id); return; } sfx.tap(); S.m=r.m; S.page=0; S.pick=null; S.fs=0; close(); render(); };
+  const go_=()=>{ const a=ins[0].value.trim(),b=ins[1].value.trim(); if(!a||!b) return; const r=myMatch(a,b); if(r.ex){ start(r.ex.id); return; } sfx.tap(); S.m=r.m; if(r.m.full){ getPhoto(r.m.a); getPhoto(r.m.b); } S.page=0; S.pick=null; S.fs=0; close(); render(); };
+  ov._sur=()=>{ const P=(window.WW_RARE||[]).slice(), f0=!!ins[0].value.trim(), f1=!!ins[1].value.trim(), pick=()=>P.splice(Math.floor(Math.random()*P.length),1)[0];
+    const keep=f0!==f1?(f0?ins[0].value.trim():ins[1].value.trim()):null; if(keep){ const k=findAnimal(keep); const i=P.indexOf(k); if(i>=0)P.splice(i,1); }
+    if(keep){ (f0?ins[1]:ins[0]).value=AN[pick()].n; } else { ins[0].value=AN[pick()].n; ins[1].value=AN[pick()].n; } sfx.tap(); upd(); };
   ov._go=go_; upd();
 }
 
@@ -446,6 +450,7 @@ ov.addEventListener('click',e=>{
   if(a==='rand'){ start(randMatch(S.m).id); }
   else if(a==='grid'){ showGrid(); }
   else if(a==='mygo'){ if(ov._go) ov._go(); }
+  else if(a==='surp'){ if(ov._sur) ov._sur(); }
   else if(a==='my'){ showMy(); }
   else if(a==='close'){ close(); }
   else if(a==='qnext'){ Q.i++; Q.done=false; showQuiz(); }
