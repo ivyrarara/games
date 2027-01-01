@@ -73,6 +73,9 @@ const LESSONS=[
 {lv:'Pro',n:'종합 코스',ico:'🎓',len:560,grade:.7,hw:11,c:c5,gates:gatesL5,signs:1,bumps:[[200,250],[400,440]],jumps:[110,330,500],
  tips:['지금까지 배운 걸 다 써요.','커브 앞 브레이크, 혹에서는 일어서기, 점프는 공중에서 웅크리기!','평평한 곳에서는 웅크려도 좋아요.'],
  goal:'깃발·그물·혹 모두 조심하기'}];
+const isB=()=>LS.get('board',0),bt=(a,b)=>isB()?b:a;
+function LSN(l,i){return (isB()&&i===0)?Object.assign({},l,{n:'옆으로 서기',ico:'🏂',tips:['보드를 옆으로 돌려 비탈을 가로지르면 속도가 줄어요.','무릎을 살짝 굽히고 눈은 앞을 봐요.','벌린 만큼이 아니라 옆으로 돌린 만큼 줄어요. 너무 일찍 하면 멈춰서 안 내려가요.']}):l;}
+function setBtnLabel(){const b=document.getElementById('bP');if(b)b.innerHTML=isB()?'<i>🏂</i>옆으로 서기':'<i>🔺</i>A자 브레이크';}
 const PCOL=['#e8372c','#1e6fe0','#8e44ad','#ff9f1c','#17a2b8'];
 const PEOPLE={1:[[106,6,1],[190,6,1],[316,-6,1]],2:[[130,2,2],[250,-2,2],[350,2,2]],3:[[60,0,2],[195,-3,2],[395,2,2]],4:[[165,0,2],[283,0,2],[465,0,2]]};
 LESSONS.forEach((L,i)=>{
@@ -97,7 +100,7 @@ function hint(){
  if(s.fall>0)return{m:'넘어졌어요! 잠깐 쉬어요',b:null};
  if(L.stop){ const rem=204-z,bd=s.v*s.v/5+4;
    if(z<100)return{m:'곧 멈추는 구역이 나와요',b:null};
-   if(s.v>.8){ if(rem<=bd||s.brk){s.brk=1;return{m:'지금! 🔺 A자 브레이크 꾹!',b:'plow'};} return{m:rem<bd+30?'조금만 더… 곧 🔺 누를 때예요':'주황 구역을 보고 있어요',b:null}; }
+   if(s.v>.8){ if(rem<=bd||s.brk){s.brk=1;return{m:bt('지금! 🔺 A자 브레이크 꾹!','지금! 🏂 보드를 옆으로 꾹!'),b:'plow'};} return{m:rem<bd+30?bt('조금만 더… 곧 🔺 누를 때예요','조금만 더… 곧 🏂 옆으로 돌릴 때예요'):'주황 구역을 보고 있어요',b:null}; }
    if(z>=L.stop[0])return{m:'잘했어요! 멈췄어요',b:null};
    return{m:'너무 일찍 멈췄어요. 🔺 떼고 더 내려가요',b:null};}
  if(s.air>0){if(Math.abs(s.spin)<5.9&&s.air>.3)return{m:'공중! ▶ 꾹 눌러 빙글 돌아요 🌀',b:'r'};return{m:'웅크려서 착지 준비 🏂',b:'tuck'};}
@@ -109,7 +112,7 @@ function hint(){
  if(bm){ if(inBump(L,z)){ if(s.tuckNow)return{m:'일어서요! 웅크리기 버튼 떼기',b:'tuck'}; return{m:'무릎을 쿠션처럼 🙆',b:null};}
    if(bm[0]-z<45&&bm[0]-z>0){ if(s.tuckNow)return{m:'혹이 나와요! 웅크리기 버튼 떼기',b:'tuck'}; if(s.v>9)return{m:'혹 앞이에요. 서서 준비!',b:null}; } }
  const la=L.c(z+30),cur=Math.abs(L.c(z+45)-L.c(z+10))/35;
- if(L.signs&&s.v>12.5&&cur>.22&&!inBump(L,z))return{m:'커브 앞! 🔺 A자로 속도 줄여요',b:'plow'};
+ if(L.signs&&s.v>12.5&&cur>.22&&!inBump(L,z))return{m:bt('커브 앞! 🔺 A자로 속도 줄여요','커브 앞! 🏂 보드를 옆으로 돌려 속도 줄여요'),b:'plow'};
  let tx=L.c(z+16);
  if(L.gates){const g=L.gates.find(g=>g.z>z-2);if(g&&(L.id===1||g.z-z<30)){tx=g.x;} }
  if(L.gates&&s.v>14.5&&L.id!==4&&L.gates.length>5)return{m:'너무 빨라요. 🔺 속도를 줄여요',b:'plow'};
@@ -161,13 +164,13 @@ function show(h){card.innerHTML=h;ov.style.display='flex';}
 function hide(){ov.style.display='none';}
 function setPlay(on){['#ctl','#hint','#hud'].forEach(q=>$(q).style.display=on?(q==='#ctl'?'flex':'block'):'none');}
 function menu(){mode='menu';setPlay(false);const pr=LS.get('prog',{});
- show('<h2>⛷️ 스키 교실</h2><p>Beginner에서 Pro까지, 진짜 스키 요령을 하나씩!</p><p>🪙 '+LS.get('coins',0)+'</p><div style="margin:4px 0 10px"><button class="btn eq'+(LS.get('board',0)?' w':'')+'" data-b="0">⛷️ 스키</button><button class="btn eq'+(LS.get('board',0)?'':' w')+'" data-b="1">🏂 스노보드</button></div><div id="menu">'+LESSONS.map((l,i)=>`<button class="les" data-i="${i}"><b>${l.ico}</b>${l.lv}<br><small>${l.n}</small><div class="st">${'★'.repeat(pr[i]||0)+'☆'.repeat(3-(pr[i]||0))}</div></button>`).join('')+'</div>');
+ show('<h2>⛷️ 스키 교실</h2><p>Beginner에서 Pro까지, 진짜 스키 요령을 하나씩!</p><p>🪙 '+LS.get('coins',0)+'</p><div style="margin:4px 0 10px"><button class="btn eq'+(LS.get('board',0)?' w':'')+'" data-b="0">⛷️ 스키</button><button class="btn eq'+(LS.get('board',0)?'':' w')+'" data-b="1">🏂 스노보드</button></div><div id="menu">'+LESSONS.map(LSN).map((l,i)=>`<button class="les" data-i="${i}"><b>${l.ico}</b>${l.lv}<br><small>${l.n}</small><div class="st">${'★'.repeat(pr[i]||0)+'☆'.repeat(3-(pr[i]||0))}</div></button>`).join('')+'</div>');
  card.querySelectorAll('.les').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
- card.querySelectorAll('.eq').forEach(b=>b.onclick=()=>{LS.set('board',+b.dataset.b);card.querySelectorAll('.eq').forEach(x=>x.classList.toggle('w',x!==b));});}
-function intro(i){LI=i;attempts=0;const l=LESSONS[i];mode='intro';
+ card.querySelectorAll('.eq').forEach(b=>b.onclick=()=>{LS.set('board',+b.dataset.b);setBtnLabel();card.querySelectorAll('.eq').forEach(x=>x.classList.toggle('w',x!==b));});}
+function intro(i){LI=i;attempts=0;const l=LSN(LESSONS[i],i);mode='intro';setBtnLabel();
  show(`<h2>${l.ico} ${l.lv}</h2><p><b>${l.n}</b></p><p>🎯 ${l.goal}</p><p>⛰️ 경사 ${Math.round(l.grade*60)}%</p>`+l.tips.map(t=>`<p>• ${t}</p>`).join('')+'<button class="btn" id="go">시작!</button><button class="btn w" id="bk">목록</button>');
  $('#go').onclick=()=>begin();$('#bk').onclick=menu;}
-function begin(){hide();attempts++;newRun(LI);mode='run';setPlay(true);}
+function begin(){setBtnLabel();hide();attempts++;newRun(LI);mode='run';setPlay(true);}
 function end(ok){mode='end';const s=S;let st=ok?stars():0;
  LS.set('coins',LS.get('coins',0)+s.coins);
  if(ok){const pr=LS.get('prog',{});pr[LI]=Math.max(pr[LI]||0,st);LS.set('prog',pr);}
