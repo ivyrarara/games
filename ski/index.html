@@ -92,7 +92,7 @@ let S=null,mode='menu',LI=0,attempts=0,fx=[];
 function newRun(i){const L=LESSONS[i];S={L,z:0,x:0,th:0,v:1.5,t:0,fall:0,nets:0,falls:0,miss:0,hard:0,air:0,aT:1,airH:0,spin:0,grab:0,pts:0,coins:0,tricks:0,cg:{},phit:{},onNet:0,gi:0,done:0,msg:'',msgT:0,pz:0,bob:0,over:0};}
 const kk=.0042;
 /* 힌트: 한 번에 하나만 */
-const pplX=(p,s)=>s.L.c(p.z)+p.x+p.amp*Math.sin(s.t*1.1+p.ph);
+const pplX=(p,s)=>s.L.c(p.z)+p.x+(p.snow?0:p.amp*Math.sin(s.t*1.1+p.ph));
 function pplBetween(p,s){const L=s.L,g=L.gates&&L.gates.find(g=>g.z>p.z-2);const tx=g?g.x:L.c(p.z+16),px=pplX(p,s);return (px-s.x)*(px-tx)<0;}
 function nearPerson(s){return s.L.people.find(p=>p.z>s.z-1.5&&!s.phit[p.z]);}
 function hint(){
