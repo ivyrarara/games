@@ -705,8 +705,17 @@ const NAMES2=[['형섭','수진'],['민지','준호'],['하늘','서우'],['지�
 const NAMES3=[['영수','한빛','서현'],['민지','준호','하늘'],['지아','도윤','서우'],['하준','유나','시우'],['예린','건우','소율']];
 const wkMode=t=>isVert(t)?'cell':isChip(t)?'chip':'free';   /* cell: 칸마다 한 자리 · chip: 기호 고르기 · free: 칸에 여러 자리 */
 function mk(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function genWk(type,rnd){
+function genWk(type,rnd,op){
   const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+  if(type===51){   /* 오늘의 연산: 덧셈·뺄셈·곱셈·나눗셈 섞어서 */
+    op=op==null?ri(0,3):op;
+    for(let g=0;g<200;g++){
+      if(op===0){ const a=ri(120,899),b=ri(120,899); if(a+b>=1000||((a%10)+(b%10)<10&&((a/10|0)%10+(b/10|0)%10)<10)) continue; return {type:51,q:a+' + '+b,blanks:[a+b]}; }
+      if(op===1){ const a=ri(301,998),b=ri(111,a-100); if((a%10)>=(b%10)&&((a/10|0)%10)>=((b/10|0)%10)) continue; return {type:51,q:a+' − '+b,blanks:[a-b]}; }
+      if(op===2){ const a=ri(12,49),b=ri(3,9); if(a%10===0) continue; return {type:51,q:a+' × '+b,blanks:[a*b]}; }
+      { const b=ri(3,9),c=ri(2,9),a=b*c; return {type:51,q:a+' ÷ '+b,blanks:[c]}; }
+    }
+  }
   for(let g=0;g<800;g++){
     if(type===1){ const G=ri(2,5),r=ri(2,5); if(G*r>12) continue; return {type:1,G,r,blanks:[10*r,G,10*r*G]}; }
     if(type===2){ const m=ri(2,3),a=ri(21,49); if(a%10===0) continue; return {type:2,a,m,blanks:[a*m,a*m]}; }
@@ -855,6 +864,8 @@ const WK1={
     /* 복습: 지난 단원 유형(1~15번)에서 하루 2~3문제를 맨 뒤에 덧붙임 (유형을 돌려가며 골라서 한 주에 골고루) */
     {const rr=mk(day*7919+101),RV=REVT,n=day%2?3:2;
      for(let j=0;j<n;j++){const type=RV[(RVP++)%RV.length];let p;for(let g=0;g<300;g++){p=genWk(type,rr);if(!seen.has(JSON.stringify(p)))break;}seen.add(JSON.stringify(p));p.rv=1;best.push(p);}}
+    /* 오늘의 연산: 사칙연산을 섞어서 하루 3문제씩 맨 뒤에 덧붙임 */
+    {const rc=mk(day*6271+55);for(let j=0;j<3;j++){const op=(day+j)%4;let p;for(let g=0;g<300;g++){p=genWk(51,rc,op);if(!seen.has(JSON.stringify(p)))break;}seen.add(JSON.stringify(p));p.rv=1;p.cl=1;best.push(p);}}
     WK[day]=best;
   }
 }
@@ -941,7 +952,7 @@ function clusterStrokes(strokes){
 }
 const rodSVG=n=>{ const w=n*15+8; let s='<svg class="rods" width="'+w+'" height="56" viewBox="0 0 '+w+' 56">'; for(let i=0;i<n;i++){ const x=4+i*15; s+='<rect x="'+x+'" y="3" width="12" height="50" rx="2" fill="#cfe0ff" stroke="#5b7fc8" stroke-width="1.5"/>'; for(let j=1;j<10;j++) s+='<line x1="'+x+'" x2="'+(x+12)+'" y1="'+(3+j*5)+'" y2="'+(3+j*5)+'" stroke="#5b7fc8" stroke-width=".8"/>'; } return s+'</svg>'; };
 const rulerSVG=(K,n)=>{ const W=300,x0=10,x1=290,sw=(x1-x0)/n; let s='<svg class="ruler" viewBox="0 0 300 62"><rect x="'+x0+'" y="34" width="'+(x1-x0)+'" height="14" fill="#d9a860" stroke="#9a6b2b" stroke-width="1.5"/>'; for(let i=0;i<=n;i++){ const x=x0+i*sw; s+='<line x1="'+x+'" x2="'+x+'" y1="26" y2="48" stroke="#555" stroke-width="2"/>'; if(i<n) s+='<text x="'+(x+sw/2)+'" y="20" text-anchor="middle" font-size="15" fill="#333">'+K+' cm</text>'; } return s+'</svg>'; };
-const WK_INS={41:'한 걸음의 길이가 가장 긴 사람을 찾아 이름을 눌러 보세요.',46:'틀린 문장을 찾아 기호를 눌러 보세요.',42:'같은 길이끼리 이어 보세요.',43:'□ 안에 알맞은 수를 써넣으세요.',44:'□ 안에 알맞은 수를 써넣으세요.',45:'가장 알맞은 단위를 골라 보세요.',31:'□ 안에 알맞은 수를 써넣으세요.',32:'□ 안에 알맞은 수를 써넣으세요.',33:'물건의 길이를 자로 재어 □ 안에 알맞은 수를 써넣으세요.',34:'한 뼘의 길이가 더 긴 사람을 찾아 이름을 눌러 보세요.',35:'수직선을 보고 □ 안에 알맞은 수를 써넣으세요.',1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.',9:'계산 결과가 같은 것끼리 짝을 지어 보세요. 위의 보기(㉠ ㉡)를 눌러요.',10:'계산 결과가 다른 하나를 찾아 눌러 보세요.',11:'곱셈식에서 잘못된 곳을 찾아 바르게 계산해 보세요.',12:'문제를 읽고 답을 구해 보세요.',13:'두 곱 사이에 있는 두 자리 수를 모두 구해 보세요. (작은 수부터)',14:'각각 얼마인지 구해 보세요.',15:'□ 안에 알맞은 수를 써넣으세요.',21:'□ 안에 알맞은 수를 써넣으세요.',22:'□ 안에 알맞은 수를 써넣으세요.',23:'바르게 말한 사람을 찾아 이름을 써 보세요. (말을 눌러도 돼요)',24:'관계있는 것끼리 이어 보세요. 위의 보기(㉠ ㉡ ㉢)를 눌러요.',25:'수직선을 보고 □ 안에 알맞은 수를 써넣으세요.'};
+const WK_INS={51:'🧮 오늘의 연산! 계산해 보세요.',41:'한 걸음의 길이가 가장 긴 사람을 찾아 이름을 눌러 보세요.',46:'틀린 문장을 찾아 기호를 눌러 보세요.',42:'같은 길이끼리 이어 보세요.',43:'□ 안에 알맞은 수를 써넣으세요.',44:'□ 안에 알맞은 수를 써넣으세요.',45:'가장 알맞은 단위를 골라 보세요.',31:'□ 안에 알맞은 수를 써넣으세요.',32:'□ 안에 알맞은 수를 써넣으세요.',33:'물건의 길이를 자로 재어 □ 안에 알맞은 수를 써넣으세요.',34:'한 뼘의 길이가 더 긴 사람을 찾아 이름을 눌러 보세요.',35:'수직선을 보고 □ 안에 알맞은 수를 써넣으세요.',1:'수 모형을 보고 □ 안에 알맞은 수를 써넣으세요.',2:'□ 안에 알맞은 수를 써넣으세요.',3:'□ 안에 알맞은 수를 써넣으세요.',4:'계산해 보세요.',5:'□ 안에 알맞은 수를 써넣으세요.',6:'□ 안에 알맞은 수를 써넣으세요.',7:'덧셈식을 곱셈식으로 나타내 보세요.',8:'곱이 가장 작은 것을 찾아 기호를 눌러 보세요.',9:'계산 결과가 같은 것끼리 짝을 지어 보세요. 위의 보기(㉠ ㉡)를 눌러요.',10:'계산 결과가 다른 하나를 찾아 눌러 보세요.',11:'곱셈식에서 잘못된 곳을 찾아 바르게 계산해 보세요.',12:'문제를 읽고 답을 구해 보세요.',13:'두 곱 사이에 있는 두 자리 수를 모두 구해 보세요. (작은 수부터)',14:'각각 얼마인지 구해 보세요.',15:'□ 안에 알맞은 수를 써넣으세요.',21:'□ 안에 알맞은 수를 써넣으세요.',22:'□ 안에 알맞은 수를 써넣으세요.',23:'바르게 말한 사람을 찾아 이름을 써 보세요. (말을 눌러도 돼요)',24:'관계있는 것끼리 이어 보세요. 위의 보기(㉠ ㉡ ㉢)를 눌러요.',25:'수직선을 보고 □ 안에 알맞은 수를 써넣으세요.'};
 /* 문제 본문 (숙제 화면과 힌트 예시가 같은 모양을 쓰도록 하나로) */
 const CTX12=[
  ['책꽂이 한 칸에 책을 ','권씩',' ','칸에',' 꽂았습니다. 책꽂이에 꽂은 책은 모두 몇 권일까요?','권'],
@@ -1090,6 +1101,7 @@ function wkBody(c,X){
   if(c.type===6) return '<div class="t6"><div class="sent"><span>'+(10*c.t)+'×'+c.m+'=</span>'+T('tt',c.t)+'<span>×10×</span>'+T('mm',c.m)+'</div><div class="rdn">⬇ <small>앞의 두 수를 먼저 곱해요</small></div><div class="sent"><span>=</span>'+bx(0)+T('x10','<span>×10</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'</div></div>';
   if(c.type===7) return '<div class="t7"><div class="sent">'+T('sum',Array(c.n).fill(c.a).join('+'))+'</div><div class="sent"><span>➜</span>'+bx(0)+'<span>×</span>'+bx(1)+'</div></div>';
   if(c.type===31) return '<div class="t21"><div class="sent">'+T('n','<span>'+c.N+' mm</span>')+'</div><div class="sent">'+T('l2','<span>=</span>')+bx(0)+T('l2b','<span>mm + '+c.r+' mm</span>')+'</div><div class="sent"><span>=</span>'+bx(1)+'<span>cm</span>'+bx(2)+'<span>mm</span></div></div>';
+  if(c.type===51) return '<div class="sent"><span>'+c.q+' =</span>'+bx(0)+'</div>';
   if(c.type===32) return '<div class="sent">'+T('qa','<span>'+c.a+' cm</span>')+T('qb','<span>'+c.b+' mm</span>')+'<span>=</span>'+bx(0)+'<span>mm</span></div>';
   if(c.type===33) return T('rul',X.demo?mmDemoSVG(c.L):X.drag?mmDragSVG(c):mmRulerSVG(c.L))+'<div class="t33">'+'<div class="sent">'+bx(0)+'<span>cm</span>'+bx(1)+'<span>mm,</span></div><div class="sent"><span>=</span>'+bx(2)+'<span>mm</span></div></div>';
   if(c.type===34) return '<div class="t8box t23b">'+c.S.map((t,i)=>T('s'+(i+1),X.opt(i+1,'<b>'+SYM8[i+1]+'</b> '+c.names[i]+': '+t))).join('')+'</div><div class="sent"><span>한 뼘이 더 긴 사람 (</span>'+bx(0)+'<span>)</span></div>';
@@ -1146,7 +1158,7 @@ function renderWk(){
   const body=wkBody(c,{bx,cl,fx,T:(t,h)=>h,em,chips,opt,drag:true,lv:{vals:c.vals,res:c.flash?c.res:Object.assign({},c.res)}});
   let f;
   if(isVert(c.type)) f='<div class="wkq"><div class="ins">'+WK_INS[c.type]+'</div>'+body+'</div><div class="side">'+MSG+'</div>';
-  else f='<div class="wkq w'+({31:21,32:22,34:23,35:25,41:23,46:23,45:23,42:24,43:22,44:22}[c.type]||c.type)+'">'+(c.type===25?'<div class="kmn">1 km = 1000 m</div>':'')+'<div class="ins">'+WK_INS[c.type]+'</div>'+body+MSG+'</div>';
+  else f='<div class="wkq w'+({51:22,31:21,32:22,34:23,35:25,41:23,46:23,45:23,42:24,43:22,44:22}[c.type]||c.type)+'">'+(c.type===25?'<div class="kmn">1 km = 1000 m</div>':'')+'<div class="ins">'+WK_INS[c.type]+'</div>'+body+MSG+'</div>';
   $('prob').innerHTML=f; bindRuler(); bindLines();
   $('bSound').innerHTML=(muted?'🔇':'🔊')+'<span>'+(muted?'소리 꺼짐':'소리')+'</span>';
   const hb=$('pad').querySelector('.hint'); if(hb) hb.classList.toggle('hl',phase==='ask'&&cur.wrong>0&&!cur.hinted);
@@ -1161,7 +1173,7 @@ $('prob').addEventListener('pointerdown',e=>{
   if(b){ e.preventDefault(); const i=+b.dataset.i; if(cur.res[i]==='ok') return; cur.sel=i; if(cur.vals[i]===undefined){ return; }   /* 비어 있거나 쓰던 중이면 선택만 */
   clearTimeout(cur.jt); cur.buf=''; cur.bufK=null; delete cur.vals[i]; delete cur.res[i]; say('',''); render(); }
 });
-const wkNew=t=>{ const p=genWk(t,Math.random); return {...p,wk:true,app:0,blanks:p.blanks.slice(),opts:p.opts&&p.opts.slice()}; };
+const wkNew=t=>{ const p=genWk(t,Math.random,t===51?Math.floor(Math.random()*4):undefined); return {...p,wk:true,app:0,blanks:p.blanks.slice(),opts:p.opts&&p.opts.slice()}; };
 function wkStart(extra,list){
   qs=list.map((p,i)=>({...p,wk:true,app:0,no:i+1,blanks:p.blanks.slice(),opts:p.opts&&p.opts.slice()}));
   R={...extra,cleared:0,first:0,streak:0,best:0,total:qs.length,missed:[],seen:new Set()};
@@ -2040,7 +2052,7 @@ $('overlay').addEventListener('click',onClick);
 window.__sv=()=>S;
 })();
 Guard.start({free:true,noLimit:true,onReset:renderHead});
-window.__mult={nextQ,wkEnter,openExample,wkTyped,recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX,wkStart,wkJudge,exStep,closeOverlay,startWk,get WKT(){return WKT;}};
+window.__mult={WK,startWk,nextQ,wkEnter,openExample,wkTyped,recognizeWk,clusterStrokes,monsterSVG,readDigit,sig,startRound,get cur(){return cur;},get R(){return R;},get phase(){return phase;},get qs(){return qs;},genQ,WK,genWk,EX,wkStart,wkJudge,exStep,closeOverlay,startWk,get WKT(){return WKT;}};
 })();
 </script>
 </body>
