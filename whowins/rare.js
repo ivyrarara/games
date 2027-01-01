@@ -57,7 +57,7 @@ javarhino:{n:'자바 코뿔소',e:'🦏',wiki:'Javan_rhinoceros',tag:'가장 희
 const A=window.WW_A||(window.WW_A={}),ART=window.WW_ART||(window.WW_ART={});
 window.WW_RARE=[];window.WW_WIKI_RARE={};
 Object.keys(R).forEach(k=>{const r=R[k],key='r_'+k;
- ART[key]='<text x="100" y="78" font-size="78" text-anchor="middle">'+r.e+'</text>';
+ ART[key]=(window.WW_RART&&window.WW_RART[k])||'<text x="100" y="78" font-size="78" text-anchor="middle">'+r.e+'</text>';
  A[key]={n:r.n,tag:r.tag,art:key,len:r.len,kg:r.kg,kmh:r.kmh,L:r.L,K:r.K,S:r.S,w:r.w,d:r.d,s:r.s,f:r.f,rare:r.rare};
  window.WW_WIKI_RARE[key]=r.wiki; window.WW_RARE.push(key);});
 })();
