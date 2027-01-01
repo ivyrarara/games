@@ -73,9 +73,9 @@ const LESSONS=[
 {lv:'Pro',n:'종합 코스',ico:'🎓',len:560,grade:.7,hw:11,c:c5,gates:gatesL5,signs:1,bumps:[[200,250],[400,440]],jumps:[110,330,500],
  tips:['지금까지 배운 걸 다 써요.','커브 앞 브레이크, 혹에서는 일어서기, 점프는 공중에서 웅크리기!','평평한 곳에서는 웅크려도 좋아요.'],
  goal:'깃발·그물·혹 모두 조심하기'}];
-const isB=()=>LS.get('board',0),bt=(a,b)=>isB()?b:a;
+const board=()=>LS.get('board',0),isB=board,bt=(a,b)=>isB()?b:a;
 function LSN(l,i){return (isB()&&i===0)?Object.assign({},l,{n:'옆으로 서기',ico:'🏂',tips:['보드를 옆으로 돌려 비탈을 가로지르면 속도가 줄어요.','무릎을 살짝 굽히고 눈은 앞을 봐요.','벌린 만큼이 아니라 옆으로 돌린 만큼 줄어요. 너무 일찍 하면 멈춰서 안 내려가요.']}):l;}
-function setBtnLabel(){const b=document.getElementById('bP');if(b)b.innerHTML=isB()?'<i>🏂</i>옆으로 서기':'<i>🔺</i>A자 브레이크';}
+let lastAg=false;function setBtnLabel(air){const b=document.getElementById('bP');if(b)b.innerHTML=air?'<i>🤙</i>그랩':isB()?'<i>🏂</i>옆으로 서기':'<i>🔺</i>A자 브레이크';lastAg=!!air;}
 const PCOL=['#e8372c','#1e6fe0','#8e44ad','#ff9f1c','#17a2b8'];
 const PEOPLE={1:[[106,6,1],[190,6,1],[316,-6,1]],2:[[130,2,2],[250,-2,2],[350,2,2]],3:[[60,0,2],[195,-3,2],[395,2,2]],4:[[165,0,2],[283,0,2],[465,0,2]]};
 LESSONS.forEach((L,i)=>{
@@ -89,7 +89,7 @@ const nextBump=(L,z)=>L.bumps&&L.bumps.find(b=>b[1]>z);
 /* ---------- 상태 ---------- */
 const K={l:0,r:0,tuck:0,plow:0};
 let S=null,mode='menu',LI=0,attempts=0,fx=[];
-function newRun(i){const L=LESSONS[i];S={L,z:0,x:0,th:0,v:1.5,t:0,fall:0,nets:0,falls:0,miss:0,hard:0,air:0,aT:1,airH:0,spin:0,coins:0,tricks:0,cg:{},phit:{},onNet:0,gi:0,done:0,msg:'',msgT:0,pz:0,bob:0,over:0};}
+function newRun(i){const L=LESSONS[i];S={L,z:0,x:0,th:0,v:1.5,t:0,fall:0,nets:0,falls:0,miss:0,hard:0,air:0,aT:1,airH:0,spin:0,grab:0,pts:0,coins:0,tricks:0,cg:{},phit:{},onNet:0,gi:0,done:0,msg:'',msgT:0,pz:0,bob:0,over:0};}
 const kk=.0042;
 /* 힌트: 한 번에 하나만 */
 const pplX=(p,s)=>s.L.c(p.z)+p.x+p.amp*Math.sin(s.t*1.1+p.ph);
@@ -129,8 +129,8 @@ function step(dt){
  s.t+=dt;s.tuckNow=!!K.tuck;
  if(s.msgT>0)s.msgT-=dt;
  if(s.fall>0){s.fall-=dt;s.v=0;if(s.fall<=0){s.v=2;s.th=0;}return;}
- if(s.air>0){s.air-=dt;s.spin+=(K.r-K.l)*12*dt;if(s.air<=0){s.air=0;const TP=Math.PI*2,rem=Math.abs(s.spin-Math.round(s.spin/TP)*TP),n=Math.round(Math.abs(s.spin)/TP);
-  if(K.tuck&&rem<1.2){s.msg=n>0?`트릭 성공! ${n*360}° +${n*10}🪙`:'착지 성공!';if(n>0){s.coins+=n*10;s.tricks+=n;}spray(22);}else{s.hard++;s.v*=.65;s.msg=K.tuck?'돌다가 흔들! 🌀':'쿵! 무릎을 굽혀요';spray(10);}s.spin=0;s.msgT=1.4;}}
+ if(s.air>0){s.air-=dt;s.spin+=(K.r-K.l)*12*dt;if(K.plow)s.grab+=dt;if(s.air<=0){s.air=0;const TP=Math.PI*2,rem=Math.abs(s.spin-Math.round(s.spin/TP)*TP),n=Math.round(Math.abs(s.spin)/TP);
+  if(K.tuck&&rem<1.2){const gr=s.grab>=.7?50:s.grab>=.35?30:0,cb=(n>0&&gr>0)?2:1,pts=(n*100+gr)*cb;s.msg=pts>0?`묘기! ${n>0?n*360+'°':''}${n>0&&gr?' + ':''}${gr?(board()?'보드 그랩':'스키 그랩'):''}${cb>1?' 콤보 x2!':''} +${pts}점`:'착지 성공!';if(pts>0){s.pts+=pts;s.coins+=Math.round(pts/10);s.tricks+=Math.max(n,gr?1:0);}spray(22);}else{s.hard++;s.v*=.65;s.msg=K.tuck?'돌다가 흔들! 🌀':'쿵! 무릎을 굽혀요';spray(10);}s.spin=0;s.msgT=1.4;}}
  const air=s.air>0;s.airH=air?Math.sin(Math.PI*(1-s.air/s.aT)):0;
  const tuck=K.tuck?1:0,plow=air?0:(K.plow?1:0),bump=!air&&inBump(L,s.z);
  let a=2.7*L.grade*Math.cos(s.th)-.35-kk*s.v*s.v*(1-.52*tuck)-plow*3.4-(bump&&!tuck?.5:0);
@@ -142,7 +142,7 @@ function step(dt){
  const pz=s.z;
  s.z+=s.v*Math.cos(s.th)*dt;s.x+=s.v*Math.sin(s.th)*dt;
  s.bob=bump&&s.v>2?Math.sin(s.t*18)*(tuck?3:1.6):0;
- if(!air&&L.jumps)for(const j of L.jumps)if(pz<j&&s.z>=j&&Math.abs(s.x-L.c(j))<4.5){s.aT=.5+Math.min(s.v,14)*.05;s.air=s.aT;s.spin=0;s.msg='점프!';s.msgT=1;}
+ if(!air&&L.jumps)for(const j of L.jumps)if(pz<j&&s.z>=j&&Math.abs(s.x-L.c(j))<4.5){s.aT=.5+Math.min(s.v,14)*.05;s.air=s.aT;s.spin=0;s.grab=0;s.msg='점프!';s.msgT=1;}
  if(!air){for(let i=0;i<L.coins.length;i++){const cn=L.coins[i];if(!s.cg[i]&&cn.z>pz-.3&&cn.z<=s.z+.3&&Math.abs(s.x-cn.x)<1.8){s.cg[i]=1;s.coins++;s.cm=1;}}
   for(const p of L.people){if(!s.phit[p.z]&&Math.abs(s.z-p.z)<1&&Math.abs(s.x-pplX(p,s))<1.5){s.phit[p.z]=1;s.fall=1.6;s.falls++;s.v=0;s.msg='앗! 사람과 부딪혔어요';s.msgT=1.5;spray(14);return;}}}
  const c=L.c(s.z);
@@ -175,7 +175,7 @@ function end(ok){mode='end';const s=S;let st=ok?stars():0;
  LS.set('coins',LS.get('coins',0)+s.coins);
  if(ok){const pr=LS.get('prog',{});pr[LI]=Math.max(pr[LI]||0,st);LS.set('prog',pr);}
  setTimeout(()=>{
-  const sum=ok?`<p>시간 ${s.t.toFixed(1)}초`+(LI>=1?` · 그물 ${s.nets}`:'')+(LI===1||LI===4?` · 놓친 깃발 ${s.miss}`:'')+(LI>=3?` · 넘어짐 ${s.falls}`:'')+(LI>=3?` · 착지 실수 ${s.hard}`:'')+(s.tricks?` · 트릭 ${s.tricks}`:'')+`</p><p style="font-size:28px">🪙 ${s.coins} <small style="opacity:.6">(전체 ${LS.get('coins',0)+s.coins})</small></p>`:'<p>멈추는 구역을 지나쳤어요. 🔺 버튼을 더 일찍 눌러봐요!</p>';
+  const sum=ok?`<p>시간 ${s.t.toFixed(1)}초`+(LI>=1?` · 그물 ${s.nets}`:'')+(LI===1||LI===4?` · 놓친 깃발 ${s.miss}`:'')+(LI>=3?` · 넘어짐 ${s.falls}`:'')+(LI>=3?` · 착지 실수 ${s.hard}`:'')+(s.tricks?` · 묘기 ${s.pts}점`:'')+`</p><p style="font-size:28px">🪙 ${s.coins} <small style="opacity:.6">(전체 ${LS.get('coins',0)+s.coins})</small></p>`:'<p>멈추는 구역을 지나쳤어요. 🔺 버튼을 더 일찍 눌러봐요!</p>';
   show(`<h2>${ok?'잘했어요! 🎉':'아쉬워요'}</h2>${ok?`<div style="font-size:44px;color:#f5a400">${'★'.repeat(st)+'☆'.repeat(3-st)}</div>`:''}${sum}<button class="btn" id="again">${ok?'다시':'다시 도전'}</button>${ok&&LI<4?'<button class="btn" id="nx">다음 ▶</button>':''}<button class="btn w" id="ls">목록</button>`);
   $('#again').onclick=begin;if($('#nx'))$('#nx').onclick=()=>intro(LI+1);$('#ls').onclick=menu;setPlay(false);},700);}
 /* ---------- 입력 ---------- */
@@ -268,16 +268,16 @@ function render(){
 let skScr={x:0,y:0};
 function skier(s){
  const[x,y0,sc]=P(s.x,s.z,0);const u=Math.min(H/420,W/520),y=y0+(s.bob||0)*u;
- const th=s.th,tuck=K.tuck&&s.fall<=0,plow=K.plow&&s.fall<=0;
+ const th=s.th,tuck=K.tuck&&s.fall<=0,plow=K.plow&&s.fall<=0&&!(s.air>0),grab=K.plow&&s.air>0&&s.fall<=0;
  cx.save();cx.translate(x,y);
  cx.fillStyle='rgba(0,0,0,.12)';cx.beginPath();cx.ellipse(0,2*u,30*u*(1-.3*(s.airH||0)),7*u,0,0,7);cx.fill();
  cx.translate(0,-(s.airH||0)*75*u);
  skScr={x:x,y:y};
  if(s.air>0)cx.scale(Math.cos(s.spin||0)||.05,1);
- if(s.fall>0){cx.fillStyle='#222428';cx.beginPath();cx.ellipse(0,-10*u,22*u,12*u,0,0,7);cx.fill();cx.fillStyle='#c8e61e';cx.beginPath();cx.ellipse(8*u,-12*u,14*u,10*u,0,0,7);cx.fill();cx.fillStyle='#16161a';cx.beginPath();cx.arc(2*u,-24*u,5*u,0,7);cx.fill();cx.fillStyle='#c6f20a';cx.beginPath();cx.arc(24*u,-12*u,9*u,0,7);cx.fill();cx.fillStyle='#2a2d33';cx.fillRect(22*u,-16*u,4*u,8*u);cx.strokeStyle='#14213d';cx.lineWidth=4*u;cx.beginPath();cx.moveTo(-34*u,-6*u);cx.lineTo(18*u,-30*u);cx.moveTo(-26*u,-20*u);cx.lineTo(26*u,0);cx.stroke();
+ if(s.fall>0){cx.fillStyle='#222428';cx.beginPath();cx.ellipse(0,-10*u,22*u,12*u,0,0,7);cx.fill();cx.fillStyle='#c8e61e';cx.beginPath();cx.ellipse(8*u,-12*u,14*u,10*u,0,0,7);cx.fill();cx.fillStyle='#16161a';cx.beginPath();cx.arc(2*u,-24*u,5*u,0,7);cx.fill();cx.fillStyle='#c6f20a';cx.beginPath();cx.arc(24*u,-12*u,9*u,0,7);cx.fill();cx.fillStyle='#2a2d33';cx.fillRect(22*u,-16*u,4*u,8*u);if(board()){cx.save();cx.translate(-8*u,-16*u);cx.rotate(-.45);cx.fillStyle='#1e6fe0';cx.beginPath();cx.roundRect(-36*u,-6*u,72*u,12*u,6*u);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=1.6*u;cx.stroke();cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(0,0,3.5*u,0,7);cx.fill();cx.restore();}else{cx.strokeStyle='#14213d';cx.lineWidth=4*u;cx.beginPath();cx.moveTo(-34*u,-6*u);cx.lineTo(18*u,-30*u);cx.moveTo(-26*u,-20*u);cx.lineTo(26*u,0);cx.stroke();}
   cx.font=`${20*u}px sans-serif`;cx.textAlign='center';cx.fillText('💫',0,-44*u);cx.restore();return;}
  const ks=th*48*u;
- if(LS.get('board',0)){boardRider(u,th,tuck,plow,ks,s);cx.restore();return;}
+ if(LS.get('board',0)){boardRider(u,th,tuck||grab,plow,ks,s,grab);cx.restore();return;}
  // 스키 (뒤에서 본 모습: 아래쪽이 뒤꿈치, 위쪽이 앞끝)
  const BD=LS.get('board',0),sp=BD?7:(plow?20:9),tp=BD?7:(plow?4:9);
  if(BD){cx.save();cx.rotate((plow?.5:0)+th*.12);cx.fillStyle='#1e6fe0';cx.beginPath();cx.moveTo(-13*u,0);cx.lineTo(13*u,0);cx.lineTo(11*u+ks,-54*u);cx.quadraticCurveTo(ks,-60*u,-11*u+ks,-54*u);cx.closePath();cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2*u;cx.stroke();cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(ks*.5,-26*u,6*u,0,7);cx.fill();cx.restore();}
@@ -297,8 +297,8 @@ function skier(s){
  // 팔·스틱
  cx.strokeStyle='#c8e61e';cx.lineWidth=7*u;
  const hy=-(bh+(tuck?8:2))*u;
- for(const sg of[-1,1]){cx.beginPath();cx.moveTo(sg*bw*u*.8+lean,hy-6*u);cx.lineTo(sg*(tuck?10:30)*u+lean,tuck?hy+6*u:hy+20*u);cx.stroke();
-  cx.fillStyle='#16161a';cx.beginPath();cx.arc(sg*(tuck?10:30)*u+lean,tuck?hy+6*u:hy+20*u,6*u,0,7);cx.fill();
+ for(const sg of[-1,1]){const gx=(grab&&sg===-1)?-9*u+lean:sg*(tuck?10:30)*u+lean,gy=(grab&&sg===-1)?-16*u:(tuck?hy+6*u:hy+20*u);cx.beginPath();cx.moveTo(sg*bw*u*.8+lean,hy-6*u);cx.lineTo(gx,gy);cx.stroke();
+  cx.fillStyle='#16161a';cx.beginPath();cx.arc(gx,gy,6*u,0,7);cx.fill();
   if(!BD){cx.strokeStyle='#555';cx.lineWidth=3*u;cx.beginPath();cx.moveTo(sg*(tuck?10:30)*u+lean,tuck?hy+6*u:hy+20*u);cx.lineTo(sg*(tuck?14:34)*u+lean+ks*.5,(tuck?hy+6*u:hy+20*u)-(tuck?40:46)*u*0+ (tuck?-40:-46)*u*-1*0 -40*u);cx.stroke();cx.strokeStyle='#c8e61e';cx.lineWidth=7*u;}}
  // 머리
  cx.fillStyle='#c6f20a';cx.beginPath();cx.arc(lean*1.3,-(bh+27)*u,11*u,0,7);cx.fill();
@@ -307,7 +307,7 @@ function skier(s){
 }
 
 /* 스노보드: 옆으로 선 자세(어깨가 보드 방향), 무릎 굽힘, 앞발 체중, 엣지 기울기(카빙), 브레이크=보드를 옆으로 돌려 미끄러지는 폴링리프 */
-function boardRider(u,th,tuck,plow,ks,s){
+function boardRider(u,th,tuck,plow,ks,s,grab){
  const a=Math.abs(th),sg=th>=0?1:-1,lean=th*16*u;
  const rot=plow?(sg||1)*1.1:th*.2;           // 카빙은 진행 방향으로 살짝, 브레이크는 거의 가로로
  const R=(x,y)=>[x*Math.cos(rot)-y*Math.sin(rot),x*Math.sin(rot)+y*Math.cos(rot)];
@@ -335,7 +335,7 @@ function boardRider(u,th,tuck,plow,ks,s){
  cx.strokeStyle='#d9d4c0';cx.lineWidth=2.4*u;cx.beginPath();cx.moveTo(sh[0]-3*u,sh[1]+6*u);cx.lineTo(hip[0]-3*u,hip[1]-6*u);cx.stroke();
  // 팔: 균형 — 턴 안쪽 팔은 낮게, 바깥 팔은 높게 벌림
  const ay=sh[1]+8*u;
- for(const sd of[-1,1]){const inner=sd===sg;const ex=sh[0]+sd*(tuck?22:30)*u,ey=ay+(inner?10:-12)*u*(a>.15?1:0)+(tuck?10*u:4*u);
+ for(const sd of[-1,1]){const inner=sd===sg;let ex=sh[0]+sd*(tuck?22:30)*u,ey=ay+(inner?10:-12)*u*(a>.15?1:0)+(tuck?10*u:4*u);if(grab&&sd===-1){ex=sh[0]-8*u;ey=hip[1]+18*u;}
   cx.strokeStyle='#c8e61e';cx.lineWidth=7*u;cx.beginPath();cx.moveTo(sh[0]+sd*8*u,ay);cx.lineTo(ex,ey);cx.stroke();cx.fillStyle='#16161a';cx.beginPath();cx.arc(ex,ey,5.5*u,0,7);cx.fill();}
  // 머리: 고개를 들고 진행 방향 주시
  const hx=sh[0]*1.05,hy=shY-12*u;
@@ -362,7 +362,8 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
  if(mode==='run'&&!LOCKED){step(dt);const h=hint();$('#hint').textContent=h.m;['bL','bR','bT','bP'].forEach(id=>$('#'+id).classList.remove('hl'));
   if(h.b){$('#'+{l:'bL',r:'bR',tuck:'bT',plow:'bP'}[h.b]).classList.add('hl');}
   S.hb=h.b;
-  $('#hud').textContent=`🪙${S.coins} · ${Math.round(S.v*3.6)}km/h · ${Math.min(100,Math.round(S.z/(S.L.stop?S.L.stop[1]:S.L.len)*100))}%`+(S.msgT>0?' · '+S.msg:'');}
+  {const ag=S.air>0&&mode==='run';if(ag!==lastAg)setBtnLabel(ag);}
+  $('#hud').textContent=`🪙${S.coins}${S.pts?' · 🏅'+S.pts:''} · ${Math.round(S.v*3.6)}km/h · ${Math.min(100,Math.round(S.z/(S.L.stop?S.L.stop[1]:S.L.len)*100))}%`+(S.msgT>0?' · '+S.msg:'');}
  else if(mode==='end'&&S)step(dt*0);
  if(mode==='menu'||mode==='intro'){if(!S)newRun(LI);S.z=(S.z+dt*8)%200;S.x=0;S.L=LESSONS[LI];}
  updFx(dt);render();drawFx();}
