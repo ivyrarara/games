@@ -25,6 +25,7 @@ button,a{font-family:inherit;color:inherit}
 .box{background:#22224a;border-radius:18px;padding:12px 14px}
 .info{display:flex;flex-direction:column;gap:2px;flex:1;justify-content:flex-end}
 .info>.box{background:none;padding:0 4px;font-size:15px;text-align:left}
+#myBtn{position:absolute;left:112px;top:10px;z-index:3;height:42px;padding:0 16px;border:0;border-radius:12px;background:#ffd23f;color:#14212b;font-size:17px;font-family:var(--font);box-shadow:0 3px 0 #c99410;cursor:pointer}
 #gridBtn{position:absolute;left:10px;top:10px;z-index:3;height:42px;padding:0 16px!important;border:0;border-radius:12px;background:#fff;color:#14212b;font-size:17px;font-family:var(--font);box-shadow:0 3px 0 #9fb4cc;cursor:pointer;padding:0}
 #page{padding-top:58px}
 .nrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.nrow h2{margin:0!important}
@@ -169,11 +170,15 @@ button,a{font-family:inherit;color:inherit}
   .pick .duo{flex-direction:column}.pc{display:flex;align-items:center;gap:10px}.pc svg{width:48%}
 }
 .pop .mlist .th svg{display:block}
+.cv{display:flex;align-items:center;gap:8px;margin:8px 0}.cv .x{font-size:26px;font-weight:bold}.cv .slot{flex:1;min-width:0}
+.cv .slot .pv{height:84px;background:#e8f0fa;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;overflow:hidden}.cv .slot .pv svg{height:100%;width:100%}.cv .slot .pv b{font-size:38px;opacity:.35}
+.cv input{width:100%;box-sizing:border-box;font-size:20px;padding:10px 8px;text-align:center;border:3px dashed #b9a977;border-radius:14px;background:#fff;color:#2a2a33;font-family:inherit;-webkit-appearance:none}.cv input:focus{outline:0;border-style:solid;border-color:#ffb300}
+.chips{min-height:38px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 4px}.chips button{border:2px solid #dccfae;background:#fff;border-radius:999px;padding:4px 12px;font-size:15px;color:#2a2a33;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="stage"><button id="gridBtn" aria-label="전체보기">전체보기</button><div id="head"></div><div id="page"></div><div id="nav"><button class="nb" id="nPrev">◀ 뒤로가기</button><button class="nb go" id="nNext">다음 ▶</button></div><div class="btns"><a class="btn" href="../">🏠 처음</a><button class="btn" id="bMenu">☰ 메뉴</button><button class="btn" id="bSound">🔊</button></div></div>
+  <div id="stage"><button id="gridBtn" aria-label="전체보기">전체보기</button><button id="myBtn" aria-label="나만의 대결">⚔️ 나만의 대결</button><div id="head"></div><div id="page"></div><div id="nav"><button class="nb" id="nPrev">◀ 뒤로가기</button><button class="nb go" id="nNext">다음 ▶</button></div><div class="btns"><a class="btn" href="../">🏠 처음</a><button class="btn" id="bMenu">☰ 메뉴</button><button class="btn" id="bSound">🔊</button></div></div>
 </div>
 <div id="overlay"></div>
 <script src="../algakki/guard.js"></script>
@@ -191,7 +196,7 @@ let muted=!!LS.get('ww.muted',false), seen=LS.get('ww.seen',[])||[];
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return (c>=0&&c%28!==0)?a:b;};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 let S={m:null,page:0,pick:null,fs:0};
-const SC=(m,side)=>{const U=window.WW_VIS||{},ua=U[AN[m.a].art],ub=U[AN[m.b].art];if(ua&&ub){const u=side==='a'?ua:ub;return Math.max(.27,Math.min(1,Math.min(ua,ub)/u))}const x=AN[m.a].len,y=AN[m.b].len,l=side==='a'?x:y;return Math.max(.27,Math.min(1,l/Math.max(x,y)))};
+const SC=(m,side)=>{if(m.custom)return 1;const U=window.WW_VIS||{},ua=U[AN[m.a].art],ub=U[AN[m.b].art];if(ua&&ub){const u=side==='a'?ua:ub;return Math.max(.27,Math.min(1,Math.min(ua,ub)/u))}const x=AN[m.a].len,y=AN[m.b].len,l=side==='a'?x:y;return Math.max(.27,Math.min(1,l/Math.max(x,y)))};
 const svgOf=(k,cls,s)=>'<svg viewBox="0 0 200 100"'+(cls?' class="'+cls+'"':'')+'>'+(s&&s<1?'<g transform="translate(100 100) scale('+s.toFixed(3)+') translate(-100 -100)">'+ART[k]+'</g>':ART[k])+'</svg>';
 const A_=m=>AN[m.a], B_=m=>AN[m.b];
 /* 소리 */
@@ -314,17 +319,17 @@ function render(){
   saveCur(); updInfo();
 }
 function randMatch(skip){ let pool=MS.filter(x=>!seen.includes(x.id)&&x!==skip); if(!pool.length){ seen=[]; LS.set('ww.seen',seen); pool=MS.filter(x=>x!==skip); } return pool[Math.floor(Math.random()*pool.length)]; }
-function nextLabel(){ return '다음 대결 ▶'; }
+function nextLabel(){ return S.m&&S.m.custom?'⚔️ 새 대결 ▶':'다음 대결 ▶'; }
 function updInfo(){}
 function go(p){ S.page=p; render(); }
 function start(id){ S.m=MS.find(x=>x.id===id); getPhoto(S.m.a); getPhoto(S.m.b); if(!seen.includes(id)){ seen.push(id); LS.set('ww.seen',seen); } S.page=0; S.pick=null; S.fs=0; close(); render(); }
-$('nPrev').addEventListener('click',()=>{ sfx.tap(); if(S.page>0&&S.page<5) go(({1:0,2:0,3:0,4:3})[S.page]); });
+$('nPrev').addEventListener('click',()=>{ sfx.tap(); if(S.page>0&&S.page<5) go(S.m.custom&&S.page===4?0:({1:0,2:0,3:0,4:3})[S.page]); });
 $('nNext').addEventListener('click',()=>{
   sfx.tap();
-  if(S.page<4){ go(({0:3,1:0,2:0,3:4})[S.page]); return; }
+  if(S.page<4){ go(S.m.custom&&S.page===0?4:({0:3,1:0,2:0,3:4})[S.page]); return; }
   if(S.page===4){ if(!S.pick) return; S.fs=0; go(5); return; }
   if(S.page===5){ if(S.fs<3){ step(); } else { finish(); } return; }
-  if(S.page===6){ start(randMatch(S.m).id); }
+  if(S.page===6){ if(S.m.custom) showMy(); else start(randMatch(S.m).id); }
 });
 function step(){
   if(S.page!==5||S.fs>=3) return;
@@ -336,7 +341,7 @@ function step(){
 }
 function finish(){ S.page=6; render(); }
 $('page').addEventListener('click',e=>{
-  const pf=e.target.closest('[data-prof]'); if(pf&&S.page===0){ sfx.tap(); go(+pf.dataset.prof); return; }
+  const pf=e.target.closest('[data-prof]'); if(pf&&S.page===0&&!S.m.custom){ sfx.tap(); go(+pf.dataset.prof); return; }
   const qb=e.target.closest('[data-quiz]'); if(qb){ sfx.tap(); Q=makeQuiz(qb.dataset.quiz); showQuiz(); return; }
   const b=e.target.closest('[data-pick]'); if(!b||S.page!==4) return;
   S.pick=b.dataset.pick; sfx.tap(); render();
@@ -349,7 +354,7 @@ const TITLEICON='<svg viewBox="0 0 200 100" style="width:46px;height:23px">'+ART
 function showMenu(){
   let h='<h1>'+TITLEICON+'누가 이길까?</h1><p class="sub2">두 동물을 비교하고 누가 이길지 맞혀요</p>';
   h+='<button class="go" data-a="rand" style="background:#fff;color:#2a2a33;box-shadow:0 5px 0 #dccfae;font-size:20px;min-height:52px;line-height:52px">🎲 다른 대결 하기</button>';
-  h+='<button class="go" data-a="grid" style="font-size:20px;min-height:52px;line-height:52px">▦ 전체 대결 보기</button>';
+  h+='<button class="go" data-a="my" style="background:#ffd23f;color:#14212b;box-shadow:0 5px 0 #c99410;font-size:20px;min-height:52px;line-height:52px">⚔️ 나만의 대결 (빈칸 vs 빈칸)</button><button class="go" data-a="grid" style="font-size:20px;min-height:52px;line-height:52px">▦ 전체 대결 보기</button>';
   h+=Guard.extras();
   open(h);
 }
@@ -357,6 +362,55 @@ function showGrid(){
   let h='<button class="qx" data-a="close">✕</button><h1 style="font-size:26px">대결 '+MS.length+'쌍</h1><div class="mlist gm">'+MS.map(m=>'<button class="mi" data-m="'+m.id+'"><div class="th">'+svgOf(AN[m.a].art,'',SC(m,'a'))+svgOf(AN[m.b].art,'',SC(m,'b'))+'</div>'+AN[m.a].n+' vs '+AN[m.b].n+'</button>').join('')+'</div>';
   open(h); ov.querySelector('.pop').scrollTop=0;
 }
+
+/* 나만의 대결: [빈칸] vs [빈칸] */
+const norm=t=>t.replace(/\s+/g,'').toLowerCase();
+const EMO=/(\p{Extended_Pictographic}(?:\u200d\p{Extended_Pictographic}|\ufe0f)*)/u;
+const hash=str=>{let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function blobArt(name){ const h=hash(name),hue=h%360,ear=h>>3&1,horn=h>>4&1,tail=h>>5&1;
+  return '<g>'+(tail?'<path d="M148 66 q34 -6 30 -32 q-8 22 -30 18z" fill="hsl('+hue+',55%,48%)"/>':'')
+   +(ear?'<circle cx="74" cy="30" r="12" fill="hsl('+hue+',55%,52%)"/><circle cx="126" cy="30" r="12" fill="hsl('+hue+',55%,52%)"/>':'')
+   +(horn?'<path d="M80 26 l6 -20 l8 20z M106 26 l8 -20 l6 20z" fill="#ffd23f" stroke="#c99410" stroke-width="2"/>':'')
+   +'<ellipse cx="100" cy="60" rx="52" ry="34" fill="hsl('+hue+',65%,62%)" stroke="hsl('+hue+',55%,38%)" stroke-width="3"/>'
+   +'<circle cx="82" cy="54" r="8" fill="#fff"/><circle cx="118" cy="54" r="8" fill="#fff"/><circle cx="84" cy="55" r="4" fill="#222"/><circle cx="120" cy="55" r="4" fill="#222"/>'
+   +'<path d="M86 72 q14 12 28 0" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/><rect x="74" y="88" width="14" height="10" rx="4" fill="hsl('+hue+',55%,45%)"/><rect x="112" y="88" width="14" height="10" rx="4" fill="hsl('+hue+',55%,45%)"/></g>'; }
+function emojiArt(e){ return '<text x="100" y="78" font-size="78" text-anchor="middle">'+e+'</text>'; }
+function findAnimal(t){ const n=norm(t); return Object.keys(AN).find(k=>norm(AN[k].n)===n); }
+function mkSlot(t,idx){ t=t.trim(); const k=findAnimal(t); if(k) return {k,real:true};
+  const em=(t.match(EMO)||[])[1]; const name=t.replace(EMO,'').trim()||t;
+  const key='my'+idx; ART[key]=em?emojiArt(em):blobArt(name);
+  AN[key]={n:name,tag:'상상 속 동물',art:key,len:1,kg:0,kmh:null,L:'',K:'',S:'',w:'',d:'',s:'',f:''}; return {k:key,real:false}; }
+function myMatch(ta,tb){
+  const A=mkSlot(ta,1),B=mkSlot(tb,2), a=AN[A.k], b=AN[B.k];
+  const ex=(MS||[]).find(m=>A.real&&B.real&&((m.a===A.k&&m.b===B.k)||(m.a===B.k&&m.b===A.k)));
+  if(ex) return {ex};
+  let win,why,close=false;
+  if(A.real&&B.real){ const sc=x=>Math.log(x.kg+1)*2+Math.log((x.kmh||10)+1); const sa=sc(a),sb=sc(b); win=sa>=sb?'a':'b'; close=Math.abs(sa-sb)<1.2;
+    const w=win==='a'?a:b,l=win==='a'?b:a; why=[]; if(w.kg>l.kg)why.push(w.n+josa(w.n,'이','가')+' 더 무거워요 (약 '+fmtKg(w.kg)+' vs '+fmtKg(l.kg)+')'); if(w.kmh&&l.kmh&&w.kmh>l.kmh)why.push(w.n+josa(w.n,'이','가')+' 더 빨라요 (약 '+fmtKm(w.kmh)+' vs '+fmtKm(l.kmh)+')'); why.push('이 결과는 무게와 속도만 비교한 거라, 싸우는 곳에 따라 달라질 수 있어요'); }
+  else { { const na=norm(ta),nb=norm(tb),so=[na,nb].sort(),wn=so[hash(so.join('|'))&1]; win=wn===na?'a':'b'; } why=['상상 속 동물 대결이라 정해진 정답이 없어요','그래서 이번에는 이름에서 나온 숫자로 승자를 정했어요 🎲','내 생각은 다를 수 있어요. 이유를 상상해 봐요!']; }
+  const W=win==='a'?a:b; const A1=a.n,B1=b.n;
+  return {m:{id:'custom',custom:1,a:A.k,b:B.k,win,env:'land',place:'나만의 경기장',close,
+    beats:[A1+' 대 '+B1+', 마주 섰어요!',A1+josa(A1,'이','가')+' 달려들고 '+B1+josa(B1,'이','가')+' 맞받아쳐요!',W.n+josa(W.n,'이','가')+' 마지막 한 방을 날려요!'],why}};
+}
+function showMy(pre){
+  pre=pre||['',''];
+  open('<button class="qx" data-a="close">✕</button><h1 style="font-size:24px">⚔️ 나만의 대결</h1><p class="sub2" style="margin:0">빈칸을 눌러 동물 이름을 써요. 상상 속 동물도 좋아요! (🐉 같은 이모지도 돼요)</p>'
+   +'<div class="cv"><div class="slot"><div class="pv" id="pv0"><b>?</b></div><input id="in0" placeholder="빈칸" autocomplete="off" maxlength="12"></div><div class="x">VS</div><div class="slot"><div class="pv" id="pv1"><b>?</b></div><input id="in1" placeholder="빈칸" autocomplete="off" maxlength="12"></div></div>'
+   +'<div class="chips" id="chips"></div><button class="go" id="myGo" data-a="mygo" style="opacity:.4">⚔️ 대결!</button>');
+  const ins=[$('in0'),$('in1')]; let cur=0;
+  const upd=()=>{ ins.forEach((inp,i)=>{ const t=inp.value.trim(),pv=$('pv'+i);
+      if(!t) pv.innerHTML='<b>?</b>'; else { const k=findAnimal(t); if(k) pv.innerHTML='<svg viewBox="0 0 200 100">'+ART[AN[k].art]+'</svg>'; else { const em=(t.match(EMO)||[])[1],nm=t.replace(EMO,'').trim()||t; pv.innerHTML='<svg viewBox="0 0 200 100">'+(em?emojiArt(em):blobArt(nm))+'</svg>'; } } });
+    const t=ins[cur].value.trim(), n=norm(t), ch=$('chips');
+    const sug=n?Object.keys(AN).filter(k=>norm(AN[k].n).includes(n)&&norm(AN[k].n)!==n).slice(0,6):[];
+    ch.innerHTML=sug.map(k=>'<button data-sug="'+k+'">'+AN[k].n+'</button>').join('');
+    $('myGo').style.opacity=(ins[0].value.trim()&&ins[1].value.trim())?1:.4; };
+  ins.forEach((inp,i)=>{ inp.value=pre[i]; inp.addEventListener('focus',()=>{cur=i;upd()}); inp.addEventListener('input',upd); inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(i===0) ins[1].focus(); else go_(); } }); });
+  $('chips').addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(!b) return; ins[cur].value=AN[b.dataset.sug].n; upd(); if(cur===0) ins[1].focus(); });
+  const go_=()=>{ const a=ins[0].value.trim(),b=ins[1].value.trim(); if(!a||!b) return; const r=myMatch(a,b); if(r.ex){ start(r.ex.id); return; } sfx.tap(); S.m=r.m; S.page=0; S.pick=null; S.fs=0; close(); render(); };
+  ov._go=go_; upd();
+}
+
 let Q=null;
 function makeQuiz(k){
   const a=AN[k], others=Object.keys(AN).filter(x=>x!==k);
@@ -393,10 +447,13 @@ ov.addEventListener('click',e=>{
   const a=t.dataset.a;
   if(a==='rand'){ start(randMatch(S.m).id); }
   else if(a==='grid'){ showGrid(); }
+  else if(a==='mygo'){ if(ov._go) ov._go(); }
+  else if(a==='my'){ showMy(); }
   else if(a==='close'){ close(); }
   else if(a==='qnext'){ Q.i++; Q.done=false; showQuiz(); }
   else if(a==='qagain'){ Q=makeQuiz(Q.k); showQuiz(); }
 });
+$('myBtn').addEventListener('click',()=>{ sfx.tap(); showMy(); });
 $('gridBtn').addEventListener('click',()=>{ sfx.tap(); showGrid(); });
 $('bMenu').addEventListener('click',()=>{ sfx.tap(); showMenu(); });
 (function(){ const p=document.createElement('div'); p.id='timeBox'; p.style.cssText='position:fixed;right:10px;top:8px;z-index:8;background:rgba(0,0,0,.4);color:#fff;border-radius:12px;padding:5px 10px;font-size:15px;pointer-events:none'; document.body.appendChild(p); Guard.start({onTick:s=>{ p.textContent=Guard.label(s); p.style.display=s===Infinity?'none':''; },onReset:()=>{}}); })();
