@@ -170,9 +170,9 @@ button,a{font-family:inherit;color:inherit}
   .pick .duo{flex-direction:column}.pc{display:flex;align-items:center;gap:10px}.pc svg{width:48%}
 }
 .pop .mlist .th svg{display:block}
-.cv{display:flex;align-items:center;gap:8px;margin:8px 0}.cv .x{font-size:26px;font-weight:bold}.cv .slot{flex:1;min-width:0}
+.cv{display:flex;align-items:center;gap:8px;margin:18px 0 10px}.cv .x{font-size:26px;font-weight:bold}.cv .slot{flex:1;min-width:0}
 .cv .slot .pv{height:84px;background:#e8f0fa;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;overflow:hidden}.cv .slot .pv svg{height:100%;width:100%}.cv .slot .pv b{font-size:38px;opacity:.35}
-.cv input{width:100%;box-sizing:border-box;font-size:20px;padding:10px 8px;text-align:center;border:3px dashed #b9a977;border-radius:14px;background:#fff;color:#2a2a33;font-family:inherit;-webkit-appearance:none}.cv input:focus{outline:0;border-style:solid;border-color:#ffb300}
+.cv input{width:100%;box-sizing:border-box;font-size:24px;padding:18px 8px;text-align:center;border:3px dashed #b9a977;border-radius:14px;background:#fff;color:#2a2a33;font-family:inherit;-webkit-appearance:none}.cv input:focus{outline:0;border-style:solid;border-color:#ffb300}
 .chips{min-height:38px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 4px}.chips button{border:2px solid #dccfae;background:#fff;border-radius:999px;padding:4px 12px;font-size:15px;color:#2a2a33;cursor:pointer;font-family:inherit}
 </style>
 </head>
@@ -396,12 +396,10 @@ function myMatch(ta,tb){
 function showMy(pre){
   pre=pre||['',''];
   open('<button class="qx" data-a="close">✕</button><h1 style="font-size:24px">⚔️ 나만의 대결</h1><p class="sub2" style="margin:0">빈칸을 눌러 동물 이름을 써요. 상상 속 동물도 좋아요! (🐉 같은 이모지도 돼요)</p>'
-   +'<div class="cv"><div class="slot"><div class="pv" id="pv0"><b>?</b></div><input id="in0" placeholder="빈칸" autocomplete="off" maxlength="12"></div><div class="x">VS</div><div class="slot"><div class="pv" id="pv1"><b>?</b></div><input id="in1" placeholder="빈칸" autocomplete="off" maxlength="12"></div></div>'
+   +'<div class="cv"><div class="slot"><input id="in0" placeholder="빈칸" autocomplete="off" maxlength="12"></div><div class="x">VS</div><div class="slot"><input id="in1" placeholder="빈칸" autocomplete="off" maxlength="12"></div></div>'
    +'<div class="chips" id="chips"></div><button class="go" id="myGo" data-a="mygo" style="opacity:.4">⚔️ 대결!</button>');
   const ins=[$('in0'),$('in1')]; let cur=0;
-  const upd=()=>{ ins.forEach((inp,i)=>{ const t=inp.value.trim(),pv=$('pv'+i);
-      if(!t) pv.innerHTML='<b>?</b>'; else { const k=findAnimal(t); if(k) pv.innerHTML='<svg viewBox="0 0 200 100">'+ART[AN[k].art]+'</svg>'; else { const em=(t.match(EMO)||[])[1],nm=t.replace(EMO,'').trim()||t; pv.innerHTML='<svg viewBox="0 0 200 100">'+(em?emojiArt(em):blobArt(nm))+'</svg>'; } } });
-    const t=ins[cur].value.trim(), n=norm(t), ch=$('chips');
+  const upd=()=>{ const t=ins[cur].value.trim(), n=norm(t), ch=$('chips');
     const sug=n?Object.keys(AN).filter(k=>norm(AN[k].n).includes(n)&&norm(AN[k].n)!==n).slice(0,6):[];
     ch.innerHTML=sug.map(k=>'<button data-sug="'+k+'">'+AN[k].n+'</button>').join('');
     $('myGo').style.opacity=(ins[0].value.trim()&&ins[1].value.trim())?1:.4; };
