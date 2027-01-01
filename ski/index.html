@@ -274,6 +274,7 @@ function skier(s){
  if(s.fall>0){cx.fillStyle='#222428';cx.beginPath();cx.ellipse(0,-10*u,22*u,12*u,0,0,7);cx.fill();cx.fillStyle='#c8e61e';cx.beginPath();cx.ellipse(8*u,-12*u,14*u,10*u,0,0,7);cx.fill();cx.fillStyle='#16161a';cx.beginPath();cx.arc(2*u,-24*u,5*u,0,7);cx.fill();cx.fillStyle='#c6f20a';cx.beginPath();cx.arc(24*u,-12*u,9*u,0,7);cx.fill();cx.fillStyle='#2a2d33';cx.fillRect(22*u,-16*u,4*u,8*u);cx.strokeStyle='#14213d';cx.lineWidth=4*u;cx.beginPath();cx.moveTo(-34*u,-6*u);cx.lineTo(18*u,-30*u);cx.moveTo(-26*u,-20*u);cx.lineTo(26*u,0);cx.stroke();
   cx.font=`${20*u}px sans-serif`;cx.textAlign='center';cx.fillText('💫',0,-44*u);cx.restore();return;}
  const ks=th*48*u;
+ if(LS.get('board',0)){boardRider(u,th,tuck,plow,ks,s);cx.restore();return;}
  // 스키 (뒤에서 본 모습: 아래쪽이 뒤꿈치, 위쪽이 앞끝)
  const BD=LS.get('board',0),sp=BD?7:(plow?20:9),tp=BD?7:(plow?4:9);
  if(BD){cx.save();cx.rotate((plow?.5:0)+th*.12);cx.fillStyle='#1e6fe0';cx.beginPath();cx.moveTo(-13*u,0);cx.lineTo(13*u,0);cx.lineTo(11*u+ks,-54*u);cx.quadraticCurveTo(ks,-60*u,-11*u+ks,-54*u);cx.closePath();cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2*u;cx.stroke();cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(ks*.5,-26*u,6*u,0,7);cx.fill();cx.restore();}
@@ -300,6 +301,42 @@ function skier(s){
  cx.fillStyle='#c6f20a';cx.beginPath();cx.arc(lean*1.3,-(bh+27)*u,11*u,0,7);cx.fill();
  cx.fillStyle='#2a2d33';cx.fillRect(lean*1.3-10*u,-(bh+27)*u,20*u,4*u);cx.fillStyle='#9aa3ad';cx.fillRect(lean*1.3-10*u,-(bh+27)*u,20*u,1.4*u);
  cx.restore();
+}
+
+/* 스노보드: 옆으로 선 자세(어깨가 보드 방향), 무릎 굽힘, 앞발 체중, 엣지 기울기(카빙), 브레이크=보드를 옆으로 돌려 미끄러지는 폴링리프 */
+function boardRider(u,th,tuck,plow,ks,s){
+ const a=Math.abs(th),sg=th>=0?1:-1,lean=th*16*u;
+ const rot=plow?(sg||1)*1.1:th*.2;           // 카빙은 진행 방향으로 살짝, 브레이크는 거의 가로로
+ const R=(x,y)=>[x*Math.cos(rot)-y*Math.sin(rot),x*Math.sin(rot)+y*Math.cos(rot)];
+ const hipY=-(tuck?24:34)*u,hip=[lean*.35,hipY];
+ cx.lineCap='round';cx.lineJoin='round';
+ // 보드: 엣지를 세우면 폭이 좁아지고 한쪽 옆면(바닥)이 보임
+ cx.save();cx.rotate(rot);
+ const w=13*u*(1-.42*a),off=-th*3.5*u;
+ cx.fillStyle='#1e6fe0';cx.beginPath();cx.moveTo(-w+off,0);cx.lineTo(w+off,0);cx.lineTo(w*.85+off+ks*.3,-54*u);cx.quadraticCurveTo(off+ks*.3,-62*u,-w*.85+off+ks*.3,-54*u);cx.closePath();cx.fill();
+ cx.strokeStyle='#fff';cx.lineWidth=2*u;cx.stroke();
+ if(a>.25){cx.fillStyle='#0d3f94';cx.beginPath();cx.moveTo(sg*w+off,0);cx.lineTo(sg*(w+5*u*a)+off,-3*u);cx.lineTo(sg*(w*.85+5*u*a)+off+ks*.3,-52*u);cx.lineTo(sg*w*.85+off+ks*.3,-54*u);cx.closePath();cx.fill();}
+ cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(off+ks*.15,-27*u,5*u,0,7);cx.fill();
+ cx.restore();
+ // 발(바인딩): 앞발 -40, 뒷발 -14 (보드 축을 따라)
+ const F1=R(off,-40*u),F2=R(off,-14*u);
+ // 다리 (무릎 굽힘: 앞무릎이 앞으로)
+ const kB=(tuck?9:5)*u;
+ const K1=[(F1[0]+hip[0])/2+sg*kB*.6,(F1[1]+hip[1])/2-kB*.3],K2=[(F2[0]+hip[0])/2+sg*kB*.6,(F2[1]+hip[1])/2+kB*.5];
+ cx.strokeStyle='#1b1b20';cx.lineWidth=10*u;
+ for(const [F,K] of[[F2,K2],[F1,K1]]){cx.beginPath();cx.moveTo(F[0],F[1]-4*u);cx.lineTo(K[0],K[1]);cx.lineTo(hip[0],hip[1]);cx.stroke();cx.fillStyle='#fff';cx.beginPath();cx.roundRect(F[0]-6*u,F[1]-9*u,12*u,9*u,3*u);cx.fill();}
+ // 몸통: 어깨가 보드와 나란히 → 뒤에서 보면 폭이 좁고 두툼
+ const shY=-(tuck?48:62)*u,sh=[lean*1.1,shY],tw=(tuck?12:10)*u;
+ cx.fillStyle='#222428';cx.beginPath();cx.roundRect(hip[0]-tw-2*u,hip[1]-14*u,tw*2+4*u,18*u,6*u);cx.fill();
+ cx.strokeStyle='#c8e61e';cx.lineWidth=tw*2+6*u;cx.beginPath();cx.moveTo(hip[0],hip[1]-8*u);cx.lineTo(sh[0],sh[1]);cx.stroke();
+ cx.strokeStyle='#d9d4c0';cx.lineWidth=2.4*u;cx.beginPath();cx.moveTo(sh[0]-3*u,sh[1]+6*u);cx.lineTo(hip[0]-3*u,hip[1]-6*u);cx.stroke();
+ // 팔: 균형 — 턴 안쪽 팔은 낮게, 바깥 팔은 높게 벌림
+ const ay=sh[1]+8*u;
+ for(const sd of[-1,1]){const inner=sd===sg;const ex=sh[0]+sd*(tuck?22:30)*u,ey=ay+(inner?10:-12)*u*(a>.15?1:0)+(tuck?10*u:4*u);
+  cx.strokeStyle='#c8e61e';cx.lineWidth=7*u;cx.beginPath();cx.moveTo(sh[0]+sd*8*u,ay);cx.lineTo(ex,ey);cx.stroke();cx.fillStyle='#16161a';cx.beginPath();cx.arc(ex,ey,5.5*u,0,7);cx.fill();}
+ // 머리: 고개를 들고 진행 방향 주시
+ const hx=sh[0]*1.05,hy=shY-12*u;
+ cx.fillStyle='#c6f20a';cx.beginPath();cx.arc(hx,hy,11*u,0,7);cx.fill();cx.fillStyle='#2a2d33';cx.fillRect(hx-10*u,hy,20*u,4*u);cx.fillStyle='#9aa3ad';cx.fillRect(hx-10*u,hy,20*u,1.4*u);
 }
 /* ---------- 눈 입자 ---------- */
 const parts=[],flakes=[];for(let i=0;i<70;i++)flakes.push({x:Math.random(),y:Math.random(),s:Math.random()});
