@@ -222,7 +222,7 @@ function render(){
   if(!o.done&&!(o.strokes===0&&ob.lie==='tee')){const tee=false,hh=tee?1.9+rr/(cam.s*.8):0;
    if(tee){const x=SX(ob.x),y=SY(ob.y),h=1.9*cam.s*.8,w=Math.max(2.5,.4*cam.s);cx.fillStyle='#e6b04a';cx.fillRect(x-w/2,y-h,w,h);cx.fillRect(x-w*1.7,y-h,w*3.4,Math.max(1.5,h*.16));}
    cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(ob.x),SY(ob.y)-hh*cam.s*.8,rr,0,7);cx.fill();cx.stroke();}
-  golfer(vx(oc,(!o.done&&o.strokes===0&&ob.lie==='tee')?ob.x+26:ob.x),ob.y,0,{cpu:oc==='cpu',ph:'idle',cheer:oc==='me'?cheer:cheerCp});}}
+  golfer(vx(oc,(!o.done&&o.strokes===0&&ob.lie==='tee')?ob.x+46:ob.x),ob.y,0,{cpu:oc==='cpu',ph:'idle',cheer:oc==='me'?cheer:cheerCp});}}
  // 바람 화살표 + 미터
  meter();}
 function golfer(bx,by,hgt,o){o=o||{};const isC=!!o.cpu,chr=o.cheer===undefined?-1:o.cheer,ph=o.ph===undefined?phase:o.ph;
