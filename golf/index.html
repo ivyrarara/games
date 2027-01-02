@@ -171,6 +171,7 @@ function camTarget(){const h=hole,c=cupPos();
  return{x:tx,y:ty,s};}
 const SX=x=>W/2+(x-cam.x)*cam.s,SY=y=>H*.42-(y-cam.y)*cam.s;
 function ell(x,y,rx,ry,col){cx.fillStyle=col;cx.beginPath();cx.ellipse(SX(x),SY(y),rx*cam.s,ry*cam.s,0,0,7);cx.fill();}
+const VX={};function vx(k,t){if(VX[k]===undefined)VX[k]=t;VX[k]+=(t-VX[k])*.12;return VX[k];}
 function render(){
  const t=camTarget();cam.x+=(t.x-cam.x)*.12;cam.y+=(t.y-cam.y)*.12;cam.s+=(t.s-cam.s)*.12;
  const h=hole;
@@ -185,7 +186,7 @@ function render(){
  // 카트 길
  cx.strokeStyle='#b9b5ad';cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=Math.max(3,3*cam.s);cx.beginPath();for(let y=-8;y<=h.L+10;y+=10){const x=cxl(h,y)-(h.w/2+7);y===-8?cx.moveTo(SX(x),SY(y)):cx.lineTo(SX(x),SY(y));}cx.stroke();
  // 티박스
- ell(2.5,2,11,9,'#8fe06a');ell(2.5,2,10,8,'#a8f27e');
+ ell(2.5,2,22,14,'#8fe06a');ell(2.5,2,20.5,12.5,'#a8f27e');
  // 그린
  const g=cupPos();ell(g.x,g.y,GR+2,GR+2,'#8fe06a');ell(g.x,g.y,GR,GR,'#a8f27e');
  // 해저드
@@ -215,13 +216,13 @@ function render(){
   if(tg>0){const x=SX(bx),y=SY(by),h=1.9*cam.s*.8*tg,w=Math.max(2.5,.4*cam.s);cx.fillStyle='#e6b04a';cx.fillRect(x-w/2,y-h,w,h);cx.fillRect(x-w*1.7,y-h,w*3.4,Math.max(1.5,h*.16));}}
  if(!(onTee&&phase==='tee'&&tm<.6)){
  cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(bx),SY(by)-hgt*cam.s*.8,rr*(1+hgt*.02),0,7);cx.fill();cx.stroke();}
- golfer(anim?anim.r.from.x:B.x,anim?anim.r.from.y:B.y,hgt,{cpu:cur==='cpu',cheer:cur==='me'?cheer:cheerCp});
+ golfer(vx(cur,anim?anim.r.from.x:B.x),anim?anim.r.from.y:B.y,hgt,{cpu:cur==='cpu',cheer:cur==='me'?cheer:cheerCp});
  // 상대 선수
  {const oc=cur==='me'?'cpu':'me',o=ST[oc];if(o&&o.B){const ob=o.B;
   if(!o.done){const tee=o.strokes===0&&ob.lie==='tee',hh=tee?1.9+rr/(cam.s*.8):0;
    if(tee){const x=SX(ob.x),y=SY(ob.y),h=1.9*cam.s*.8,w=Math.max(2.5,.4*cam.s);cx.fillStyle='#e6b04a';cx.fillRect(x-w/2,y-h,w,h);cx.fillRect(x-w*1.7,y-h,w*3.4,Math.max(1.5,h*.16));}
    cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(ob.x),SY(ob.y)-hh*cam.s*.8,rr,0,7);cx.fill();cx.stroke();}
-  golfer(ob.x,ob.y,0,{cpu:oc==='cpu',ph:'idle',cheer:oc==='me'?cheer:cheerCp});}}
+  golfer(vx(oc,(!o.done&&o.strokes===0&&ob.lie==='tee')?ob.x+26:ob.x),ob.y,0,{cpu:oc==='cpu',ph:'idle',cheer:oc==='me'?cheer:cheerCp});}}
  // 바람 화살표 + 미터
  meter();}
 function golfer(bx,by,hgt,o){o=o||{};const isC=!!o.cpu,chr=o.cheer===undefined?-1:o.cheer,ph=o.ph===undefined?phase:o.ph;
@@ -275,7 +276,7 @@ function intro(){total=[];cpu=[];qok=0;qn=0;$('#ctl').style.display='none';
  show(`<h2>⛳ 골프 교실</h2><div>${COURSES.map(c=>`<button class="btn${c.id===courseId?'':' w'}" data-c="${c.id}" style="padding:8px 14px;margin:4px;font-size:clamp(14px,2.4vmin,19px)">${c.name}</button>`).join('')}</div><p><b>${cs.name}</b> · ${cs.place}<br><small>${cs.blurb}</small></p><p>컴퓨터(Lv.${cpuLv})와 둘이서 9홀을 돌아요. 타수가 적을수록 좋아요!</p><p>• 화면을 눌러서 <b>공이 갈 방향</b>을 정해요</p><p>• <b>남은 거리</b>를 보고 알맞은 채(드라이버·우드·7번 아이언·웨지·퍼터)를 골라요</p><p>• 모래(벙커)에서는 공이 많이 안 가요. 물에 빠지면 벌타 +1</p><p>• 스윙은 천천히, 같은 리듬으로 두 번 눌러요 (파워 → 방향)</p>${best?`<p>🏆 최고 기록: ${best>0?'+':''}${best}</p>`:''}<button class="btn" id="go">시작!</button>`);
  card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{courseId=b.dataset.c;LS.set('course',courseId);HOLES=COURSES.find(c=>c.id===courseId).holes;intro();});
  $('#go').onclick=()=>{hide();start(0);};}
-function start(i){cheer=-1;cheerCp=-1;newHole(i);cur='me';ST.me={B:B,strokes:0,done:false};ST.cpu={B:{x:5,y:2,lie:'tee'},strokes:0,done:false};phase='tee';tm=0;$('#ctl').style.display='flex';mode='play';showInfo();say(`${hole.name} · Par ${hole.par} · ${hole.L}m`,2600);}
+function start(i){delete VX.me;delete VX.cpu;cheer=-1;cheerCp=-1;newHole(i);cur='me';ST.me={B:B,strokes:0,done:false};ST.cpu={B:{x:5,y:2,lie:'tee'},strokes:0,done:false};phase='tee';tm=0;$('#ctl').style.display='flex';mode='play';showInfo();say(`${hole.name} · Par ${hole.par} · ${hole.L}m`,2600);}
 let mode='intro';
 function holeEnd(r){mode='end';phase='end';$('#ctl').style.display='none';
  const diff=strokes-hole.par;total[hi]=strokes;
