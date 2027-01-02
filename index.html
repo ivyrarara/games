@@ -138,7 +138,11 @@ function view(){
   const grp=location.hash==='#games';
   tiles.splice(0).forEach(t=>t.remove());
   document.body.classList.toggle('grp',grp);
-  if(grp){ const L=G.filter(g=>GROUP.includes(g.h)); const land=innerWidth>=innerHeight; L.forEach((g,i)=>{ const c=land?i%6:i%2, r=land?(i/6|0):(i/2|0); const pos=land?{lx:(9+c*16.4)+'%',ly:(27+r*46)+'%',ls:'28vmin'}:{px:(28+c*44)+'%',py:(12+r*15.6)+'%',ps:'25vmin'}; addTile(g,pos); }); window.onresize=()=>{ if(location.hash==='#games') view(); }; if(Guard.LS.get('parent',null)&&Guard.left()<=0) Guard.lock(); }
+  if(grp){ const L=G.filter(g=>GROUP.includes(g.h)); const land=innerWidth>=innerHeight; const n=L.length; let rows; if(land){ const k=Math.ceil(n/(n>6?2:1)); rows=[]; for(let i=0;i<n;i+=k) rows.push(Math.min(k,n-i)); } else { rows=[]; for(let i=0;i<n;i+=2) rows.push(Math.min(2,n-i)); }
+    const R=rows.length; let idx=0; rows.forEach((cnt,r)=>{ for(let c=0;c<cnt;c++,idx++){ const g=L[idx];
+      let pos; if(land){ const ls=Math.min(28,17.5*innerWidth/innerHeight); const step=Math.min(17.5,95/Math.max(...rows)); pos={lx:(50+(c-(cnt-1)/2)*step)+'%',ly:(R===1?50:27+r*46/(R-1))+'%',ls:ls+'vmin'}; }
+      else pos={px:(50+(c-(cnt-1)/2)*44)+'%',py:(12+r*62.4/Math.max(1,R-1))+'%',ps:'25vmin'};
+      addTile(g,pos); } }); window.onresize=()=>{ if(location.hash==='#games') view(); }; if(Guard.LS.get('parent',null)&&Guard.left()<=0) Guard.lock(); }
   else { G.filter(g=>ROOT[g.h]).forEach(g=>addTile(g,ROOT[g.h])); addTile(FOLDER); }
 }
 addEventListener('hashchange',view);
