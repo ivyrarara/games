@@ -106,10 +106,10 @@ const GR=14; // 그린 반지름
 const CLUBS=[{k:'dr',n:'드라이버',r:'165m~',ico:'🏌️',max:210,roll:.1,dev:14,hi:.18},{k:'wd',n:'우드',r:'120~165m',ico:'🌳',max:160,roll:.09,dev:12,hi:.22},{k:'ir',n:'7번 아이언',r:'65~120m',ico:'⛳',max:120,roll:.07,dev:10,hi:.3},{k:'wg',n:'웨지',r:'~65m',ico:'🪃',max:65,roll:.02,dev:8,hi:.5},{k:'pt',n:'퍼터',r:'그린',ico:'🟢',max:30,roll:0,dev:5,hi:0}];
 const CPU_LV=[
  {sh:'#f2c230',st:'#ffd95a',pt:'#ffffff',cap:'#f2c230',pw:[.5,1.0],pp:[.5,1.3],dv:2.0,pd:1.0,wc:.4},
- {sh:'#1f7a4a',st:'#2a9a60',pt:'#f2f2f2',cap:'#3a6ea5',pw:[.6,1.05],pp:[.5,1.3],dv:1.8,pd:1.0,wc:.32},
- {sh:'#2563c7',st:'#3b82e8',pt:'#f2f2f2',cap:'#ffffff',pw:[.72,1.12],pp:[.6,1.3],dv:1.5,pd:.9,wc:.25},
- {sh:'#7b2cbf',st:'#9b4ee0',pt:'#2b2b2b',cap:'#7b2cbf',pw:[.78,1.1],pp:[.7,1.28],dv:1.25,pd:.8,wc:.2},
- {sh:'#161616',st:'#333333',pt:'#c9a227',cap:'#c9a227',pw:[.82,1.08],pp:[.75,1.25],dv:1.0,pd:.7,wc:.15}];
+ {sh:'#1f7a4a',st:'#2a9a60',pt:'#f2f2f2',cap:'#3a6ea5',pw:[.72,1.12],pp:[.6,1.3],dv:1.5,pd:.9,wc:.25},
+ {sh:'#2563c7',st:'#3b82e8',pt:'#f2f2f2',cap:'#ffffff',pw:[.8,1.09],pp:[.72,1.265],dv:1.1,pd:.75,wc:.17},
+ {sh:'#7b2cbf',st:'#9b4ee0',pt:'#2b2b2b',cap:'#7b2cbf',pw:[.86,1.07],pp:[.78,1.22],dv:.85,pd:.6,wc:.1},
+ {sh:'#161616',st:'#333333',pt:'#c9a227',cap:'#c9a227',pw:[.9,1.05],pp:[.85,1.18],dv:.6,pd:.45,wc:.05}];
 let cpuLv=Math.max(1,Math.min(5,LS.get('cpuLv',2)));
 let qok=0,qn=0,pickOk=null,cheer=-1,cheerCp=-1,cpu=[],cur='me',ST={me:{},cpu:{}};
 function sumOf(a,n){let t=0;for(let i=0;i<=n;i++)t+=a[i]||0;return t;}
