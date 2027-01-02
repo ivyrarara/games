@@ -40,6 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   .st,.fl{left:var(--px,var(--lx));top:var(--py,var(--ly));width:var(--ps,var(--ls));height:var(--ps,var(--ls))}
   .st .tx{font-size:calc(var(--ps,var(--ls))*var(--fs,.2))}
 }
+body.grp .fl{display:none}
 #bTime{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:6;width:60px;height:60px;border:0;border-radius:50%;background:#fff;box-shadow:0 5px 0 #b9b2a0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 #bTime:active{transform:translateY(3px);box-shadow:0 2px 0 #b9b2a0}
 #bTime svg{width:34px;height:34px}
@@ -141,7 +142,7 @@ function view(){
   if(grp){ const L=G.filter(g=>GROUP.includes(g.h)); const land=innerWidth>=innerHeight; const n=L.length; let rows; if(land){ const k=Math.ceil(n/(n>6?2:1)); rows=[]; for(let i=0;i<n;i+=k) rows.push(Math.min(k,n-i)); } else { rows=[]; for(let i=0;i<n;i+=2) rows.push(Math.min(2,n-i)); }
     const R=rows.length; let idx=0; rows.forEach((cnt,r)=>{ for(let c=0;c<cnt;c++,idx++){ const g=L[idx];
       let pos; if(land){ const ls=Math.min(28,17.5*innerWidth/innerHeight); const step=Math.min(17.5,95/Math.max(...rows)); pos={lx:(50+(c-(cnt-1)/2)*step)+'%',ly:(R===1?50:27+r*46/(R-1))+'%',ls:ls+'vmin'}; }
-      else pos={px:(50+(c-(cnt-1)/2)*44)+'%',py:(12+r*62.4/Math.max(1,R-1))+'%',ps:'25vmin'};
+      else{ const mn=Math.min(innerWidth,innerHeight),cw=innerWidth-.12*mn,ch=innerHeight-.1*mn,top0=96,band=innerHeight-86-top0,sz=Math.min(cw/2*.9,band/R*.88),yc=top0+band/R*(r+.5); pos={px:(50+(c-(cnt-1)/2)*50)+'%',py:((yc-.05*mn)/ch*100)+'%',ps:sz+'px'}; }
       addTile(g,pos); } }); window.onresize=()=>{ if(location.hash==='#games') view(); }; if(Guard.LS.get('parent',null)&&Guard.left()<=0) Guard.lock(); }
   else { G.filter(g=>ROOT[g.h]).forEach(g=>addTile(g,ROOT[g.h])); addTile(FOLDER); }
 }
