@@ -52,6 +52,7 @@ a,button{font-family:inherit;color:inherit}
 .gp{position:absolute;right:8px;top:8px;bottom:8px;width:min(47vw,400px);background:var(--card);color:var(--dark);border-radius:22px;padding:10px 14px;overflow:auto;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.35)}
 .gp h1{margin:0;font-size:26px}
 @media (max-aspect-ratio:21/20){#gcv{width:100%;height:42%}.gp{left:8px;right:8px;top:calc(42% + 4px);bottom:8px;width:auto}#gtip{bottom:auto;top:calc(42% - 40px)}}
+.qz{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(10,12,30,.62);padding:12px}.qz.on{display:flex}.qz .card{width:min(520px,100%)}.qz .qq{font-size:clamp(34px,9vmin,58px);margin:4px 0 10px;font-weight:bold}.qz .qo{display:block;width:100%;min-height:clamp(52px,12vmin,72px);margin-top:8px;border:0;border-radius:16px;background:#fff;box-shadow:0 5px 0 #c9cfdd;font-size:clamp(26px,7vmin,40px);cursor:pointer;color:var(--dark)}.qz .qo.ok{background:#4cd27a;color:#fff;box-shadow:0 5px 0 #2a9a54}.qz .qo.no{background:#ff8f8f;color:#fff;box-shadow:0 5px 0 #c24b4b}.qz small{display:block;font-size:15px;opacity:.7;margin-bottom:4px}#boost.arm{box-shadow:0 5px 0 #7c2d12,0 0 0 5px #ffd21a,0 0 22px 8px rgba(255,210,26,.85)}
 </style>
 </head>
 <body>
@@ -59,9 +60,9 @@ a,button{font-family:inherit;color:inherit}
 <canvas id="cv"></canvas>
 <div id="hud"><a class="pill" href="../">🏠 처음</a><div id="timeBox" class="pill"></div><button class="pill" id="bSnd">🔊</button><button class="pill" id="bMenu">🏁</button></div>
 <button id="sl" type="button">◀</button><button id="sr" type="button">▶</button>
-<button id="boost" type="button">🚀<small>부스터</small></button>
+<button id="boost" type="button">🚀<small>문제→부스터</small></button>
 <div id="msg"></div>
-<div id="ov"></div>
+<div id="ov"></div><div id="qz" class="qz"></div>
 <script src="../algakki/guard.js"></script>
 <script>
 const $=id=>document.getElementById(id), LS=Guard.LS;
@@ -80,12 +81,12 @@ const CARS=[
 ];
 const OPP=['#ff7ac8','#8a5cff','#ff8a1f','#19c6d8','#ffffff','#7a7a8a'];
 const TRACKS=[
- {n:'초원 숲길',e:'🌳',laps:2,sky:['#6ec6ff','#d8f0ff'],hill:['#6cae6c','#4f9a58'],grass:['#4fb85a','#46a852'],road:['#6b6b72','#626269'],rum:['#e63946','#ffffff'],lane:'#fff',fog:'#d8f0ff',sun:'#fff7b0',kind:'forest'},
- {n:'사막 협곡',e:'🌵',laps:2,sky:['#ffb36b','#ffe6b0'],hill:['#d98a4a','#c07a3e'],grass:['#f0c878','#e6bc6a'],road:['#7a6f66','#70665d'],rum:['#d24a1a','#ffe9c0'],lane:'#ffe9c0',fog:'#ffe6b0',sun:'#fff2c8',kind:'desert'},
- {n:'밤의 도시',e:'🌃',laps:2,sky:['#0a0f2e','#3a2a6a'],hill:['#1a1f4a','#12163a'],grass:['#1f3a2e','#1a3228'],road:['#3c3c48','#353541'],rum:['#ffd21a','#2a2a33'],lane:'#ffd21a',fog:'#3a2a6a',sun:'#fff8d0',kind:'city'},
- {n:'설원 슬로프',e:'❄️',laps:2,sky:['#8fd0ff','#e8f6ff'],hill:['#dfeafa','#c4d7ee'],grass:['#f4f8ff','#e6eef9'],road:['#6f7480','#676c78'],rum:['#2a6ae0','#ffffff'],lane:'#ffffff',fog:'#e8f6ff',sun:'#fff7d0',kind:'snow'},
- {n:'해안 도로',e:'🏝️',laps:2,sky:['#4fc3f7','#c9f0ff'],hill:['#8fd1a0','#6fbd8a'],grass:['#f3dc9a','#ecd18a'],road:['#6e6e76','#65656d'],rum:['#ff5a5a','#ffffff'],lane:'#ffffff',fog:'#c9f0ff',sun:'#fffbd0',kind:'coast'},
- {n:'화산 지대',e:'🌋',laps:2,sky:['#2a0d14','#a8321a'],hill:['#3a1a1e','#2a1216'],grass:['#2e2024','#271c20'],road:['#4a3f44','#433a3e'],rum:['#ff6a00','#2a1a1a'],lane:'#ffb347',fog:'#7a2a1a',sun:'#ff7a3a',kind:'lava'}
+ {n:'초원 숲길',e:'🌳',laps:3,sky:['#6ec6ff','#d8f0ff'],hill:['#6cae6c','#4f9a58'],grass:['#4fb85a','#46a852'],road:['#6b6b72','#626269'],rum:['#e63946','#ffffff'],lane:'#fff',fog:'#d8f0ff',sun:'#fff7b0',kind:'forest'},
+ {n:'사막 협곡',e:'🌵',laps:3,sky:['#ffb36b','#ffe6b0'],hill:['#d98a4a','#c07a3e'],grass:['#f0c878','#e6bc6a'],road:['#7a6f66','#70665d'],rum:['#d24a1a','#ffe9c0'],lane:'#ffe9c0',fog:'#ffe6b0',sun:'#fff2c8',kind:'desert'},
+ {n:'밤의 도시',e:'🌃',laps:3,sky:['#0a0f2e','#3a2a6a'],hill:['#1a1f4a','#12163a'],grass:['#1f3a2e','#1a3228'],road:['#3c3c48','#353541'],rum:['#ffd21a','#2a2a33'],lane:'#ffd21a',fog:'#3a2a6a',sun:'#fff8d0',kind:'city'},
+ {n:'설원 슬로프',e:'❄️',laps:3,sky:['#8fd0ff','#e8f6ff'],hill:['#dfeafa','#c4d7ee'],grass:['#f4f8ff','#e6eef9'],road:['#6f7480','#676c78'],rum:['#2a6ae0','#ffffff'],lane:'#ffffff',fog:'#e8f6ff',sun:'#fff7d0',kind:'snow'},
+ {n:'해안 도로',e:'🏝️',laps:3,sky:['#4fc3f7','#c9f0ff'],hill:['#8fd1a0','#6fbd8a'],grass:['#f3dc9a','#ecd18a'],road:['#6e6e76','#65656d'],rum:['#ff5a5a','#ffffff'],lane:'#ffffff',fog:'#c9f0ff',sun:'#fffbd0',kind:'coast'},
+ {n:'화산 지대',e:'🌋',laps:3,sky:['#2a0d14','#a8321a'],hill:['#3a1a1e','#2a1216'],grass:['#2e2024','#271c20'],road:['#4a3f44','#433a3e'],rum:['#ff6a00','#2a1a1a'],lane:'#ffb347',fog:'#7a2a1a',sun:'#ff7a3a',kind:'lava'}
 ];
 const PARTS=[{k:'eng',e:'🔧',n:'엔진',d:'최고 속도 +3%'},{k:'tire',e:'🛞',n:'타이어',d:'핸들링 +6%'},{k:'turbo',e:'⚡',n:'터보',d:'가속 +9%'},{k:'tank',e:'🚀',n:'부스터 탱크',d:'부스터가 더 잘 차요'}];
 const MAXLV=10, costOf=lv=>Math.min(lv+1,10), maxOf=(U,k)=>MAXLV+5*(U[k+'T']||0), starNeed=(U,k)=>3*((U[k+'T']||0)+1), eff=lv=>Math.min(lv,5)+Math.max(0,lv-5)*.5;
@@ -139,7 +140,39 @@ const wrapD=d=>{ d=((d%trackLen)+trackLen)%trackLen; return d>trackLen/2?d-track
 /* ---------- 상태 ---------- */
 let padOn=false, curHz=null, slideV=0, upg={eng:0,tire:0,turbo:0,tank:0}, bestLap=0, mapPts=[], mapB=null, state='menu', player=null, opps=[], pz=0, speed=0, px=0, maxSp=7200, nitro=.3, boosting=false, lap=1, lapT=0, raceT=0, coins=0, shake=0, skyOff=0, hillOff=0, steer=0, cdT=0, cdLast=-1, finT=0, result=null, bounce=0, padT=0;
 const keys={}, ptr=new Map(); let boostDown=false, btnL=false, btnR=false;
+const bb=$('boost');
+/* ---------- 부스터 문제 풀이 · 쉬는 시간 ---------- */
+let quizOn=false, boostArm=0, quizCool=0, restUntil=+(LS.get('race.rest',0)||0);
+const REST_SEC=45;
+const rI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function genQuiz(){
+  const t=Math.random(); let q,a;
+  if(t<.45){ const x=rI(2,9),y=rI(2,9); q=x+' × '+y; a=x*y; }
+  else if(t<.7){ const y=rI(2,9),z=rI(2,9); q=(y*z)+' ÷ '+y; a=z; }
+  else if(t<.85){ const x=rI(12,69),y=rI(11,29); q=x+' + '+y; a=x+y; }
+  else { const x=rI(41,99),y=rI(11,39); q=x+' − '+y; a=x-y; }
+  const set=new Set([a]); const cand=[a+1,a-1,a+10,a-10,a+2,a-2,a+5,Math.floor(a/10)+(a%10)*10]; for(const c of cand.sort(()=>Math.random()-.5)){ if(c>0&&c!==a&&set.size<3) set.add(c); }
+  while(set.size<3) set.add(a+rI(3,12));
+  return {q,a,o:[...set].sort(()=>Math.random()-.5)};
+}
+function openQuiz(){
+  if(quizOn||state!=='race'||nitro<=0||boostArm>0||quizCool>0) return;
+  quizOn=true; boostDown=false; bb.classList.remove('down'); const Q=genQuiz();
+  const z=$('qz'); z.innerHTML='<div class="card"><small>🚀 정답을 맞히면 부스터가 켜져요! (달리기는 멈춰 있어요)</small><div class="qq">'+Q.q+' = ?</div>'+Q.o.map(v=>'<button class="qo" data-v="'+v+'">'+v+'</button>').join('')+'</div>'; z.classList.add('on');
+  let done=false; z.querySelectorAll('.qo').forEach(b=>b.onclick=()=>{ if(done) return; done=true; const ok=+b.dataset.v===Q.a; b.classList.add(ok?'ok':'no'); if(!ok) z.querySelectorAll('.qo').forEach(x=>{ if(+x.dataset.v===Q.a) x.classList.add('ok'); });
+    if(ok){ beep(880,.15,.1); setTimeout(()=>beep(1175,.25,.1),130); } else beep(200,.3,.1,'sawtooth');
+    setTimeout(()=>{ z.classList.remove('on'); z.innerHTML=''; quizOn=false; if(ok){ boostArm=4; bb.classList.add('arm'); say('부스터 준비!','누르고 있으면 쌩!'); } else { quizCool=3; say('아쉬워요','정답은 '+Q.a+'! 다음에 다시!'); } },ok?500:1400); });
+}
+function restLeft(){ return Math.max(0,Math.ceil((restUntil-Date.now())/1000)); }
+function showRest(){
+  const z=$('ov'); z.classList.add('on');
+  const draw=()=>{ const n=restLeft(); z.innerHTML='<div class="card"><div class="medal">🧘</div><h1>잠깐 쉬어요</h1><div class="res">눈을 쉬게 해 줘요 👀<br>멀리 창밖을 보고, 기지개도 쭉 펴 봐요!<br><b style="font-size:1.6em">'+n+'초</b></div>'+(n>0?'<button class="go" disabled style="opacity:.5">쉬는 중…</button>':'<button class="go" id="restgo">🏁 달리기</button>')+'<button class="go alt" id="restmenu">메뉴로</button></div>';
+    const m=$('restmenu'); if(m) m.onclick=()=>{ clearInterval(rt); menu(); }; const g2=$('restgo'); if(g2) g2.onclick=()=>{ clearInterval(rt); startRace(); }; };
+  clearInterval(window._rt); const rt=window._rt=setInterval(()=>{ draw(); if(restLeft()<=0) clearInterval(rt); },500); draw();
+}
 function startRace(){
+  if(Date.now()<restUntil){ showRest(); return; }
+  quizOn=false; boostArm=0; quizCool=0; bb.classList.remove('arm'); $('qz').classList.remove('on');
   build(cfg.track); const C0=CARS[cfg.car], U=getUp(cfg.car); upg=U; player=Object.assign({},C0,{hd:C0.hd*(1+.06*eff(U.tire)),acc:C0.acc*(1+.09*eff(U.turbo))}); maxSp=7200*C0.top*(1+.03*eff(U.eng));
   padOn=false; curHz=null; slideV=0; pz=0; speed=0; px=0; nitro=Math.min(.9,.3+.06*eff(U.tank)); lap=1; lapT=0; raceT=0; coins=0; shake=0; steer=0; finT=0; result=null; padT=0;
   const nOpp=cfg.mode==='cpu'?6:0, k=cfg.easy?.96:1.1; bestLap=0;
@@ -151,11 +184,10 @@ function startRace(){
 cv.addEventListener('pointerdown',e=>{ sndInit(); });
 addEventListener('pointermove',e=>{ if(ptr.has(e.pointerId)) ptr.set(e.pointerId,e.clientX); });
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>ptr.delete(e.pointerId)));
-addEventListener('keydown',e=>{ keys[e.key]=1; if(e.key===' ')boostDown=true; });
+addEventListener('keydown',e=>{ keys[e.key]=1; if(e.key===' '){ if(boostArm<=0) openQuiz(); else boostDown=true; } });
 addEventListener('keyup',e=>{ keys[e.key]=0; if(e.key===' ')boostDown=false; });
-const bb=$('boost');
 for(const [id,fn] of [['sl',v=>btnL=v],['sr',v=>btnR=v]]){ const b=$(id); b.addEventListener('pointerdown',e=>{ e.preventDefault(); fn(true); b.classList.add('down'); b.setPointerCapture(e.pointerId); sndInit(); }); ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,()=>{ fn(false); b.classList.remove('down'); })); }
-bb.addEventListener('pointerdown',e=>{ e.stopPropagation(); boostDown=true; bb.classList.add('down'); bb.setPointerCapture(e.pointerId); });
+bb.addEventListener('pointerdown',e=>{ e.stopPropagation(); if(boostArm<=0){ openQuiz(); return; } boostDown=true; bb.classList.add('down'); bb.setPointerCapture(e.pointerId); });
 ['pointerup','pointercancel'].forEach(t=>bb.addEventListener(t,()=>{ boostDown=false; bb.classList.remove('down'); }));
 function inputSteer(){ let s=0; if(keys.ArrowLeft||keys.a)s-=1; if(keys.ArrowRight||keys.d)s+=1; s+=(btnL?-1:0)+(btnR?1:0); return Math.max(-1,Math.min(1,s)); }
 /* ---------- 소리 ---------- */
@@ -173,7 +205,7 @@ function update(dt){
   if(state==='race'||state==='fin'){
     if(state==='race'){ raceT+=dt; lapT+=dt; }
     const s=state==='race'?inputSteer():0; steer+=(s-steer)*Math.min(1,dt*7);
-    boosting=state==='race'&&boostDown&&nitro>0&&speed>maxSp*.2; if(boosting) nitro=Math.max(0,nitro-dt*.28/(1+.12*eff(upg.tank)));
+    quizCool=Math.max(0,quizCool-dt); boosting=state==='race'&&boostDown&&nitro>0&&boostArm>0&&speed>maxSp*.2; if(boosting){ nitro=Math.max(0,nitro-dt*.28/(1+.12*eff(upg.tank))); boostArm=Math.max(0,boostArm-dt); if(boostArm<=0){ bb.classList.remove('arm'); boostDown=false; bb.classList.remove('down'); } }
     if(padOn&&(Math.abs(px)>1.02||state!=='race')){ padOn=false; if(state==='race') beep(200,.2,.08,'sawtooth'); }
     if(padOn) padT=1;
     const hzz=(state==='race'&&seg.hz&&Math.abs(px-seg.hz.off)<.36)?seg.hz.t:null;
@@ -224,7 +256,7 @@ function update(dt){
 }
 function finish(){ state='fin'; finT=0; const prog=pz; let r=1; for(const o of opps) if(o.prog>prog) r++; if(!opps.length) r=0; result={rank:r,time:raceT,coins}; const key=bestKey(); const best=LS.get(key,0); result.newBest=!best||raceT<best; if(result.newBest) LS.set(key,raceT);
   const n=!r?(result.newBest?1:0):r===1?(cfg.easy?2:3):r<=3?1:0; inv.coin=(inv.coin||0)+(result.coins||0); result.gain=[]; for(let i=0;i<n;i++){ const p=PARTS[Math.random()*4|0]; inv[p.k]++; result.gain.push(p); } { const sp=r===1?.5:(r&&r<=3)?.2:0; if(Math.random()<sp){ inv.star++; result.gain.push({k:'star',e:'⭐',n:'진화석'}); } } if(n||result.gain.length) saveInv();
-  say(!r?'골인!':r===1?'1등!':r+'등','골인!'); beep(880,.15,.1); setTimeout(()=>beep(1100,.3,.1),160); }
+  restUntil=Date.now()+REST_SEC*1000; LS.set('race.rest',restUntil); say(!r?'골인!':r===1?'1등!':r+'등','골인!'); beep(880,.15,.1); setTimeout(()=>beep(1100,.3,.1),160); }
 const bestKey=()=>'race.best.'+cfg.track+(cfg.mode==='solo'?'s':cfg.easy?'e':'n');
 const fmt=t=>{ const m=Math.floor(t/60), s=t-m*60; return m+':'+(s<10?'0':'')+s.toFixed(1); };
 function resultCard(){
@@ -753,7 +785,7 @@ function menu(){
 $('bMenu').onclick=menu;
 /* ---------- 루프 ---------- */
 let last=0, acc=0;
-function frame(t){ if(LOCKED){ last=t; requestAnimationFrame(frame); return; } const dt=Math.min(.05,(t-last)/1000||0); last=t; update(dt); render(); requestAnimationFrame(frame); }
+function frame(t){ if(LOCKED){ last=t; requestAnimationFrame(frame); return; } const dt=Math.min(.05,(t-last)/1000||0); last=t; update(quizOn?0:dt); render(); requestAnimationFrame(frame); }
 addEventListener('resize',()=>{ resize(); drawDist=W/H>1.2?150:120; }); resize(); drawDist=W/H>1.2?150:120;
 build(cfg.track); menu();
 /* ===== 플레이 시간 제한: games 묶음 공용 30분 (algakki/guard.js) ===== */
