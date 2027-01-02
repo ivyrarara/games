@@ -80,11 +80,13 @@ function showParent(){
   open(h,'parent');
 }
 function wwList(){ try{ return JSON.parse(localStorage.getItem('chess.ww.log')||'[]'); }catch(e){ return []; } }
+function wwBad(){ return wwList().filter(e=>e.x).length; }
 function wwCount(){ return wwList().length; }
-function showWwLog(clr){
-  const a=wwList().slice().reverse(), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
-  let h='<h2>🔎 입력 기록</h2><div class="sub">"누가 이길까?" 나만의 대결에서 쓴 말이에요. 🚫는 막힌 말이에요.</div><div style="max-height:46vh;overflow:auto;text-align:left;font-size:16px;margin:6px 0">'+(a.length?a.map(e=>'<div style="padding:4px 2px;border-bottom:1px solid #eee">'+(e.x?'🚫 ':'')+'<b>'+esc(e.w)+'</b> <small style="opacity:.55">'+f(e.t)+'</small></div>').join(''):'<div style="text-align:center;opacity:.6;padding:14px">아직 기록이 없어요</div>')+'</div>';
-  h+=(clr?'<div class="row"><b>기록을 모두 지울까요?</b><div class="chips"><button class="chip" data-ga="wwclr-yes">지우기</button><button class="chip" data-ga="wwclr-no">취소</button></div></div>':'<div class="row"><button class="chip" data-ga="wwclr">기록 지우기</button></div>')+'<button class="go" data-ga="wwback">뒤로</button>';
+function showWwLog(){
+  const all=wwList(), a=all.slice().reverse(), bad=all.filter(e=>e.x).length, esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])), f=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+  let h='<h2>🔎 입력 기록</h2><div class="sub">"누가 이길까?" 나만의 대결에서 쓴 말이에요.'+(bad?' <b style="color:#c62828">⚠️ 주의 '+bad+'건</b>':' 주의할 말은 없어요 👍')+'</div><div style="max-height:40vh;overflow:auto;text-align:left;font-size:16px;margin:6px 0">'
+   +(a.length?a.map(e=>e.x?'<div style="padding:5px 8px;margin:3px 0;background:#ffe1e1;border-left:5px solid #e5484d;border-radius:8px">⚠️ <b style="color:#b3261e">'+esc(e.w)+'</b> <small style="opacity:.6">'+f(e.t)+' · 주의</small></div>':'<div style="padding:4px 8px;border-bottom:1px solid #eee">'+esc(e.w)+' <small style="opacity:.55">'+f(e.t)+'</small></div>').join(''):'<div style="text-align:center;opacity:.6;padding:14px">아직 기록이 없어요</div>')+'</div>';
+  h+='<div class="row">'+(bad?'<button class="chip" data-ga="wwclr-bad" style="background:#ffe1e1">⚠️ 주의 기록만 지우기</button>':'')+(a.length?'<button class="chip" data-ga="wwclr-yes">🗑️ 확인했어요 · 모두 지우기</button>':'')+'</div><button class="go" data-ga="wwback">뒤로</button>';
   open(h,'parent');
 }
 function back(){ tickLast=Date.now(); if(timeLeft()<=0) showLock(); else close(); tick(true); }
@@ -94,11 +96,10 @@ ov.addEventListener('click',e=>{
   if(t.dataset.gl!==undefined){ if(mode==='parent'){ setSess(+t.dataset.gl); tickLast=Date.now(); if(lockPick){ lockPick=false; back(); } else showParent(); tick(true); } return; }
   const a=t.dataset.ga;
   if(a==='parent') parentFlow();
-  else if(a==='wwlog'){ showWwLog(false); }
+  else if(a==='wwlog'){ showWwLog(); }
   else if(a==='wwback'){ showParent(); }
-  else if(a==='wwclr'){ showWwLog(true); }
-  else if(a==='wwclr-no'){ showWwLog(false); }
-  else if(a==='wwclr-yes'){ try{ localStorage.removeItem('chess.ww.log'); }catch(e){} showWwLog(false); }
+  else if(a==='wwclr-bad'){ try{ localStorage.setItem('chess.ww.log',JSON.stringify(wwList().filter(e=>!e.x))); }catch(e){} showWwLog(); }
+  else if(a==='wwclr-yes'){ try{ localStorage.removeItem('chess.ww.log'); }catch(e){} showWwLog(); }
   else if(a==='score'){ resetAsk=true; showParent(); }
   else if(a==='score-no'){ resetAsk=false; showParent(); }
   else if(a==='score-yes'){ LS.set('score.chess',null); LS.set('score.algakki',null); LS.set('score.mult',null); LS.set('score.connect4',null); LS.set('score.spot',null); LS.set('score.uno',null); LS.set('score.memory',null); LS.set('mult.hwdone',null); LS.set('mult.wkdone',null); resetAsk=false; if(opts.onReset) opts.onReset(); showParent(); }
