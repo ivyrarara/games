@@ -262,7 +262,7 @@ function meter(){
 function renderSC(){const e=$('#sc');if(!e||!HOLES)return;const sum=a=>{let t=0,p=0;HOLES.forEach((h,k)=>{if(a[k]!==undefined){t+=a[k];p+=h.par;}});return a.length?(t-p===0?'E':(t-p>0?'+':'')+(t-p)):'-'};
  e.innerHTML='<table><tr><th>홀</th><th>Par</th><th>나</th><th>컴</th></tr>'+HOLES.map((h,k)=>`<tr${k===hi?' class="cu"':''}><td>${k+1}</td><td>${h.par}</td><td class="m">${total[k]??''}</td><td class="c">${cpu[k]??''}</td></tr>`).join('')+`<tr class="t"><td>계</td><td>${HOLES.reduce((a,h)=>a+h.par,0)}</td><td class="m">${sum(total)}</td><td class="c">${sum(cpu)}</td></tr></table>`;e.style.display=mode==='play'?'block':'none';}
 function showInfo(){renderSC();const c=cupPos(),d=dist(B,c);const wnd=hole.wind?`💨 ${hole.wind>0?'→':'←'}${Math.abs(hole.wind)}`:'💨 없음';
- $('#info').innerHTML=`${cur==='cpu'?'컴퓨터 · ':''}⛳ ${hi+1}/9 · Par ${hole.par} · 타수 ${strokes} · <b style="font-size:1.3em;color:#d62828">남은 거리 ${Math.round(d)}m</b> · ${wnd}`;
+ const wv=hole.wind||0,wn=Math.abs(wv);$('#info').innerHTML=wn?`<span style="font-size:.85em;opacity:.7">바람</span> <b style="font-size:2em;color:#1f5fd8;letter-spacing:.05em">${(wv>0?'▶':'◀').repeat(Math.min(5,Math.ceil(wn)))}</b> <b style="font-size:2em;color:#1f5fd8">${wn}</b>`:`<span style="font-size:.85em;opacity:.7">바람</span> <b style="font-size:1.3em;color:#5b6b7f">없음</b>`;
  document.querySelectorAll('#clubs .b').forEach((b,i)=>{b.classList.toggle('sel',i===club);b.classList.remove('hl');});
  $('#sw').textContent=phase==='aim'?'⛳ 스윙!':phase==='power'?'🔥 파워!':phase==='acc'?'🎯 정확히!':'…';
  $('#sw').classList.toggle('go',phase==='power'||phase==='acc');
