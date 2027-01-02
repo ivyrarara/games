@@ -379,7 +379,9 @@ function blobArt(name){ const h=hash(name),hue=h%360,ear=h>>3&1,horn=h>>4&1,tail
 function emojiArt(e){ return '<text x="100" y="78" font-size="78" text-anchor="middle">'+e+'</text>'; }
 const BAD=['사타구니','찌찌','엉덩이','궁둥이','엉뚱이','고추','꼬추','자지','보지','잠지','불알','성기','음경','음순','젖꼭지','젖가슴','유두','똥꼬','똥','방귀','오줌','쉬야','응가','섹스','성관계','야동','씨발','시발','병신','개새','좆','엉덩','알몸','벌거벗','나체','누드','노출','가슴','팬티','속옷','브라','변태','야한','포르노','🍆','🍑','💩','🔞'];
 const BAD_EN=['naked','nude','nudes','nudity','nsfw','sex','sexy','porn','porno','penis','vagina','pussy','butt','butts','ass','asses','asshole','bum','booty','boob','boobs','breast','breasts','nipple','nipples','dick','cock','balls','testicle','testicles','crotch','groin','underwear','panties','bra','thong','poop','poo','pee','fart','turd','shit','fuck','fucking','bitch','damn','crap','strip','stripper','topless','horny','hentai','xxx','rape','kill'];
+const OKP=/naked[\s-]*mole[\s-]*rats?/g;   /* 예외: 진짜 동물 이름 */
 const isBad=t=>{
+  t=String(t).toLowerCase().replace(OKP,' ');
   const raw=String(t).toLowerCase(), n=norm(t).replace(/[^\p{L}\p{N}\p{Extended_Pictographic}]/gu,'');
   if(BAD.some(w=>n.includes(w))) return true;
   const toks=raw.replace(/[0@3$415]/g,m=>({'0':'o','@':'a','3':'e','$':'s','4':'a','1':'i','5':'s'}[m])).split(/[^a-z]+/).filter(Boolean);
@@ -411,7 +413,7 @@ function myMatch(ta,tb){
 function showMy(pre){
   pre=pre||['',''];
   open('<button class="qx" data-a="close">✕</button><h1 style="font-size:24px">⚔️ 나만의 대결</h1><p class="sub2" style="margin:0">빈칸을 눌러 동물 이름을 써요. 상상 속 동물도 좋아요! (🐉 같은 이모지도 돼요)</p>'
-   +'<div class="cv"><div class="slot"><input id="in0" placeholder="빈칸" autocomplete="off" maxlength="12"></div><div class="x">VS</div><div class="slot"><input id="in1" placeholder="빈칸" autocomplete="off" maxlength="12"></div></div>'
+   +'<div class="cv"><div class="slot"><input id="in0" placeholder="빈칸" autocomplete="off" maxlength="30"></div><div class="x">VS</div><div class="slot"><input id="in1" placeholder="빈칸" autocomplete="off" maxlength="30"></div></div>'
    +'<div class="chips" id="chips"></div><div id="badmsg" style="min-height:20px;color:#c62828;font-size:15px;text-align:center"></div><button class="go" id="myGo" data-a="mygo" style="opacity:.4">⚔️ 대결!</button><button class="go" data-a="surp" style="background:#fff;color:#2a2a33;box-shadow:0 5px 0 #dccfae;font-size:20px;min-height:52px;line-height:52px">🎁 Surprise me!</button>');
   const ins=[$('in0'),$('in1')]; let cur=0;
   const upd=()=>{ const t=ins[cur].value.trim(), n=norm(t), ch=$('chips');
