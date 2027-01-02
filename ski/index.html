@@ -96,7 +96,7 @@ let DAN=LS.get('dan',3);
 const QG=[];for(let i=0;i<10;i++)QG.push(70+i*58);
 let S=null,mode='menu',LI=0,attempts=0,fx=[];
 function newRun(i){const L=LESSONS[i];S={L,z:0,x:0,th:0,v:1.5,t:0,fall:0,nets:0,falls:0,miss:0,hard:0,air:0,aT:1,airH:0,spin:0,grab:0,pts:0,coins:0,tricks:0,cg:{},phit:{},onNet:0,gi:0,done:0,msg:'',msgT:0,pz:0,bob:0,over:0};if(L.quiz)qInit();}
-function qInit(){let d;do{d=2+Math.random()*8|0;}while(d===DAN);DAN=d;S.dan=d;S.rz=6;S.rx=-7;S.qi=0;S.ok=0;S.bad=0;S.sur=0;S.rdone=0;S.qs=QG.map((z,i)=>{const a=d*(i+1),c=[a+1,a-1,a+2,a-2,a+d,a-d].filter(v=>v>0&&v!==a),w=c[Math.random()*c.length|0];return{z,a,w,c:Math.random()<.5?-1:1,got:0};});}
+function qInit(){let d;do{d=2+Math.random()*8|0;}while(d===DAN);DAN=d;S.dan=d;S.rz=2;S.D=-10;S.rx=-7;S.qi=0;S.ok=0;S.bad=0;S.sur=0;S.rdone=0;S.qs=QG.map((z,i)=>{const a=d*(i+1),c=[a+1,a-1,a+2,a-2,a+d,a-d].filter(v=>v>0&&v!==a),w=c[Math.random()*c.length|0];return{z,a,w,c:Math.random()<.5?-1:1,got:0};});}
 const kk=.0042;
 /* 힌트: 한 번에 하나만 */
 const pplX=(p,s)=>s.L.c(p.z)+p.x+(p.snow?0:p.amp*Math.sin(s.t*1.1+p.ph));
@@ -134,8 +134,8 @@ LESSONS.forEach((l,i)=>l.id=i);
 /* ---------- 물리 ---------- */
 const VR=11.5;
 function qStep(dt){const s=S,L=s.L;
- while(s.qi<s.qs.length&&s.z>=s.qs[s.qi].z){const q=s.qs[s.qi++],side=s.x<0?-1:1;if(side===q.c){s.ok++;q.got=1;s.msg='정답! ⭕ '+q.a;}else{s.bad++;q.got=-1;s.sur+=24;s.msg='앗! 정답은 '+q.a+' ❌ 컴퓨터가 앞서가요!';}s.msgT=1.6;}
- if(!s.rdone){const mv=Math.min(s.sur,70*dt);s.sur-=mv;s.rz+=VR*dt+mv;
+ while(s.qi<s.qs.length&&s.z>=s.qs[s.qi].z){const q=s.qs[s.qi++],side=s.x<0?-1:1;if(side===q.c){s.ok++;s.D=Math.max(-14,s.D-3);q.got=1;s.msg='정답! ⭕ '+q.a;}else{s.bad++;s.D+=14;q.got=-1;s.msg='앗! 정답은 '+q.a+' ❌ 🤖 슝~ 앞서가요!';}s.msgT=1.6;}
+ if(!s.rdone){s.rz+=Math.max(0,s.v+Math.max(-10,Math.min(35,(s.z+s.D-s.rz)*2)))*dt;
   const g=s.qs.find(q=>q.z>s.rz-2);s.rx+=((g?g.c*7:0)-s.rx)*Math.min(1,dt*2);
   if(s.rz>=L.len&&!s.done){s.rdone=1;s.done=-1;end(false);}}}
 function step(dt){
