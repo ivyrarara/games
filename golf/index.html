@@ -259,7 +259,8 @@ function showInfo(){const c=cupPos(),d=dist(B,c);const wnd=hole.wind?`💨 ${hol
  $('#info').innerHTML=`${cur==='cpu'?'컴퓨터 · ':''}⛳ ${hi+1}/9 · Par ${hole.par} · 타수 ${strokes} · <b style="font-size:1.3em;color:#d62828">남은 거리 ${Math.round(d)}m</b> · ${wnd}`;
  document.querySelectorAll('#clubs .b').forEach((b,i)=>{b.classList.toggle('sel',i===club);b.classList.remove('hl');});
  $('#sw').textContent=phase==='aim'?'⛳ 스윙!':phase==='power'?'🔥 파워!':phase==='acc'?'🎯 정확히!':'…';
- $('#sw').classList.toggle('go',phase==='power'||phase==='acc');}
+ $('#sw').classList.toggle('go',phase==='power'||phase==='acc');
+ $('#sw').style.visibility=(club<0&&(phase==='aim'||phase==='tee'))?'hidden':'visible';}
 function say(m,ms){const e=$('#msg');if(!m){e.style.display='none';return;}e.textContent=m;e.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>e.style.display='none',ms||2600);}
 const ov=$('#ov'),card=$('#card');
 const show=h=>{card.innerHTML=h;ov.style.display='flex';},hide=()=>{ov.style.display='none';};
