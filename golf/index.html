@@ -171,7 +171,7 @@ function camTarget(){const h=hole,c=cupPos();
  return{x:tx,y:ty,s};}
 const SX=x=>W/2+(x-cam.x)*cam.s,SY=y=>H*.42-(y-cam.y)*cam.s;
 function ell(x,y,rx,ry,col){cx.fillStyle=col;cx.beginPath();cx.ellipse(SX(x),SY(y),rx*cam.s,ry*cam.s,0,0,7);cx.fill();}
-const VX={};function vx(k,t){if(VX[k]===undefined)VX[k]=t;VX[k]+=(t-VX[k])*.12;return VX[k];}
+let pill=null;const VX={};function vx(k,t){if(VX[k]===undefined)VX[k]=t;VX[k]+=(t-VX[k])*.12;return VX[k];}
 function render(){
  const t=camTarget();cam.x+=(t.x-cam.x)*.12;cam.y+=(t.y-cam.y)*.12;cam.s+=(t.s-cam.s)*.12;
  const h=hole;
@@ -206,7 +206,7 @@ function render(){
   cx.closePath();cx.fill();}
  // 공~홀컵 거리선
  if(mode==='play'&&phase!=='end'){const dd=Math.round(dist(B,g)),mx=(SX(B.x)+SX(g.x))/2,my=(SY(B.y)+SY(g.y))/2;cx.strokeStyle='rgba(255,230,90,.95)';cx.lineWidth=2;cx.setLineDash([]);cx.beginPath();cx.moveTo(SX(B.x),SY(B.y));cx.lineTo(SX(g.x),SY(g.y));cx.stroke();
-  const t=dd+'m';cx.font='bold 14px sans-serif';const tw=cx.measureText(t).width+14;cx.fillStyle='rgba(20,33,61,.85)';cx.beginPath();cx.roundRect(mx-tw/2,my-11,tw,22,8);cx.fill();cx.fillStyle='#ffe65a';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,mx,my+1);cx.textBaseline='alphabetic';}
+  pill={t:dd+'m',x:mx,y:my};}else pill=null;
  // 조준선
  if(phase!=='fly'&&phase!=='end'){if(club>=0){const C=CLUBS[club],len=C.k==='pt'?C.max:C.max*({rough:.75,sand:.45}[B.lie]||1);
   const ex=B.x+Math.sin(aim)*len,ey=B.y+Math.cos(aim)*len;
@@ -229,6 +229,8 @@ function render(){
    if(tee){const x=SX(ob.x),y=SY(ob.y),h=1.9*cam.s*.8,w=Math.max(2.5,.4*cam.s);cx.fillStyle='#e6b04a';cx.fillRect(x-w/2,y-h,w,h);cx.fillRect(x-w*1.7,y-h,w*3.4,Math.max(1.5,h*.16));}
    cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(ob.x),SY(ob.y)-hh*cam.s*.8,rr,0,7);cx.fill();cx.stroke();}
   golfer(vx(oc,(!o.done&&o.strokes===0&&ob.lie==='tee')?ob.x+46:ob.x),ob.y,0,{cpu:oc==='cpu',ph:'idle',cheer:oc==='me'?cheer:cheerCp});}}
+ // 남은 거리 표시 (선수 위에 그려서 안 가려지게)
+ if(pill){const t=pill.t;cx.font='bold 14px sans-serif';const tw=cx.measureText(t).width+14;cx.fillStyle='rgba(20,33,61,.9)';cx.beginPath();cx.roundRect(pill.x-tw/2,pill.y-11,tw,22,8);cx.fill();cx.fillStyle='#ffe65a';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,pill.x,pill.y+1);cx.textBaseline='alphabetic';}
  // 바람 화살표 + 미터
  meter();}
 function golfer(bx,by,hgt,o){o=o||{};const isC=!!o.cpu,chr=o.cheer===undefined?-1:o.cheer,ph=o.ph===undefined?phase:o.ph;
