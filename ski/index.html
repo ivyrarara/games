@@ -134,7 +134,7 @@ LESSONS.forEach((l,i)=>l.id=i);
 /* ---------- 물리 ---------- */
 const VR=11.5;
 function qStep(dt){const s=S,L=s.L;
- while(s.qi<s.qs.length&&s.z>=s.qs[s.qi].z){const q=s.qs[s.qi++],side=s.x<0?-1:1;if(side===q.c){s.ok++;s.D=Math.max(-14,s.D-3);q.got=1;s.msg='정답! ⭕ '+q.a;}else{s.bad++;s.D+=14;q.got=-1;s.msg='앗! 정답은 '+q.a+' ❌ 🤖 슝~ 앞서가요!';}s.msgT=1.6;}
+ while(s.qi<s.qs.length&&s.z>=s.qs[s.qi].z){const q=s.qs[s.qi++],side=s.x<0?-1:1;if(side===q.c){s.ok++;s.D=Math.max(-14,s.D-3);q.got=1;s.msg='정답! ⭕ '+q.a;}else{s.bad++;s.D+=14;q.got=-1;s.msg='정답은 '+q.a+' ❌';}s.msgT=1.6;}
  if(!s.rdone){s.rz+=Math.max(0,s.v+Math.max(-10,Math.min(35,(s.z+s.D-s.rz)*2)))*dt;
   const g=s.qs.find(q=>q.z>s.rz-2);s.rx+=((g?g.c*7:0)-s.rx)*Math.min(1,dt*2);
   if(s.rz>=L.len&&!s.done){s.rdone=1;s.done=-1;end(false);}}}
