@@ -88,7 +88,7 @@ const STAR='<polygon points="0,-6.4 1.9,-2 6.4,-1.8 2.9,1.1 4,5.6 0,3.1 -4,5.6 -
 const mcard=(x,y,r,sc,face)=>T(x,y,r,sc,`<rect x="-9.5" y="-13.5" width="19" height="27" rx="3.4" fill="#fff" stroke="${NV}" stroke-width="1.3"/><rect x="-7.3" y="-11.3" width="14.6" height="22.6" rx="2.2" fill="${face?'#e9ddfa':NV}"/>${face?MONS(face):STAR}`);
 const wt=(k,x,y,r,sc,fl)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${fl?-sc:sc} ${sc}) translate(-100 -50)">${WW_ART[k]}</g>`;
 /* 게임 하나 = 스티커 하나. lx/ly: 가로 화면 위치, px/py: 세로 화면 위치 */
-const G=[
+const G0=[
  {d:()=>piece('pawn',17,74,-8,1.15,NV,'#fff')+piece('rook',82,34,8,1.15,NV,'#fff'),h:'chess/',   t:'Chess',        k:'circle', c1:C.pink,  tc:'#fff',  fs:.27, r:-6, tr:-8, lx:'90.6%',ly:'20.5%',ls:'43.6vmin',px:'81.8%',py:'56.1%',ps:'45vmin',z:2},
  {d:()=>stone(22,66,11,0)+stone(80,70,10,1),h:'algakki/', t:'알까기',        k:'scallop',c1:C.green, tc:'#fff',  fs:.27, r:4,  tr:6,  han:1,lx:'53.5%',ly:'14.2%',ls:'30vmin',px:'10.9%',py:'71.9%',ps:'32vmin',z:3},
  {d:()=>piece('times',22,30,0,1.05,C.orange,'#fff')+piece('plus',80,70,0,1.05,C.green,'#fff'),h:'multiply/',t:'곱셈<br>몬스터', k:'flower', c1:C.lav,   c2:C.blue,tc:'#fff',fs:.17,r:-3,tr:-6,han:1,lx:'9.5%',ly:'20.1%',ls:'43.6vmin',px:'81.1%',py:'9.1%',ps:'45vmin',z:2},
@@ -105,6 +105,8 @@ const G=[
  {d:()=>`<rect x="49" y="10" width="3.4" height="58" rx="1.7" fill="#fff"/><path d="M52 10 L74 20 L52 30Z" fill="#e8372c"/><ellipse cx="50" cy="72" rx="26" ry="8" fill="#2f9a47"/><circle cx="72" cy="66" r="6.5" fill="#fff"/><circle cx="70" cy="64.5" r="1" fill="#bbb"/><circle cx="74" cy="66" r="1" fill="#bbb"/>`,h:'golf/',t:'Golf',k:'flower',c1:'#7fd36a',c2:'#fff',tc:NV,fs:.2,r:4,tr:-5,lx:'50%',ly:'50%',ls:'30vmin',px:'50%',py:'50%',ps:'30vmin',z:3},
  {d:()=>`<g transform="translate(14 12)"><rect x="6" y="28" width="62" height="16" rx="6" fill="#e8372c"/><rect x="26" y="14" width="26" height="16" rx="5" fill="#e8372c"/><rect x="31" y="18" width="14" height="9" rx="2" fill="#bfe6ff"/><circle cx="18" cy="50" r="13" fill="#222"/><circle cx="18" cy="50" r="6" fill="#ccc"/><circle cx="58" cy="50" r="13" fill="#222"/><circle cx="58" cy="50" r="6" fill="#ccc"/></g>`,h:'truck/',t:'Monster<br>Truck',k:'star',c1:'#ffb703',c2:NV,tc:'#fff',fs:.17,r:-4,tr:-5,lx:'50%',ly:'50%',ls:'30vmin',px:'50%',py:'50%',ps:'30vmin',z:3}
 ];
+const HIDE=['robot/','truck/','algakki/'];   /* 잠시 숨김 (파일은 그대로) */
+const G=G0.filter(g=>!HIDE.includes(g.h));
 /* 장식 (눌러도 아무 일 없음) */
 const F=[
  {k:'flower',c1:C.yellow,c2:C.blue,  n:8, lx:'22%',ly:'52%',ls:'11vmin',r:12, z:1,px:'67%',py:'20%',ps:'12vmin'},
