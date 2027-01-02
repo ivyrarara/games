@@ -219,7 +219,7 @@ function render(){
  golfer(vx(cur,anim?anim.r.from.x:B.x),anim?anim.r.from.y:B.y,hgt,{cpu:cur==='cpu',cheer:cur==='me'?cheer:cheerCp});
  // 상대 선수
  {const oc=cur==='me'?'cpu':'me',o=ST[oc];if(o&&o.B){const ob=o.B;
-  if(!o.done){const tee=o.strokes===0&&ob.lie==='tee',hh=tee?1.9+rr/(cam.s*.8):0;
+  if(!o.done&&!(o.strokes===0&&ob.lie==='tee')){const tee=false,hh=tee?1.9+rr/(cam.s*.8):0;
    if(tee){const x=SX(ob.x),y=SY(ob.y),h=1.9*cam.s*.8,w=Math.max(2.5,.4*cam.s);cx.fillStyle='#e6b04a';cx.fillRect(x-w/2,y-h,w,h);cx.fillRect(x-w*1.7,y-h,w*3.4,Math.max(1.5,h*.16));}
    cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(ob.x),SY(ob.y)-hh*cam.s*.8,rr,0,7);cx.fill();cx.stroke();}
   golfer(vx(oc,(!o.done&&o.strokes===0&&ob.lie==='tee')?ob.x+26:ob.x),ob.y,0,{cpu:oc==='cpu',ph:'idle',cheer:oc==='me'?cheer:cheerCp});}}
