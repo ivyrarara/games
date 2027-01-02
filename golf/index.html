@@ -197,7 +197,13 @@ function render(){
  // 컵 + 깃발
  cx.fillStyle='#222';cx.beginPath();cx.arc(SX(g.x),SY(g.y),Math.max(3,.55*cam.s),0,7);cx.fill();
  cx.strokeStyle='#fff';cx.lineWidth=Math.max(1.5,.12*cam.s);cx.beginPath();cx.moveTo(SX(g.x),SY(g.y));cx.lineTo(SX(g.x),SY(g.y)-9*cam.s);cx.stroke();
- cx.fillStyle='#e8372c';cx.beginPath();cx.moveTo(SX(g.x),SY(g.y)-9*cam.s);cx.lineTo(SX(g.x)+4.5*cam.s,SY(g.y)-7.5*cam.s);cx.lineTo(SX(g.x),SY(g.y)-6*cam.s);cx.fill();
+ {const wv=hole.wind||0,wn=Math.abs(wv),dir=wv>=0?1:-1,tt=performance.now()/1000,px=SX(g.x),py=SY(g.y)-9*cam.s,k=cam.s,len=(wn?2.2+1.4*Math.min(wn,3):1.2)*k,hh=3*k,amp=(wn?.5+.35*Math.min(wn,3):.25)*k,N=7;
+  cx.fillStyle='#e8372c';cx.beginPath();
+  if(wn){const pt=(t,h)=>[px+dir*len*t,py+h*t*0+ (h) *(1-t*.45)*1+Math.sin(tt*(5+wn*2)-t*5)*amp*t];
+   for(let n=0;n<=N;n++){const t=n/N,q=pt(t,0);n?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]);}
+   for(let n=N;n>=0;n--){const t=n/N,q=pt(t,hh);cx.lineTo(q[0],q[1]);}}
+  else{const sw=Math.sin(tt*1.5)*.3*k;cx.moveTo(px,py);cx.lineTo(px+sw+.9*k,py+hh*.5);cx.lineTo(px+sw*1.4+.2*k,py+hh*1.25);cx.lineTo(px,py+hh*.9);}
+  cx.closePath();cx.fill();}
  // 공~홀컵 거리선
  if(mode==='play'&&phase!=='end'){const dd=Math.round(dist(B,g)),mx=(SX(B.x)+SX(g.x))/2,my=(SY(B.y)+SY(g.y))/2;cx.strokeStyle='rgba(255,230,90,.95)';cx.lineWidth=2;cx.setLineDash([]);cx.beginPath();cx.moveTo(SX(B.x),SY(B.y));cx.lineTo(SX(g.x),SY(g.y));cx.stroke();
   const t=dd+'m';cx.font='bold 14px sans-serif';const tw=cx.measureText(t).width+14;cx.fillStyle='rgba(20,33,61,.85)';cx.beginPath();cx.roundRect(mx-tw/2,my-11,tw,22,8);cx.fill();cx.fillStyle='#ffe65a';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,mx,my+1);cx.textBaseline='alphabetic';}
