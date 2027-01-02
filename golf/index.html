@@ -23,7 +23,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .b.hl:not(.sel){animation:pl .7s infinite alternate}
 @keyframes pl{from{box-shadow:0 6px 0 #9db8cc,0 0 0 0 #ff7a00}to{box-shadow:0 6px 0 #9db8cc,0 0 0 10px rgba(255,122,0,.55)}}
 #sw{min-width:clamp(110px,24vmin,180px);height:clamp(72px,15vmin,112px);background:#ff7a00;color:#fff;box-shadow:0 6px 0 #b45300;font-size:clamp(20px,3.8vmin,30px)}
-@media (max-aspect-ratio:1/1){#ctl{gap:6px;padding:0 6px max(14px,env(safe-area-inset-bottom))}#clubs{gap:5px}#clubs .b{min-width:0;width:clamp(46px,13.4vw,64px);height:64px;border-radius:16px;font-size:11px;padding:0}#clubs .b i{font-size:22px}#sw{min-width:0;width:clamp(70px,19vw,100px);height:72px;font-size:16px;padding:0}}
+@media (max-aspect-ratio:1/1){#ctl{gap:6px;padding:0 6px max(14px,env(safe-area-inset-bottom))}#clubs{gap:5px}#clubs .b{min-width:0;width:clamp(46px,13.4vw,64px);height:64px;border-radius:16px;font-size:11px;padding:0}#clubs .b i{font-size:20px}#clubs .b small{font-size:9px}#sw{min-width:0;width:clamp(70px,19vw,100px);height:72px;font-size:16px;padding:0}}
 #sw.go{background:#e8372c;box-shadow:0 6px 0 #9c2018}
 #ov{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(20,33,61,.45);padding:14px}
 .card{background:#fff;border-radius:28px;padding:20px 24px;max-width:min(94vw,640px);max-height:92vh;overflow:auto;text-align:center;box-shadow:0 8px 0 #9db8cc}
@@ -67,7 +67,7 @@ const HOLES=[
  {L:360,par:5,bend:-16,w:30,wind:-3,hz:[{t:'w',f:.84,dx:0,rx:20,ry:7},{t:'s',f:.5,dx:8,rx:6,ry:7},{t:'s',f:.97,dx:12,rx:6,ry:5}]}];
 const cxl=(h,y)=>h.bend*Math.sin(Math.PI*Math.max(0,Math.min(1,y/h.L)));
 const GR=14; // 그린 반지름
-const CLUBS=[{k:'dr',n:'드라이버',ico:'🏌️',max:210,roll:.1,dev:14,hi:.18},{k:'wd',n:'우드',ico:'🌳',max:160,roll:.09,dev:12,hi:.22},{k:'ir',n:'7번 아이언',ico:'⛳',max:120,roll:.07,dev:10,hi:.3},{k:'wg',n:'웨지',ico:'🪃',max:65,roll:.02,dev:8,hi:.5},{k:'pt',n:'퍼터',ico:'🟢',max:30,roll:0,dev:5,hi:0}];
+const CLUBS=[{k:'dr',n:'드라이버',r:'165m~',ico:'🏌️',max:210,roll:.1,dev:14,hi:.18},{k:'wd',n:'우드',r:'120~165m',ico:'🌳',max:160,roll:.09,dev:12,hi:.22},{k:'ir',n:'7번 아이언',r:'65~120m',ico:'⛳',max:120,roll:.07,dev:10,hi:.3},{k:'wg',n:'웨지',r:'~65m',ico:'🪃',max:65,roll:.02,dev:8,hi:.5},{k:'pt',n:'퍼터',r:'그린',ico:'🟢',max:30,roll:0,dev:5,hi:0}];
 let qok=0,qn=0,pickOk=null;
 let hole,hi=0,B,strokes,total=[],club=0,aim=0,phase='aim',pw=0,ac=0,tm=0,anim=null,flash='',LOCKED=false,pen=0;
 function lieAt(x,y){const h=hole;
@@ -200,7 +200,7 @@ function showInfo(){const c=cupPos(),d=dist(B,c);const wnd=hole.wind?`💨 ${hol
 function say(m,ms){const e=$('#msg');if(!m){e.style.display='none';return;}e.textContent=m;e.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>e.style.display='none',ms||2600);}
 const ov=$('#ov'),card=$('#card');
 const show=h=>{card.innerHTML=h;ov.style.display='flex';},hide=()=>{ov.style.display='none';};
-function build(){const cl=$('#clubs');cl.innerHTML='';CLUBS.forEach((c,i)=>{const b=document.createElement('button');b.className='b';b.innerHTML=`<i>${c.ico}</i>${c.n}`;b.onclick=()=>{if(phase!=='aim')return;club=i;showInfo();};cl.appendChild(b);});}
+function build(){const cl=$('#clubs');cl.innerHTML='';CLUBS.forEach((c,i)=>{const b=document.createElement('button');b.className='b';b.innerHTML=`<i>${c.ico}</i>${c.n}<small>${c.r}</small>`;b.onclick=()=>{if(phase!=='aim')return;club=i;showInfo();};cl.appendChild(b);});}
 function intro(){total=[];qok=0;qn=0;$('#ctl').style.display='none';
  const best=LS.get('best',null);
  show(`<h2>⛳ 골프 교실</h2><p>9홀을 돌아요. 타수가 적을수록 좋아요!</p><p>• 화면을 눌러서 <b>공이 갈 방향</b>을 정해요</p><p>• <b>남은 거리</b>를 보고 알맞은 채(드라이버·우드·7번 아이언·웨지·퍼터)를 골라요</p><p>• 모래(벙커)에서는 공이 많이 안 가요. 물에 빠지면 벌타 +1</p><p>• 스윙은 천천히, 같은 리듬으로 두 번 눌러요 (파워 → 방향)</p>${best?`<p>🏆 최고 기록: ${best>0?'+':''}${best}</p>`:''}<button class="btn" id="go">시작!</button>`);
