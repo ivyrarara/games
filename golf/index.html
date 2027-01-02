@@ -185,7 +185,7 @@ function render(){
  // 카트 길
  cx.strokeStyle='#b9b5ad';cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=Math.max(3,3*cam.s);cx.beginPath();for(let y=-8;y<=h.L+10;y+=10){const x=cxl(h,y)-(h.w/2+7);y===-8?cx.moveTo(SX(x),SY(y)):cx.lineTo(SX(x),SY(y));}cx.stroke();
  // 티박스
- cx.fillStyle='#7fcf6a';cx.fillRect(SX(-8),SY(10),16*cam.s,16*cam.s);
+ ell(2.5,2,11,9,'#8fe06a');ell(2.5,2,10,8,'#a8f27e');
  // 그린
  const g=cupPos();ell(g.x,g.y,GR+2,GR+2,'#8fe06a');ell(g.x,g.y,GR,GR,'#a8f27e');
  // 해저드
