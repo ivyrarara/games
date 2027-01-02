@@ -10,6 +10,7 @@
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#8ec9f0;color:#14213d;font-family:"Jua","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #home{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:6;background:#fff;border-radius:14px;padding:8px 14px;font-size:20px;text-decoration:none;color:#14213d;box-shadow:0 3px 0 #9db8cc}
+#hint.q{font-size:clamp(22px,4.6vmin,42px);max-width:86vw;padding:8px 22px}
 #hint{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:5;max-width:56vw;background:#fff;border-radius:18px;padding:10px 18px;font-size:clamp(16px,2.6vmin,24px);text-align:center;box-shadow:0 4px 0 #9db8cc;display:none}
 #hud{position:fixed;left:max(10px,env(safe-area-inset-left));top:62px;z-index:5;font-size:16px;background:rgba(255,255,255,.75);border-radius:12px;padding:5px 10px;display:none}
 #timeBox{position:fixed;right:10px;top:8px;z-index:8;background:rgba(0,0,0,.4);color:#fff;border-radius:12px;padding:5px 10px;font-size:15px;pointer-events:none;display:none}
@@ -72,7 +73,10 @@ const LESSONS=[
  goal:'넘어지지 않고 빨리 내려가기'},
 {lv:'Pro',n:'종합 코스',ico:'🎓',len:560,grade:.7,hw:11,c:c5,gates:gatesL5,signs:1,bumps:[[200,250],[400,440]],jumps:[110,330,500],
  tips:['지금까지 배운 걸 다 써요.','커브 앞 브레이크, 혹에서는 일어서기, 점프는 공중에서 웅크리기!','평평한 곳에서는 웅크려도 좋아요.'],
- goal:'깃발·그물·혹 모두 조심하기'}];
+ goal:'깃발·그물·혹 모두 조심하기'},
+{lv:'Quiz',n:'구구단 레이스',ico:'✖️',len:700,grade:.5,hw:14,c:z=>0,quiz:1,
+ tips:['위에 나오는 구구단 순서대로 숫자 문이 두 개씩 나와요.','정답 숫자가 있는 길로 지나가요. 🏂 웅크리면 빨라져요!','틀리면 컴퓨터 선수 🤖가 앞서가요!'],
+ goal:'정답 길로 가서 컴퓨터 선수보다 먼저 도착하기'}];
 const board=()=>LS.get('board',0),isB=board,bt=(a,b)=>isB()?b:a;
 function LSN(l,i){return (isB()&&i===0)?Object.assign({},l,{n:'옆으로 서기',ico:'🏂',tips:['보드를 옆으로 돌려 비탈을 가로지르면 속도가 줄어요.','무릎을 살짝 굽히고 눈은 앞을 봐요.','벌린 만큼이 아니라 옆으로 돌린 만큼 줄어요. 너무 일찍 하면 멈춰서 안 내려가요.']}):l;}
 let lastAg=false;function setBtnLabel(air){const b=document.getElementById('bP');if(b)b.innerHTML=air?'<i>🤙</i>그랩':isB()?'<i>🏂</i>옆으로 서기':'<i>🔺</i>A자 브레이크';lastAg=!!air;}
@@ -88,8 +92,11 @@ const inBump=(L,z)=>L.bumps&&L.bumps.some(b=>z>=b[0]&&z<=b[1]);
 const nextBump=(L,z)=>L.bumps&&L.bumps.find(b=>b[1]>z);
 /* ---------- 상태 ---------- */
 const K={l:0,r:0,tuck:0,plow:0};
+let DAN=LS.get('dan',3);
+const QG=[];for(let i=0;i<10;i++)QG.push(70+i*58);
 let S=null,mode='menu',LI=0,attempts=0,fx=[];
-function newRun(i){const L=LESSONS[i];S={L,z:0,x:0,th:0,v:1.5,t:0,fall:0,nets:0,falls:0,miss:0,hard:0,air:0,aT:1,airH:0,spin:0,grab:0,pts:0,coins:0,tricks:0,cg:{},phit:{},onNet:0,gi:0,done:0,msg:'',msgT:0,pz:0,bob:0,over:0};}
+function newRun(i){const L=LESSONS[i];S={L,z:0,x:0,th:0,v:1.5,t:0,fall:0,nets:0,falls:0,miss:0,hard:0,air:0,aT:1,airH:0,spin:0,grab:0,pts:0,coins:0,tricks:0,cg:{},phit:{},onNet:0,gi:0,done:0,msg:'',msgT:0,pz:0,bob:0,over:0};if(L.quiz)qInit();}
+function qInit(){let d;do{d=2+Math.random()*8|0;}while(d===DAN);DAN=d;S.dan=d;S.rz=6;S.rx=-7;S.qi=0;S.ok=0;S.bad=0;S.sur=0;S.rdone=0;S.qs=QG.map((z,i)=>{const a=d*(i+1),c=[a+1,a-1,a+2,a-2,a+d,a-d].filter(v=>v>0&&v!==a),w=c[Math.random()*c.length|0];return{z,a,w,c:Math.random()<.5?-1:1,got:0};});}
 const kk=.0042;
 /* 힌트: 한 번에 하나만 */
 const pplX=(p,s)=>s.L.c(p.z)+p.x+(p.snow?0:p.amp*Math.sin(s.t*1.1+p.ph));
@@ -98,6 +105,7 @@ function nearPerson(s){return s.L.people.find(p=>p.z>s.z-1.5&&!s.phit[p.z]);}
 function hint(){
  const s=S,L=s.L,z=s.z;
  if(s.fall>0)return{m:'넘어졌어요! 잠깐 쉬어요',b:null};
+ if(L.quiz){const i=Math.min(s.qi,9),prev=s.qs.slice(Math.max(0,i-3),i).map(q=>q.a);return{m:s.dan+'단 · '+prev.concat(['❓']).join(' · ')+'  ('+s.dan+' × '+(i+1)+')',b:null};}
  if(L.stop){ const rem=204-z,bd=s.v*s.v/5+4;
    if(z<100)return{m:'곧 멈추는 구역이 나와요',b:null};
    if(s.v>.8){ if(rem<=bd||s.brk){s.brk=1;return{m:bt('지금! 🔺 A자 브레이크 꾹!','지금! 🏂 보드를 옆으로 꾹!'),b:'plow'};} return{m:rem<bd+30?bt('조금만 더… 곧 🔺 누를 때예요','조금만 더… 곧 🏂 옆으로 돌릴 때예요'):'주황 구역을 보고 있어요',b:null}; }
@@ -124,6 +132,12 @@ function hint(){
 }
 LESSONS.forEach((l,i)=>l.id=i);
 /* ---------- 물리 ---------- */
+const VR=11.5;
+function qStep(dt){const s=S,L=s.L;
+ while(s.qi<s.qs.length&&s.z>=s.qs[s.qi].z){const q=s.qs[s.qi++],side=s.x<0?-1:1;if(side===q.c){s.ok++;q.got=1;s.msg='정답! ⭕ '+q.a;}else{s.bad++;q.got=-1;s.sur+=24;s.msg='앗! 정답은 '+q.a+' ❌ 컴퓨터가 앞서가요!';}s.msgT=1.6;}
+ if(!s.rdone){const mv=Math.min(s.sur,70*dt);s.sur-=mv;s.rz+=VR*dt+mv;
+  const g=s.qs.find(q=>q.z>s.rz-2);s.rx+=((g?g.c*7:0)-s.rx)*Math.min(1,dt*2);
+  if(s.rz>=L.len&&!s.done){s.rdone=1;s.done=-1;end(false);}}}
 function step(dt){
  const s=S,L=s.L;
  s.t+=dt;s.tuckNow=!!K.tuck;
@@ -148,12 +162,13 @@ function step(dt){
  const c=L.c(s.z);
  if(Math.abs(s.x-c)>=L.hw-.01){s.x=c+Math.sign(s.x-c)*L.hw;s.th*=.3;if(!s.onNet){s.onNet=1;s.nets++;s.v*=.4;s.msg='그물!';s.msgT=1;}}else if(Math.abs(s.x-c)<L.hw-1)s.onNet=0;
  if(L.gates)while(s.gi<L.gates.length&&s.z>=L.gates[s.gi].z){const g=L.gates[s.gi++];const ok=Math.abs(s.x-g.x)<3;if(!ok){s.miss++;s.msg='깃발 놓침!';}else s.msg='통과!';s.msgT=.9;}
+ if(L.quiz)qStep(dt);
  if(L.stop){
   if(s.z>L.stop[1]&&!s.done){s.done=-1;end(false);}
   else if(s.v<.8&&s.z>=L.stop[0]&&s.z<=L.stop[1]&&!s.done){s.done=1;end(true);}
  }else if(s.z>=L.len&&!s.done){s.done=1;end(true);}
 }
-function stars(){const s=S;if(LI===0)return attempts<=1?3:attempts===2?2:1;
+function stars(){const s=S;if(LI===5)return s.bad===0?3:s.bad<=2?2:1;if(LI===0)return attempts<=1?3:attempts===2?2:1;
  if(LI===1)return s.miss===0?3:s.miss<=2?2:1;
  if(LI===2)return s.nets===0?3:s.nets<=2?2:1;
  if(LI===3){const q=s.falls+s.hard;return q===0?3:q<=1?2:1;}
@@ -167,7 +182,10 @@ function menu(){mode='menu';setPlay(false);const pr=LS.get('prog',{});
  show('<h2>⛷️ 스키 교실</h2><p>Beginner에서 Pro까지, 진짜 스키 요령을 하나씩!</p><p>🪙 '+LS.get('coins',0)+'</p><div style="margin:4px 0 10px"><button class="btn eq'+(LS.get('board',0)?' w':'')+'" data-b="0">⛷️ 스키</button><button class="btn eq'+(LS.get('board',0)?'':' w')+'" data-b="1">🏂 스노보드</button></div><div id="menu">'+LESSONS.map(LSN).map((l,i)=>`<button class="les" data-i="${i}"><b>${l.ico}</b>${l.lv}<br><small>${l.n}</small><div class="st">${'★'.repeat(pr[i]||0)+'☆'.repeat(3-(pr[i]||0))}</div></button>`).join('')+'</div>');
  card.querySelectorAll('.les').forEach(b=>b.onclick=()=>intro(+b.dataset.i));
  card.querySelectorAll('.eq').forEach(b=>b.onclick=()=>{LS.set('board',+b.dataset.b);setBtnLabel();card.querySelectorAll('.eq').forEach(x=>x.classList.toggle('w',x!==b));});}
-function intro(i){LI=i;attempts=0;const l=LSN(LESSONS[i],i);mode='intro';setBtnLabel();
+function introQ(){LI=5;attempts=0;const l=LESSONS[5];mode='intro';setBtnLabel();
+ show(`<h2>${l.ico} ${l.lv}</h2><p><b>${l.n}</b></p><p>🎯 ${l.goal}</p><p>몇 단이 나올지는 시작할 때마다 랜덤! 🎲</p>`+l.tips.map(t=>`<p>• ${t}</p>`).join('')+'<button class="btn" id="go">시작!</button><button class="btn w" id="bk">목록</button>');
+ $('#go').onclick=()=>begin();$('#bk').onclick=menu;}
+function intro(i){if(i===5)return introQ();LI=i;attempts=0;const l=LSN(LESSONS[i],i);mode='intro';setBtnLabel();
  show(`<h2>${l.ico} ${l.lv}</h2><p><b>${l.n}</b></p><p>🎯 ${l.goal}</p><p>⛰️ 경사 ${Math.round(l.grade*60)}%</p>`+l.tips.map(t=>`<p>• ${t}</p>`).join('')+'<button class="btn" id="go">시작!</button><button class="btn w" id="bk">목록</button>');
  $('#go').onclick=()=>begin();$('#bk').onclick=menu;}
 function begin(){setBtnLabel();hide();attempts++;newRun(LI);mode='run';setPlay(true);}
@@ -175,9 +193,9 @@ function end(ok){mode='end';const s=S;let st=ok?stars():0;
  LS.set('coins',LS.get('coins',0)+s.coins);
  if(ok){const pr=LS.get('prog',{});pr[LI]=Math.max(pr[LI]||0,st);LS.set('prog',pr);}
  setTimeout(()=>{
-  const sum=ok?`<p>시간 ${s.t.toFixed(1)}초`+(LI>=1?` · 그물 ${s.nets}`:'')+(LI===1||LI===4?` · 놓친 깃발 ${s.miss}`:'')+(LI>=3?` · 넘어짐 ${s.falls}`:'')+(LI>=3?` · 착지 실수 ${s.hard}`:'')+(s.tricks?` · 묘기 ${s.pts}점`:'')+`</p><p style="font-size:28px">🪙 ${s.coins} <small style="opacity:.6">(전체 ${LS.get('coins',0)+s.coins})</small></p>`:'<p>멈추는 구역을 지나쳤어요. 🔺 버튼을 더 일찍 눌러봐요!</p>';
-  show(`<h2>${ok?'잘했어요! 🎉':'아쉬워요'}</h2>${ok?`<div style="font-size:44px;color:#f5a400">${'★'.repeat(st)+'☆'.repeat(3-st)}</div>`:''}${sum}<button class="btn" id="again">${ok?'다시':'다시 도전'}</button>${ok&&LI<4?'<button class="btn" id="nx">다음 ▶</button>':''}<button class="btn w" id="ls">목록</button>`);
-  $('#again').onclick=begin;if($('#nx'))$('#nx').onclick=()=>intro(LI+1);$('#ls').onclick=menu;setPlay(false);},700);}
+  const sum=LI===5?(ok?`<p>${DAN}단 · 정답 ${s.ok}개 · 오답 ${s.bad}개</p><p>컴퓨터 선수를 이겼어요! 🏆</p><p style="font-size:28px">🪙 ${s.coins}</p>`:`<p>${DAN}단 · 정답 ${s.ok}개 · 오답 ${s.bad}개</p><p>컴퓨터 선수 🤖가 먼저 도착했어요. 정답 길로 가면 이길 수 있어요!</p>`):ok?`<p>시간 ${s.t.toFixed(1)}초`+(LI>=1?` · 그물 ${s.nets}`:'')+(LI===1||LI===4?` · 놓친 깃발 ${s.miss}`:'')+(LI>=3?` · 넘어짐 ${s.falls}`:'')+(LI>=3?` · 착지 실수 ${s.hard}`:'')+(s.tricks?` · 묘기 ${s.pts}점`:'')+`</p><p style="font-size:28px">🪙 ${s.coins} <small style="opacity:.6">(전체 ${LS.get('coins',0)+s.coins})</small></p>`:'<p>멈추는 구역을 지나쳤어요. 🔺 버튼을 더 일찍 눌러봐요!</p>';
+  show(`<h2>${ok?'잘했어요! 🎉':'아쉬워요'}</h2>${ok?`<div style="font-size:44px;color:#f5a400">${'★'.repeat(st)+'☆'.repeat(3-st)}</div>`:''}${sum}<button class="btn" id="again">${ok?'다시':'다시 도전'}</button>${ok&&LI<LESSONS.length-1?'<button class="btn" id="nx">다음 ▶</button>':''}<button class="btn w" id="ls">목록</button>`);
+$('#again').onclick=begin;if($('#nx'))$('#nx').onclick=()=>intro(LI+1);$('#ls').onclick=menu;setPlay(false);},700);}
 /* ---------- 입력 ---------- */
 function bind(id,k){const b=$(id);const dn=e=>{e.preventDefault();K[k]=1;b.classList.add('on');};const up=e=>{e.preventDefault();K[k]=0;b.classList.remove('on');};
  b.addEventListener('pointerdown',dn);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,up));b.addEventListener('contextmenu',e=>e.preventDefault());}
@@ -219,6 +237,7 @@ function render(){
  if(L.gates)L.gates.forEach(g=>{if(g.z>camz+3&&g.z<zE)items.push({z:g.z,t:'gate',x:g.x,i:L.gates.indexOf(g)});});
  if(L.bumps)L.bumps.forEach((b,bi)=>{for(let z=Math.max(b[0],Math.ceil(camz/4)*4+4);z<=b[1]&&z<zE;z+=4){const r1=hash(z*3+bi),r2=hash(z*5+1);items.push({z,t:'bump',x:L.c(z)+(r1-.5)*2*(L.hw-1.5)});if(r2>.4)items.push({z:z+2,t:'bump',x:L.c(z)+(r2-.5)*2*(L.hw-1)});}});
  if(L.signs)for(let z=60;z<L.len;z+=70){const cur=Math.abs(L.c(z+40)-L.c(z+5))/35;if(cur>.25&&z>camz+4&&z<zE)items.push({z,t:'sign',x:L.c(z)+L.hw+1.6});}
+ if(L.quiz&&s.qs){s.qs.forEach((q,i)=>{if(q.z>camz+3&&q.z<zE)items.push({z:q.z,t:'qgate',q});});if(s.rz>camz+3&&s.rz<zE)items.push({z:s.rz,t:'rival'});}
  if(L.jumps)L.jumps.forEach(j=>{if(j>camz+3&&j<zE)items.push({z:j,t:'jump'});});
  L.coins.forEach((cn,i)=>{if(!s.cg||!s.cg[i]){if(cn.z>camz+3&&cn.z<zE)items.push({z:cn.z,t:'coin',x:cn.x});}});
  L.people.forEach(p=>{if(p.z>camz+3&&p.z<zE)items.push({z:p.z,t:'person',p});});
@@ -236,6 +255,14 @@ function render(){
   else if(it.t==='gate'){const done=s.gi>it.i;const c1=it.i%2?'#1e6fe0':'#e8372c';
    for(const o of[-3,3]){const[x,y,sc]=P(it.x+o,it.z,0);cx.fillStyle=done?'#9aa':'#444';cx.fillRect(x-.1*sc,y-2.2*sc,.2*sc,2.2*sc);cx.fillStyle=done?'#aab':c1;cx.fillRect(x-.1*sc,y-2.2*sc,1.1*sc*(o<0?1:-1)*0+.9*sc,.7*sc);}
    const[xa,ya,sa]=P(it.x-3,it.z,0),[xb]=P(it.x+3,it.z,0);cx.strokeStyle=done?'rgba(150,150,160,.5)':'rgba(255,255,255,.9)';cx.setLineDash([sa*.3,sa*.3]);cx.lineWidth=Math.max(1,sa*.08);cx.beginPath();cx.moveTo(xa,ya-.1*sa);cx.lineTo(xb,ya-.1*sa);cx.stroke();cx.setLineDash([]);}
+  else if(it.t==='qgate'){const q=it.q;
+   for(const sg of[-1,1]){const x1=sg*1.5,x2=sg*12.5,col=sg<0?'#1e6fe0':'#ff7a00',num=(sg===q.c)?q.a:q.w,A=P(Math.min(x1,x2),it.z,3.6),B=P(Math.max(x1,x2),it.z,2.3),C=P(Math.min(x1,x2),it.z,0),D=P(Math.max(x1,x2),it.z,0);
+    cx.fillStyle=col+'33';cx.fillRect(A[0],B[1],B[0]-A[0],C[1]-B[1]);
+    cx.fillStyle=col;cx.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);
+    cx.fillStyle='#fff';cx.font='bold '+Math.max(10,1.05*A[2])+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(num,(A[0]+B[0])/2,(A[1]+B[1])/2+1);cx.textBaseline='alphabetic';
+    cx.fillStyle='#444';for(const X of[C,D])cx.fillRect(X[0]-.1*A[2],A[1],.2*A[2],X[1]-A[1]);}
+   const M=P(0,it.z,0),T=P(0,it.z,3.6);cx.fillStyle='#fff';cx.fillRect(M[0]-.12*M[2],T[1],.24*M[2],M[1]-T[1]);}
+  else if(it.t==='rival'){const[x,y,sc]=P(s.rx,it.z,0);cx.fillStyle='#222';cx.fillRect(x-.55*sc,y-.08*sc,.35*sc,.1*sc);cx.fillRect(x+.2*sc,y-.08*sc,.35*sc,.1*sc);cx.fillStyle='#7b2cbf';cx.fillRect(x-.4*sc,y-1.5*sc,.8*sc,1.4*sc);cx.font=Math.max(10,1.1*sc)+'px sans-serif';cx.textAlign='center';cx.fillText('🤖',x,y-1.5*sc);}
   else if(it.t==='bump'){const[x,y,sc]=P(it.x,it.z,0);cx.fillStyle='#c9deee';cx.beginPath();cx.ellipse(x,y-.1*sc,1.6*sc,.55*sc,0,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.ellipse(x-.2*sc,y-.35*sc,1.1*sc,.35*sc,0,0,7);cx.fill();}
   else if(it.t==='sign'){const[x,y,sc]=P(it.x,it.z,0);cx.fillStyle='#555';cx.fillRect(x-.06*sc,y-1.8*sc,.12*sc,1.8*sc);cx.fillStyle='#ffd23f';cx.fillRect(x-.7*sc,y-2.8*sc,1.4*sc,1.1*sc);cx.fillStyle='#14213d';cx.font=`${Math.max(8,.55*sc)}px sans-serif`;cx.textAlign='center';cx.fillText('🐢',x,y-1.95*sc);}
   else if(it.t==='coin'){const[x,y,sc]=P(it.x,it.z,.9);const wv=Math.abs(Math.cos(performance.now()/180+it.z))*.5+.12,r=.5*sc;cx.fillStyle='#e0a100';cx.beginPath();cx.ellipse(x,y,Math.max(1.5,r*wv),Math.max(2,r),0,0,7);cx.fill();cx.fillStyle='#ffd23f';cx.beginPath();cx.ellipse(x,y,Math.max(1,r*wv*.72),Math.max(1.5,r*.72),0,0,7);cx.fill();}
@@ -363,7 +390,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   if(h.b){$('#'+{l:'bL',r:'bR',tuck:'bT',plow:'bP'}[h.b]).classList.add('hl');}
   S.hb=h.b;
   {const ag=S.air>0&&mode==='run';if(ag!==lastAg)setBtnLabel(ag);}
-  $('#hud').textContent=`🪙${S.coins}${S.pts?' · 🏅'+S.pts:''} · ${Math.round(S.v*3.6)}km/h · ${Math.min(100,Math.round(S.z/(S.L.stop?S.L.stop[1]:S.L.len)*100))}%`+(S.msgT>0?' · '+S.msg:'');}
+  $('#hud').textContent=`🪙${S.coins}${S.pts?' · 🏅'+S.pts:''} · ${Math.round(S.v*3.6)}km/h · ${Math.min(100,Math.round(S.z/(S.L.stop?S.L.stop[1]:S.L.len)*100))}%`+(S.L.quiz?' · ⭕'+S.ok+' ❌'+S.bad+' · '+((g=>g>=0?'내가 '+g+'m 앞':'🤖 '+(-g)+'m 앞')(Math.round(S.z-S.rz))):'')+(S.msgT>0?' · '+S.msg:'');$('#hint').classList.toggle('q',!!S.L.quiz);}
  else if(mode==='end'&&S)step(dt*0);
  if(mode==='menu'||mode==='intro'){if(!S)newRun(LI);S.z=(S.z+dt*8)%200;S.x=0;S.L=LESSONS[LI];}
  updFx(dt);render();drawFx();}
@@ -371,7 +398,7 @@ const pb=document.createElement('div');
 Guard.start({onTick:s=>{const tb=$('#timeBox');if(!tb)return;LOCKED=s<=0;tb.textContent=Guard.label(s);tb.style.display=s===Infinity?'none':'';}});
 const tbx=document.createElement('div');tbx.id='timeBox';document.body.appendChild(tbx);
 newRun(0);menu();requestAnimationFrame(loop);
-window.__ski={step,K,get S(){return S},begin,intro,LESSONS,hint,get mode(){return mode}};
+window.__ski={setDan(d){DAN=d},step,K,get S(){return S},begin,intro,LESSONS,hint,get mode(){return mode}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 })();
 </script>
