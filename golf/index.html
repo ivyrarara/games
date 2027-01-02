@@ -329,7 +329,7 @@ let last=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(mode==='play'&&!LOCKED){
   if(phase==='tee'){tm+=dt;if(tm>=1.6){tm=0;if(cur==='cpu'){phase='cpu';showInfo();setTimeout(cpuShot,500);}else{phase='aim';showInfo();}}}
-  else if(phase==='power'){tm+=dt;pw=Math.min(1,tm/1.25);if(pw>=1){phase='acc';ac=0;tm=0;showInfo();}}
+  else if(phase==='power'){tm+=dt;const u=(tm/1.25)%2;pw=u<1?u:2-u;}
   else if(phase==='acc'){tm+=dt;const sp=1.5-.08*hi;const u=(tm/sp)%2;ac=u<1?u:2-u;}
   if(anim){anim.t+=dt;if(anim.t>=anim.dur){const a=anim.after;a();}}}
  if(cheer>=0&&cheer<5)cheer+=dt;if(cheerCp>=0&&cheerCp<5)cheerCp+=dt;
