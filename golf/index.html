@@ -306,7 +306,7 @@ function loadActor(w){cur=w;B=ST[w].B;strokes=ST[w].strokes;aimCup();}
 function nextTurn(lastHoled){
  const cp=cupPos();
  if(ST.me.done&&ST.cpu.done){phase='end';loadActor('me');cpu[hi]=ST.cpu.strokes;holeEnd({holed:!!lastHoled});return;}
- let nx;if(ST.me.done)nx='cpu';else if(ST.cpu.done)nx='me';else{const dm=dist(ST.me.B,cp),dc=dist(ST.cpu.B,cp),bothG=ST.me.B.lie==='green'&&ST.cpu.B.lie==='green';nx=bothG?(dc<dm-.01?'cpu':'me'):(dc>dm+.01?'cpu':'me');}
+ let nx;if(ST.me.done)nx='cpu';else if(ST.cpu.done)nx='me';else{const dm=dist(ST.me.B,cp),dc=dist(ST.cpu.B,cp);nx=dc>dm+.01?'cpu':'me';}
  loadActor(nx);club=-1;tm=0;
  if(nx==='me'){$('#ctl').style.display='flex';phase=strokes===0?'tee':'aim';}
  else{$('#ctl').style.display='none';phase=strokes===0?'tee':'cpu';say('컴퓨터 차례',1400);if(phase==='cpu')setTimeout(cpuShot,1100);}
