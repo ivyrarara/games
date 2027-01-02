@@ -147,9 +147,8 @@ const REST_SEC=45;
 const rI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function genQuiz(){
   const t=Math.random(); let q,a;
-  if(t<.45){ const x=rI(2,9),y=rI(2,9); q=x+' × '+y; a=x*y; }
-  else if(t<.7){ const y=rI(2,9),z=rI(2,9); q=(y*z)+' ÷ '+y; a=z; }
-  else if(t<.85){ const x=rI(12,69),y=rI(11,29); q=x+' + '+y; a=x+y; }
+  if(t<.4){ const x=rI(2,9),y=rI(2,9); q=x+' × '+y; a=x*y; }
+  else if(t<.7){ const x=rI(12,69),y=rI(11,29); q=x+' + '+y; a=x+y; }
   else { const x=rI(41,99),y=rI(11,39); q=x+' − '+y; a=x-y; }
   const set=new Set([a]); const cand=[a+1,a-1,a+10,a-10,a+2,a-2,a+5,Math.floor(a/10)+(a%10)*10]; for(const c of cand.sort(()=>Math.random()-.5)){ if(c>0&&c!==a&&set.size<3) set.add(c); }
   while(set.size<3) set.add(a+rI(3,12));
