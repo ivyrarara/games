@@ -255,7 +255,7 @@ function meter(){
  const w=Math.min(W*.6,420),x=W/2-w/2,y=H-Math.max(150,H*.3)+0,hgt=22;
  cx.fillStyle='rgba(0,0,0,.45)';cx.beginPath();cx.roundRect(x-6,y-6,w+12,hgt+12,14);cx.fill();
  cx.fillStyle='#fff';cx.beginPath();cx.roundRect(x,y,w,hgt,10);cx.fill();
- if(phase==='power'){cx.fillStyle='#ff7a00';cx.beginPath();cx.roundRect(x,y,Math.max(8,w*pw),hgt,10);cx.fill();cx.fillStyle='#14213d';cx.font='16px sans-serif';cx.textAlign='center';cx.fillText('파워: 원하는 만큼 차면 한 번 더 눌러요',W/2,y-12);}
+ if(phase==='power'){cx.fillStyle='#ff7a00';cx.beginPath();cx.roundRect(x,y,Math.max(8,w*pw),hgt,10);cx.fill();cx.fillStyle='#14213d';cx.font='16px sans-serif';cx.textAlign='center';cx.fillText('파워: 꾹 누르고 있다가 원하는 세기에서 손을 떼요',W/2,y-12);}
  else{const zw=w*(.06+.04*(8-hi)/8);cx.fillStyle='#69d36a';cx.fillRect(W/2-zw,y,zw*2,hgt);cx.fillStyle='#14213d';cx.fillRect(x+w*ac-3,y-4,6,hgt+8);cx.font='16px sans-serif';cx.textAlign='center';cx.fillStyle='#fff';cx.fillText('초록 가운데에서 눌러요 (중앙 = 똑바로)',W/2,y-12);}
 }
 /* ---------- UI ---------- */
@@ -289,7 +289,10 @@ function finish(){const tot=total.reduce((a,b)=>a+b,0),par=HOLES.reduce((a,h)=>a
  $('#again').onclick=()=>{hide();intro();};}
 /* ---------- 입력 ---------- */
 cv.addEventListener('pointerdown',e=>{if(phase!=='aim'||mode!=='play')return;const x=cam.x+(e.clientX-W/2)/cam.s,y=cam.y-(e.clientY-H*.42)/cam.s;aim=Math.atan2(x-B.x,y-B.y);});
-$('#sw').addEventListener('pointerdown',e=>{e.preventDefault();swing();});
+let holdT=0,holding=false;
+$('#sw').addEventListener('pointerdown',e=>{e.preventDefault();const was=phase;swing();if(was==='aim'&&phase==='power'){holding=true;holdT=performance.now();}});
+const relSw=()=>{if(holding&&phase==='power'&&performance.now()-holdT>250){swing();}holding=false;};
+addEventListener('pointerup',relSw);addEventListener('pointercancel',()=>{holding=false;});
 addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();swing();}if(e.key==='ArrowLeft')aim-=.03;if(e.key==='ArrowRight')aim+=.03;});
 function swing(){if(mode!=='play'||LOCKED)return;
  if(phase==='aim'){if(club<0){say('먼저 채를 골라요! 👇',1600);return;}const sg=suggest();qn++;pickOk=club===sg;if(pickOk)qok++;say(pickOk?'좋은 선택! ⭕ '+CLUBS[sg].n:'이 거리엔 '+CLUBS[sg].n+(((CLUBS[sg].n.charCodeAt(CLUBS[sg].n.length-1)-44032)%28)?'이':'가')+' 좋아요 ❌',2200);phase='power';pw=0;tm=0;}
