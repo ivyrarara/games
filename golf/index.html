@@ -69,8 +69,7 @@ const HOLES=[
 const cxl=(h,y)=>h.bend*Math.sin(Math.PI*Math.max(0,Math.min(1,y/h.L)));
 const GR=14; // 그린 반지름
 const CLUBS=[{k:'dr',n:'드라이버',r:'165m~',ico:'🏌️',max:210,roll:.1,dev:14,hi:.18},{k:'wd',n:'우드',r:'120~165m',ico:'🌳',max:160,roll:.09,dev:12,hi:.22},{k:'ir',n:'7번 아이언',r:'65~120m',ico:'⛳',max:120,roll:.07,dev:10,hi:.3},{k:'wg',n:'웨지',r:'~65m',ico:'🪃',max:65,roll:.02,dev:8,hi:.5},{k:'pt',n:'퍼터',r:'그린',ico:'🟢',max:30,roll:0,dev:5,hi:0}];
-let qok=0,qn=0,pickOk=null,cheer=-1,cpu=[];
-function cpuScore(par){const r=Math.random();return Math.max(1,par+(r<.1?-1:r<.5?0:r<.82?1:2));}
+let qok=0,qn=0,pickOk=null,cheer=-1,cheerCp=-1,cpu=[],cur='me',ST={me:{},cpu:{}};
 function sumOf(a,n){let t=0;for(let i=0;i<=n;i++)t+=a[i]||0;return t;}
 function wl(a,b){return a<b?'이겼어요':a>b?'졌어요':'비겼어요';}
 let hole,hi=0,B,strokes,total=[],club=0,aim=0,phase='aim',pw=0,ac=0,tm=0,anim=null,flash='',LOCKED=false,pen=0;
@@ -168,32 +167,39 @@ function render(){
   if(tg>0){const x=SX(bx),y=SY(by),h=1.9*cam.s*.8*tg,w=Math.max(2.5,.4*cam.s);cx.fillStyle='#e6b04a';cx.fillRect(x-w/2,y-h,w,h);cx.fillRect(x-w*1.7,y-h,w*3.4,Math.max(1.5,h*.16));}}
  if(!(onTee&&phase==='tee'&&tm<.6)){
  cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(bx),SY(by)-hgt*cam.s*.8,rr*(1+hgt*.02),0,7);cx.fill();cx.stroke();}
- golfer(anim?anim.r.from.x:B.x,anim?anim.r.from.y:B.y,hgt);
+ golfer(anim?anim.r.from.x:B.x,anim?anim.r.from.y:B.y,hgt,{cpu:cur==='cpu',cheer:cur==='me'?cheer:cheerCp});
+ // 상대 선수
+ {const oc=cur==='me'?'cpu':'me',o=ST[oc];if(o&&o.B){const ob=o.B;
+  if(!o.done){const tee=o.strokes===0&&ob.lie==='tee',hh=tee?1.9+rr/(cam.s*.8):0;
+   if(tee){const x=SX(ob.x),y=SY(ob.y),h=1.9*cam.s*.8,w=Math.max(2.5,.4*cam.s);cx.fillStyle='#e6b04a';cx.fillRect(x-w/2,y-h,w,h);cx.fillRect(x-w*1.7,y-h,w*3.4,Math.max(1.5,h*.16));}
+   cx.fillStyle='#fff';cx.strokeStyle='#999';cx.lineWidth=1;cx.beginPath();cx.arc(SX(ob.x),SY(ob.y)-hh*cam.s*.8,rr,0,7);cx.fill();cx.stroke();}
+  golfer(ob.x,ob.y,0,{cpu:oc==='cpu',ph:'idle',cheer:oc==='me'?cheer:cheerCp});}}
  // 바람 화살표 + 미터
  meter();}
-function golfer(bx,by,hgt){
+function golfer(bx,by,hgt,o){o=o||{};const isC=!!o.cpu,chr=o.cheer===undefined?-1:o.cheer,ph=o.ph===undefined?phase:o.ph;
  if(mode!=='play'&&mode!=='end')return;
  // 카트(티 옆)
- {const px=SX(-22),py=SY(-3),u=Math.max(.7,cam.s*.4);const showCart=hi>=0;if(showCart){cx.save();cx.translate(px,py);cx.scale(u,u);cx.fillStyle='#222';cx.fillRect(-8,-22,16,22);cx.fillStyle='#1d4ea8';cx.beginPath();cx.arc(-3,-24,4,0,7);cx.fill();cx.fillStyle='#c9ccd1';cx.fillRect(-9,-4,2,-20);cx.strokeStyle='#aab';cx.lineWidth=2;cx.beginPath();cx.arc(-10,0,5,0,7);cx.arc(10,0,5,0,7);cx.stroke();cx.restore();}}
+ {const px=SX(-22),py=SY(-3),u=Math.max(.7,cam.s*.4);const showCart=hi>=0&&!isC;if(showCart){cx.save();cx.translate(px,py);cx.scale(u,u);cx.fillStyle='#222';cx.fillRect(-8,-22,16,22);cx.fillStyle='#1d4ea8';cx.beginPath();cx.arc(-3,-24,4,0,7);cx.fill();cx.fillStyle='#c9ccd1';cx.fillRect(-9,-4,2,-20);cx.strokeStyle='#aab';cx.lineWidth=2;cx.beginPath();cx.arc(-10,0,5,0,7);cx.arc(10,0,5,0,7);cx.stroke();cx.restore();}}
  const px=SX(bx)-Math.max(24,3*cam.s),py=SY(by)+Math.max(2,.4*cam.s),u=Math.max(.7,Math.min(1.05,cam.s*.4));
- const ph=phase,fl=anim&&anim.t<.3;
+ const fl=!isC?(anim&&anim.t<.3):(ph==='fly'&&anim&&anim.t<.3);
  const ca=ph==='power'||ph==='acc'?-1.15:fl?1.1:.35;
  cx.save();cx.translate(px,py);cx.scale(u,u);
  cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(0,1,16,4,0,0,7);cx.fill();
  if(ph==='tee'){const t=tm,bd=t<.35?t/.35:t<.95?1:t<1.35?1-(t-.95)/.4:0;cx.translate(0,-14);cx.rotate(bd*.45);cx.translate(0,14);}
- else if(cheer>=0){const t=cheer,bd=t<.7?0:t<1.3?(t-.7)/.6:t<1.7?1:t<2.1?1-(t-1.7)/.4:0;cx.translate(0,-14);cx.rotate(bd*.5);cx.translate(0,14);}
+ else if(chr>=0){const t=chr,bd=t<.7?0:t<1.3?(t-.7)/.6:t<1.7?1:t<2.1?1-(t-1.7)/.4:0;cx.translate(0,-14);cx.rotate(bd*.5);cx.translate(0,14);}
  cx.fillStyle='#fff';cx.fillRect(-9,-4,7,5);cx.fillRect(2,-4,7,5);
  cx.fillStyle='#e8f0ff';cx.fillRect(-8,-14,5,10);cx.fillRect(3,-14,5,10);
- cx.fillStyle='#d8302a';cx.fillRect(-10,-26,20,13);
- cx.fillStyle='#14224a';cx.beginPath();cx.roundRect(-11,-46,22,22,6);cx.fill();
- cx.fillStyle='#1b2c5c';cx.fillRect(-11,-46,22,3);
+ cx.fillStyle=isC?'#f2f2f2':'#d8302a';cx.fillRect(-10,-26,20,13);
+ cx.fillStyle=isC?'#1f7a4a':'#14224a';cx.beginPath();cx.roundRect(-11,-46,22,22,6);cx.fill();
+ cx.fillStyle=isC?'#2a9a60':'#1b2c5c';cx.fillRect(-11,-46,22,3);
  cx.fillStyle='#f0b27a';cx.beginPath();cx.arc(0,-54,8,0,7);cx.fill();
  cx.fillStyle='#2a1c14';cx.beginPath();cx.arc(0,-56,8,3.14,6.28);cx.fill();cx.fillRect(-8,-56,16,5);
- {const cap=(x,y)=>{cx.fillStyle='#8b5a2b';cx.beginPath();cx.arc(x,y,9,3.14,6.28);cx.fill();cx.fillRect(x-9,y-1,18,3);cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y-9,1.6,0,7);cx.fill();};
-  if(cheer>=0){const pp=Math.min(1,cheer/.5);const hx=-18*pp,hy=-62+18*pp;if(cheer>.1){cx.strokeStyle='#14224a';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(-10,-40);cx.lineTo(hx,hy+4);cx.stroke();}cap(hx,hy);}else cap(0,-57);}
+ {const cap=(x,y)=>{cx.fillStyle=isC?'#3a6ea5':'#8b5a2b';cx.beginPath();cx.arc(x,y,9,3.14,6.28);cx.fill();cx.fillRect(x-9,y-1,18,3);cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y-9,1.6,0,7);cx.fill();};
+  if(chr>=0){const pp=Math.min(1,chr/.5);const hx=-18*pp,hy=-62+18*pp;if(chr>.1){cx.strokeStyle=isC?'#1f7a4a':'#14224a';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(-10,-40);cx.lineTo(hx,hy+4);cx.stroke();}cap(hx,hy);}else cap(0,-57);}
  // 클럽
  cx.strokeStyle='#c9ccd1';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(9,-38);const L=34;cx.lineTo(9+Math.sin(ca)*L,-38+Math.cos(ca)*L);cx.stroke();
- cx.fillStyle='#14224a';cx.beginPath();cx.arc(9,-38,3.5,0,7);cx.fill();
+ cx.fillStyle=isC?'#1f7a4a':'#14224a';cx.beginPath();cx.arc(9,-38,3.5,0,7);cx.fill();
+ if(isC){cx.font='20px sans-serif';cx.textAlign='center';cx.fillText('🤖',0,-72);}
  cx.restore();}
 function meter(){
  if(phase!=='power'&&phase!=='acc')return;
@@ -205,7 +211,7 @@ function meter(){
 }
 /* ---------- UI ---------- */
 function showInfo(){const c=cupPos(),d=dist(B,c);const wnd=hole.wind?`💨 ${hole.wind>0?'→':'←'}${Math.abs(hole.wind)}`:'💨 없음';
- $('#info').innerHTML=`⛳ ${hi+1}/9 · Par ${hole.par} · 타수 ${strokes} · <b style="font-size:1.3em;color:#d62828">남은 거리 ${Math.round(d)}m</b> · ${wnd}`;
+ $('#info').innerHTML=`${cur==='cpu'?'🤖 컴퓨터 · ':''}⛳ ${hi+1}/9 · Par ${hole.par} · 타수 ${strokes} · <b style="font-size:1.3em;color:#d62828">남은 거리 ${Math.round(d)}m</b> · ${wnd}`;
  document.querySelectorAll('#clubs .b').forEach((b,i)=>{b.classList.toggle('sel',i===club);b.classList.remove('hl');});
  $('#sw').textContent=phase==='aim'?'⛳ 스윙!':phase==='power'?'🔥 파워!':phase==='acc'?'🎯 정확히!':'…';
  $('#sw').classList.toggle('go',phase==='power'||phase==='acc');}
@@ -217,13 +223,13 @@ function intro(){total=[];cpu=[];qok=0;qn=0;$('#ctl').style.display='none';
  const best=LS.get('best',null);
  show(`<h2>⛳ 골프 교실</h2><p>컴퓨터 🤖와 둘이서 9홀을 돌아요. 타수가 적을수록 좋아요!</p><p>• 화면을 눌러서 <b>공이 갈 방향</b>을 정해요</p><p>• <b>남은 거리</b>를 보고 알맞은 채(드라이버·우드·7번 아이언·웨지·퍼터)를 골라요</p><p>• 모래(벙커)에서는 공이 많이 안 가요. 물에 빠지면 벌타 +1</p><p>• 스윙은 천천히, 같은 리듬으로 두 번 눌러요 (파워 → 방향)</p>${best?`<p>🏆 최고 기록: ${best>0?'+':''}${best}</p>`:''}<button class="btn" id="go">시작!</button>`);
  $('#go').onclick=()=>{hide();start(0);};}
-function start(i){cheer=-1;newHole(i);phase='tee';tm=0;$('#ctl').style.display='flex';mode='play';showInfo();say(`Par ${hole.par}! 이 홀은 ${hole.L}m`);}
+function start(i){cheer=-1;cheerCp=-1;newHole(i);cur='me';ST.me={B:B,strokes:0,done:false};ST.cpu={B:{x:5,y:2,lie:'tee'},strokes:0,done:false};phase='tee';tm=0;$('#ctl').style.display='flex';mode='play';showInfo();say(`Par ${hole.par}! 이 홀은 ${hole.L}m`);}
 let mode='intro';
 function holeEnd(r){mode='end';phase='end';$('#ctl').style.display='none';
- const diff=strokes-hole.par;total[hi]=strokes;cpu[hi]=cpuScore(hole.par);
+ const diff=strokes-hole.par;total[hi]=strokes;
  const nm=strokes===1?'홀인원!!! 🎉':diff<=-2?'이글! 🦅':diff===-1?'버디! 🐦':diff===0?'파! 👍':diff===1?'보기':diff===2?'더블 보기':'수고했어요';
- setTimeout(()=>{cheer=-1;show(`<h2>${nm}</h2><p>${hi+1}번 홀 · 나 ${strokes}타 (Par ${hole.par})</p><p>🤖 컴퓨터 ${cpu[hi]}타 → <b>${strokes<cpu[hi]?'이 홀은 내가 이겼어요! 🎉':strokes>cpu[hi]?'이 홀은 컴퓨터가 이겼어요':'이 홀은 비겼어요'}</b></p><p style="opacity:.8">합계 나 ${sumOf(total,hi)} · 🤖 ${sumOf(cpu,hi)}</p>`+(hi<8?'<button class="btn" id="nx">다음 홀 ▶</button>':'<button class="btn" id="nx">결과 보기</button>'));
-  $('#nx').onclick=()=>{hide();if(hi<8)start(hi+1);else finish();};},r&&r.holed?2500:900);}
+ setTimeout(()=>{cheer=-1;cheerCp=-1;show(`<h2>${nm}</h2><p>${hi+1}번 홀 · 나 ${strokes}타 (Par ${hole.par})</p><p>🤖 컴퓨터 ${cpu[hi]}타 → <b>${strokes<cpu[hi]?'이 홀은 내가 이겼어요! 🎉':strokes>cpu[hi]?'이 홀은 컴퓨터가 이겼어요':'이 홀은 비겼어요'}</b></p><p style="opacity:.8">합계 나 ${sumOf(total,hi)} · 🤖 ${sumOf(cpu,hi)}</p>`+(hi<8?'<button class="btn" id="nx">다음 홀 ▶</button>':'<button class="btn" id="nx">결과 보기</button>'));
+  $('#nx').onclick=()=>{hide();if(hi<8)start(hi+1);else finish();};},r&&r.holed?2500:1200);}
 function finish(){const tot=total.reduce((a,b)=>a+b,0),par=HOLES.reduce((a,h)=>a+h.par,0),d=tot-par;
  const cpuTot=sumOf(cpu,8),best=LS.get('best',null);if(best===null||d<best)LS.set('best',d);const st=d<=0?3:d<=9?2:1;
  show(`<h2>🏁 끝!</h2><div style="font-size:44px;color:#f5a400">${'★'.repeat(st)+'☆'.repeat(3-st)}</div><p>합계 ${tot}타 (Par ${par}) · ${d>0?'+':''}${d}</p><p>🤖 컴퓨터 합계 ${cpuTot}타 → <b>${wl(tot,cpuTot)}${tot<cpuTot?' 🏆':''}</b></p><p>채 고르기 ⭕ ${qok}/${qn}</p><button class="btn" id="again">다시</button><button class="btn w" onclick="location.href='../'">🏠 처음</button>`);
@@ -239,31 +245,46 @@ function swing(){if(mode!=='play'||LOCKED)return;
  showInfo();}
 function fire(power,dev){const r=shot(power,dev,aim,club);phase='fly';
  const f=Math.abs(dev);const tag=f<.01?'🎯 똑바로!':dev>0?(f>.5?'↪️ 크게 오른쪽으로 휘었어요 (슬라이스)':'↪️ 살짝 오른쪽'):(f>.5?'↩️ 크게 왼쪽으로 휘었어요 (훅)':'↩️ 살짝 왼쪽');
- say(tag,1500);
+ if(cur==='me')say(tag,1500);
  const to=r.roll?r.end:r.end,dur=r.roll?.4+r.D*.03:.8+r.D*.004;
  anim={r,to:r.carry&&!r.roll?r.end:r.end,dur,t:0,roll:!!r.roll,hmax:r.roll?0:Math.min(40,r.D*CLUBS[club].hi+3)};
  if(!r.roll)anim.to=r.end;
- anim.after=()=>{const res=applyShot(r);anim=null;
-  if(res.holed){B.x=cupPos().x;B.y=cupPos().y;say('🎉 쏙!',1500);cheer=0;holeEnd(res);return;}
-  if(strokes>=10){say('10타! 여기까지!',1500);holeEnd(res);return;}
-  if(res.msg)say(res.msg,2800);else say(({sand:'벙커예요!',rough:'러프예요. 조금 덜 나가요',green:'그린 위!',fair:'페어웨이'}[res.lie])||'',1800);
-  if(res.penalty){}
-  phase='aim';club=-1;aimCup();showInfo();};
+ anim.after=()=>{const res=applyShot(r);anim=null;const who=cur;let fin=false,holed=false;
+  if(res.holed){B.x=cupPos().x;B.y=cupPos().y;holed=true;fin=true;if(who==='me'){say('🎉 쏙!',1500);cheer=0;}else{say('🤖 쏙!',1500);cheerCp=0;}}
+  else if(strokes>=10){say(who==='me'?'10타! 여기까지!':'🤖 10타! 여기까지!',1500);fin=true;}
+  else if(who==='me'){if(res.msg)say(res.msg,2800);else say(({sand:'벙커예요!',rough:'러프예요. 조금 덜 나가요',green:'그린 위!',fair:'페어웨이'}[res.lie])||'',1800);}
+  ST[who].B=B;ST[who].strokes=strokes;if(fin)ST[who].done=true;ST[who].holed=holed||ST[who].holed;
+  nextTurn(holed);};
  }
+function loadActor(w){cur=w;B=ST[w].B;strokes=ST[w].strokes;aimCup();}
+function nextTurn(lastHoled){
+ const cp=cupPos();
+ if(ST.me.done&&ST.cpu.done){phase='end';loadActor('me');cpu[hi]=ST.cpu.strokes;holeEnd({holed:!!lastHoled});return;}
+ let nx;if(ST.me.done)nx='cpu';else if(ST.cpu.done)nx='me';else nx=dist(ST.cpu.B,cp)>dist(ST.me.B,cp)+.01?'cpu':'me';
+ loadActor(nx);club=-1;tm=0;
+ if(nx==='me'){$('#ctl').style.display='flex';phase=strokes===0?'tee':'aim';}
+ else{$('#ctl').style.display='none';phase=strokes===0?'tee':'cpu';say('🤖 컴퓨터 차례',1400);if(phase==='cpu')setTimeout(cpuShot,1100);}
+ showInfo();}
+function cpuShot(){if(cur!=='cpu'||mode!=='play'||phase==='fly')return;
+ const d=dist(B,cupPos());aimCup();let k=suggest();
+ if(B.lie!=='green'&&Math.random()<.25)k=Math.max(0,Math.min(3,k+(Math.random()<.5?-1:1)));
+ club=k;const C=CLUBS[k],lk=k===4?1:({rough:.75,sand:.45}[B.lie]||1),reach=k===4?(B.lie==='green'?C.max:C.max*.3):C.max*lk;
+ const pw2=Math.max(.08,Math.min(1,d/reach*(k===4?.6+Math.random()*.7:.72+Math.random()*.4))),dev=(Math.random()+Math.random()-1)*(k===4?.9:1.5);
+ phase='aim';fire(pw2,dev);}
 /* ---------- 루프 ---------- */
 let last=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(mode==='play'&&!LOCKED){
-  if(phase==='tee'){tm+=dt;if(tm>=1.6){phase='aim';tm=0;showInfo();}}
+  if(phase==='tee'){tm+=dt;if(tm>=1.6){tm=0;if(cur==='cpu'){phase='cpu';showInfo();setTimeout(cpuShot,500);}else{phase='aim';showInfo();}}}
   else if(phase==='power'){tm+=dt;pw=Math.min(1,tm/1.25);if(pw>=1){phase='acc';ac=0;tm=0;showInfo();}}
   else if(phase==='acc'){tm+=dt;const sp=1.5-.08*hi;const u=(tm/sp)%2;ac=u<1?u:2-u;}
   if(anim){anim.t+=dt;if(anim.t>=anim.dur){const a=anim.after;a();}}}
- if(cheer>=0&&cheer<5)cheer+=dt;
+ if(cheer>=0&&cheer<5)cheer+=dt;if(cheerCp>=0&&cheerCp<5)cheerCp+=dt;
  if(hole)render();else{cx.fillStyle='#3f8a3f';cx.fillRect(0,0,W,H);}}
 Guard.start({onTick:s=>{const tb=$('#timeBox');if(!tb)return;LOCKED=s<=0;tb.textContent=Guard.label(s);tb.style.display=s===Infinity?'none':'';}});
 const tbx=document.createElement('div');tbx.id='timeBox';document.body.appendChild(tbx);
 build();hole=HOLES[0];B={x:0,y:2,lie:'tee'};strokes=0;intro();requestAnimationFrame(loop);
-window.__golf={shot,applyShot,newHole,get B(){return B},set B(v){B=v},get hole(){return hole},get strokes(){return strokes},set strokes(v){strokes=v},cupPos,suggest,CLUBS,HOLES,lieAt,set aim(v){aim=v},get aim(){return aim},dist};
+window.__golf={ST,nextTurn,start,get cpu(){return cpu},shot,applyShot,newHole,get B(){return B},set B(v){B=v},get hole(){return hole},get strokes(){return strokes},set strokes(v){strokes=v},cupPos,suggest,CLUBS,HOLES,lieAt,set aim(v){aim=v},get aim(){return aim},dist};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 })();
 </script>
